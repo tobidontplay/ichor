@@ -1,0 +1,133 @@
+import { useRef } from "react";
+import { ENGINES } from "../engines";
+import { enter, seek, shaft } from "../engine";
+import { rite } from "../rite";
+import { useFrame } from "../useFrame";
+
+const RUNGS = [
+  { altitude: 1, label: "THE FORGE", note: "SUMMIT PLAYGROUND" },
+  ...ENGINES.map((e) => ({ altitude: e.altitude, label: e.name, note: e.matter })).reverse(),
+  { altitude: 0, label: "BEDROCK", note: "INITIALISATION" },
+];
+
+/**
+ * The tether. A vertical ladder of altitudes with a live marker; the shaft has
+ * no scrollbar, so this is the only spatial index the viewer gets. Engine
+ * rungs plunge on click, the bedrock and zenith rungs seek.
+ */
+export function AltitudeLadder() {
+  const root = useRef<HTMLElement>(null);
+  const marker = useRef<HTMLDivElement>(null);
+  const readout = useRef<HTMLSpanElement>(null);
+  const rows = useRef<(HTMLButtonElement | null)[]>([]);
+  const pool = useRef<HTMLDivElement>(null);
+  const spur = useRef<HTMLDivElement>(null);
+
+  useFrame(() => {
+    const alt = shaft.altitude;
+    const bootish = rite.phase === "void" || rite.phase === "coalesce" || rite.phase === "choice";
+    // the tether is absent until the vein arrives, and retracts while an
+    // interior owns the screen
+    if (root.current) {
+      const hide = shaft.plunge > 0.35 || bootish || rite.phase === "offering";
+      root.current.style.opacity = hide ? "0" : "1";
+      root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
+    }
+    if (marker.current) marker.current.style.top = `${(1 - alt) * 100}%`;
+    if (pool.current) {
+      pool.current.style.top = `${(1 - alt) * 100}%`;
+      const swell = rite.nearSeal * (1 - Math.min(1, shaft.plunge * 1.4));
+      pool.current.style.opacity = `${swell}`;
+      pool.current.style.transform = `translate(-50%, -50%) scale(${0.5 + swell * 1.5})`;
+    }
+    if (readout.current) readout.current.textContent = `${(alt * 100).toFixed(1)} %`;
+    RUNGS.forEach((r, i) => {
+      const el = rows.current[i];
+      if (!el) return;
+      const near = Math.abs(alt - r.altitude) < 0.05;
+      el.style.color = near ? "var(--eng-gold)" : "";
+      el.style.opacity = near ? "1" : "0.5";
+    });
+
+    const on = alt > 0.965;
+    if (spur.current) {
+      spur.current.style.opacity = `${on ? 1 : 0}`;
+      spur.current.style.transform = `translate3d(${on ? 0 : -10}px, 0, 0)`;
+      spur.current.style.pointerEvents = on ? "auto" : "none";
+    }
+  });
+
+  return (
+    <aside
+      ref={root}
+      className="pointer-events-none fixed left-6 top-1/2 z-[140] hidden lg:block"
+      style={{ transform: "translate3d(0,-50%,0)", transition: "opacity 320ms linear" }}
+    >
+      <div className="relative flex gap-4">
+        <div className="relative w-px bg-eng-hairline">
+          <div
+            ref={pool}
+            className="absolute left-0 top-0 size-5 rounded-full opacity-0"
+            style={{
+              transform: "translate(-50%, -50%) scale(0.5)",
+              background:
+                "radial-gradient(circle, color-mix(in oklab, var(--eng-gold) 55%, transparent), transparent 70%)",
+              boxShadow: "0 0 24px color-mix(in oklab, var(--eng-gold) 45%, transparent)",
+            }}
+          />
+          <div
+            ref={marker}
+            className="absolute -left-[3px] size-[7px] -translate-y-1/2 rounded-full bg-eng-gold"
+            style={{ boxShadow: "0 0 14px var(--eng-gold)" }}
+          />
+        </div>
+
+        <div className="pointer-events-auto flex flex-col justify-between gap-5">
+          {RUNGS.map((r, i) => (
+            <button
+              key={r.label}
+              ref={(el) => {
+                rows.current[i] = el;
+              }}
+              onClick={() => {
+                const engine = ENGINES.findIndex((e) => e.altitude === r.altitude);
+                if (engine >= 0) {
+                  // ICHOR has no interior: its rung parks the camera at the gate
+                  const def = ENGINES[engine]!;
+                  if (def.hasInterior) enter(engine);
+                  else seek(def.altitude);
+                } else seek(r.altitude);
+              }}
+              className="text-left font-mono text-[11px] leading-tight tracking-[0.22em] text-eng-ink-faint transition-colors hover:text-eng-gold"
+            >
+              <span className="block">{r.label}</span>
+              <span className="block text-[10px] text-eng-ink-faint/60">{r.note}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* the summit spur: the corridor runs sideways, so the index does too */}
+      <div
+        ref={spur}
+        className="absolute -top-3 left-3 flex items-center gap-2"
+        style={{ opacity: 0, transition: "opacity 320ms linear, transform 320ms ease-out" }}
+      >
+        <span className="h-px w-6 bg-eng-gold/60" />
+        <button
+          onClick={() => seek(1)}
+          className="border border-eng-gold/35 px-3 py-1 font-mono text-[10px] tracking-[0.26em] text-eng-gold/80 transition-colors hover:border-eng-gold hover:text-eng-gold"
+        >
+          SUMMIT
+        </button>
+      </div>
+
+      <span
+        ref={readout}
+        className="mt-6 block font-mono text-[10px] tracking-[0.3em] text-eng-gold/80"
+      >
+        0.0 %
+      </span>
+    </aside>
+  );
+}
