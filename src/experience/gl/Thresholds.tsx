@@ -88,6 +88,9 @@ const CHOICE_DISCS = [
   { id: "engineer", x: 1.6 },
 ] as const;
 
+// module scratch for the per-frame disc projections, never React state
+const _discWorld = new THREE.Vector3();
+
 const DISC_VERT = /* glsl */ `
   varying vec2 vUv;
   void main(){
@@ -98,22 +101,27 @@ const DISC_VERT = /* glsl */ `
 
 const DISC_FRAG = /* glsl */ `
   precision highp float;
-  uniform float uReveal, uHover, uChosen, uPlatinum;
+  uniform float uReveal, uHover, uChosen, uPlatinum, uBloom, uOtherBloom;
   varying vec2 vUv;
   void main(){
     vec2 p = vUv - 0.5;
     float r = length(p) * 2.0;
-    // bright gold heart falling to a warm carved rim
-    vec3 gold = mix(vec3(1.0, 0.62, 0.19), vec3(0.4, 0.24, 0.07), smoothstep(0.15, 1.0, r));
+    // bright gold heart falling to a warm carved rim; the heart sits below
+    // peak red so the hover bloom can lift it toward hot amber without ever
+    // clipping to white
+    vec3 gold = mix(vec3(0.82, 0.5, 0.15), vec3(0.32, 0.19, 0.055), smoothstep(0.15, 1.0, r));
     // the rim catches ember
     float rim = smoothstep(0.82, 1.0, r);
-    gold += vec3(1.0, 0.48, 0.1) * rim * 0.5;
+    gold += vec3(0.55, 0.27, 0.055) * rim * 0.5;
     // hover lifts the whole invitation
-    gold += vec3(1.0, 0.66, 0.24) * uHover * 0.4;
+    gold += vec3(0.18, 0.14, 0.05) * uHover;
+    // the portal blooms where the probe rests, and dims while its twin blooms
+    gold += vec3(0.18, 0.16, 0.09) * uBloom;
+    gold *= 1.0 - uOtherBloom * 0.5;
     // chosen burns temple gold and flares
-    gold = mix(gold, vec3(1.0, 0.74, 0.3), uChosen * 0.55);
+    gold = mix(gold, vec3(0.95, 0.66, 0.24), uChosen * 0.5);
     // the other lens falls to platinum
-    gold = mix(gold, vec3(0.72, 0.6, 0.44), uPlatinum * 0.75);
+    gold = mix(gold, vec3(0.62, 0.53, 0.4), uPlatinum * 0.75);
     gl_FragColor = vec4(gold * (0.35 + 0.65 * uReveal), 1.0);
   }
 `;
@@ -122,6 +130,7 @@ function ChoiceDisc({ id, x }: { id: "founder" | "engineer"; x: number }) {
   const group = useRef<THREE.Group>(null);
   const geo = useMemo(() => new THREE.CircleGeometry(0.55, 96), []);
   const hoverIndex = id === "founder" ? 1 : 2;
+  const platinum = useRef(0);
 
   const mat = useMemo(
     () =>
@@ -133,6 +142,8 @@ function ChoiceDisc({ id, x }: { id: "founder" | "engineer"; x: number }) {
           uHover: { value: 0 },
           uChosen: { value: 0 },
           uPlatinum: { value: 0 },
+          uBloom: { value: 0 },
+          uOtherBloom: { value: 0 },
         },
         vertexShader: DISC_VERT,
         fragmentShader: DISC_FRAG,
@@ -148,7 +159,7 @@ function ChoiceDisc({ id, x }: { id: "founder" | "engineer"; x: number }) {
     [mat, geo],
   );
 
-  useFrame(() => {
+  useFrame((state, rawDt) => {
     const g = group.current;
     if (!g) return;
     const rev = smooth(0, 0.6, rite.choiceReveal);
@@ -159,11 +170,31 @@ function ChoiceDisc({ id, x }: { id: "founder" | "engineer"; x: number }) {
     const s = 0.2 + 0.8 * rev;
     g.scale.setScalar(s * (chosen ? 1 + rite.choiceFlare * 0.12 : 1));
     g.position.z = 0.2 + rev * 0.15;
+    const dt = Math.min(rawDt, 1 / 30);
+
+    // portal bloom: how close the probe rests, projected through the camera,
+    // eased so the twin dims and this one blooms as one continuous pour
+    const cam = state.camera as THREE.PerspectiveCamera;
+    _discWorld.set(x, 0.9, g.position.z).project(cam);
+    const dx = _discWorld.x - rite.px;
+    const dy = _discWorld.y - rite.py;
+    const prox = clamp(smooth(0.45, 0.06, Math.sqrt(dx * dx + dy * dy)) + (hovered ? 0.45 : 0));
+    const idx = id === "founder" ? 0 : 1;
+    rite.discBloom[idx] += (prox - rite.discBloom[idx]) * (1 - Math.exp(-8 * dt));
+
+    // the DOM label rides this disc, in CSS pixels
+    rite.discLabel[idx * 2] = (_discWorld.x + 1) * 0.5 * window.innerWidth;
+    rite.discLabel[idx * 2 + 1] = (1 - _discWorld.y) * 0.5 * window.innerHeight;
+    rite.discLabelOn = rev > 0.01 ? 1 : 0;
+
     const u = uni(mat);
     u.uReveal.value = rev;
-    u.uHover.value = hovered ? 1 : 0;
+    u.uHover.value = rite.discBloom[idx];
     u.uChosen.value = chosen ? rite.choiceFlare : 0;
-    u.uPlatinum.value = otherChosen ? 1 : 0;
+    platinum.current += ((otherChosen ? 1 : 0) - platinum.current) * (1 - Math.exp(-2.5 * dt));
+    u.uPlatinum.value = platinum.current;
+    u.uBloom.value = rite.discBloom[idx];
+    u.uOtherBloom.value = rite.discBloom[1 - idx];
   });
 
   return (
@@ -186,7 +217,8 @@ function ChoiceDisc({ id, x }: { id: "founder" | "engineer"; x: number }) {
   );
 }
 
-// The seal ring: a gold torus that wraps through the vein as the lens locks.
+// The seal ring: a gold torus that flares from the chosen disc, travels
+// through the vein and dissolves as the lock completes.
 function SealRing() {
   const group = useRef<THREE.Group>(null);
   const geo = useMemo(() => new THREE.TorusGeometry(0.55, 0.035, 12, 96), []);
@@ -209,15 +241,26 @@ function SealRing() {
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const fl = smooth(0, 0.4, rite.sealLock);
-    g.visible = rite.phase === "choice" && rite.path !== null && fl > 0.001;
-    g.scale.set(0.2 + 0.8 * fl, 0.2 + 0.8 * fl, 1);
-    g.rotation.z = rite.t * 0.6;
+    const flare = smooth(0, 0.35, rite.sealLock);
+    g.visible = rite.phase === "choice" && rite.path !== null && flare > 0.001;
+    // travel from the chosen disc through the vein: the ring closes over the
+    // column exactly as the seal locks
+    g.position.x = (rite.path === "founder" ? -1.6 : 1.6) * (1 - flare);
+    g.scale.setScalar(0.2 + 1.25 * flare);
   });
 
   return (
-    <group ref={group} position={[0, 0.9, 0.06]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
-      <IchorSubstance domain="torus" geometry={geo} radius={0.55} tube={0.035} drive={drive} />
+    // the ring stands facing the camera: a flat horizontal ring would read as
+    // a sliver from the birth camera and the flare would be lost
+    <group ref={group} position={[0, 0.9, 0.06]} visible={false}>
+      <IchorSubstance
+        domain="torus"
+        geometry={geo}
+        radius={0.55}
+        tube={0.035}
+        drive={drive}
+        fade={() => 1 - smooth(0.45, 1.0, rite.sealLock) * 0.8}
+      />
     </group>
   );
 }
@@ -296,20 +339,27 @@ export function OfferingStream({ count = 1400 }: { count?: number }) {
     [],
   );
 
+  const pts = useRef<THREE.Points>(null);
+
   useFrame(({ gl }) => {
     const u = uni(mat);
     u.uTime.value = rite.t;
     u.uOffering.value = rite.offering;
     u.uPx.value = gl.getPixelRatio();
+    // the taking consumes the stream: the flash covers the final collapse,
+    // so the particles hide the moment the offering completes and the
+    // afterimage reads on the true void
+    if (pts.current) pts.current.visible = rite.offering > 0.001 && rite.offering < 0.995;
   });
 
   return (
     <points
+      ref={pts}
       frustumCulled={false}
       geometry={geo}
       material={mat}
       position={[0, FORGE_Y, 0]}
-      visible={rite.offering > 0 || true}
+      visible={false}
     />
   );
 }

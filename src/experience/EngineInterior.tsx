@@ -52,7 +52,10 @@ function SpatialTilt({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       className="absolute inset-0 will-change-transform"
-      style={{ transformOrigin: "50% 50%", transformStyle: "preserve-3d" }}
+      // flattened, never preserve-3d: inside a 3D context Chrome interleaves
+      // the canvas and the HUD by depth, so the dock buttons intermittently
+      // lose hit-testing under tilt. One plane, DOM order on top.
+      style={{ transformOrigin: "50% 50%" }}
     >
       {children}
     </div>

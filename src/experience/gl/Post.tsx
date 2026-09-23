@@ -48,9 +48,14 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   col += vec3(1.0, 0.55, 0.22) * hot * 0.1;
   col = min(col, vec3(4.0));
 
-  // the final flash and its white-gold afterimage
+  // the final flash and its white-gold afterimage: the flash itself burns
+  // white-hot (uAfter is still 0), then a white-gold ghost swells as the
+  // flash hands off and fades so the screen returns to the true void and
+  // the taken copy reads on the void ground
   col += vec3(1.0, 0.94, 0.8) * uFlash * 1.4;
-  col = mix(col, vec3(1.0, 0.95, 0.84) * (1.0 - uAfter), uAfter * 0.0);
+  float ghost = uAfter * (1.0 - uAfter);
+  col = mix(col, vec3(1.0, 0.95, 0.84), ghost * 1.6);
+  col *= 1.0 - uAfter * 0.95;
 
   // vignette 0.35
   col *= 1.0 - smoothstep(0.35, 1.05, r) * 0.35;
@@ -108,19 +113,19 @@ export function Post() {
 
   useFrame(() => {
     if (bloomRef.current) {
-      bloomRef.current.intensity =
-        0.75 + rite.flash * 2.5 + rite.spiral * 0.5 + rite.coalesce * 0.3;
+      bloomRef.current.intensity = 0.6 + rite.flash * 2.5 + rite.spiral * 0.5 + rite.coalesce * 0.3;
     }
   });
 
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
       <Bloom
-        /* bloom only the hottest gold: at a 0.32 threshold warm amber blooms
-           into white during birth, so the threshold matches the reference */
+        /* bloom only the hottest gold: the resting column sits just under the
+           threshold in linear space, so only hot cores, the spiral and the
+           flash bloom instead of the whole vein reading white */
         ref={bloomRef as never}
-        intensity={0.75}
-        luminanceThreshold={0.8}
+        intensity={0.6}
+        luminanceThreshold={0.95}
         luminanceSmoothing={0.5}
         mipmapBlur
         radius={0.82}

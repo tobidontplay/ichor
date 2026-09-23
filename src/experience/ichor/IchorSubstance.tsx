@@ -41,6 +41,10 @@ export interface IchorSubstanceProps {
   visible?: boolean;
   /** per-frame multiplier on the physical gold studio (1 = ICHOR_ENV) */
   envScale?: () => number;
+  /** per-frame opacity driver; sets transparent = true at mount */
+  fade?: () => number;
+  /** per-frame accent override, replaces the global goldRamp of the rite */
+  accent?: () => [number, number, number];
 }
 
 /** The morph an engine pierce imposes on the shared body, with a soft
@@ -65,6 +69,8 @@ export function IchorSubstance({
   scale,
   visible,
   envScale,
+  fade,
+  accent,
 }: IchorSubstanceProps) {
   const uniforms = useMemo(() => createIchorUniforms(), []);
   const material = useMemo(() => createIchorMaterial(domain, uniforms), [domain, uniforms]);
@@ -74,12 +80,13 @@ export function IchorSubstance({
     uniforms.uRadius.value = radius;
     uniforms.uHeight.value = height;
     uniforms.uTube.value = tube;
+    if (fade) material.transparent = true;
     if (seals) {
       const v = uniforms.uSeals.value as THREE.Vector4;
       v.set(seals[0] ?? 0.22, seals[1] ?? 0.42, seals[2] ?? 0.62, seals[3] ?? 0.82);
     }
     return () => material.dispose();
-  }, [material, uniforms, radius, height, tube, seals]);
+  }, [material, uniforms, radius, height, tube, seals, fade]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 1 / 30);
@@ -125,8 +132,16 @@ export function IchorSubstance({
       velocity.current[key] = next.velocity;
     }
 
-    const g = goldRamp(0.25 + rite.temp * 0.6 + rite.offering * 0.4);
-    uniforms.uAccentColor.value.setRGB(g[0], g[1], g[2]);
+    if (fade) material.opacity = fade();
+    if (accent) {
+      const a = accent();
+      uniforms.uAccentColor.value.setRGB(a[0], a[1], a[2]);
+    } else {
+      // the accent ramp must never reach near-white outside the afterimage
+      // flash: white-hot belongs to the taking alone
+      const g = goldRamp(Math.min(0.72, 0.25 + rite.temp * 0.6 + rite.offering * 0.4));
+      uniforms.uAccentColor.value.setRGB(g[0], g[1], g[2]);
+    }
   });
 
   return (

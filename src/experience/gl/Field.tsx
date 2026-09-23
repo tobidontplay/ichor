@@ -87,7 +87,7 @@ export function Field() {
             // field about the centre and pull it in, so the whole sky pours
             // toward the core where the churning sphere is gathering
             float c = clamp(uConverge, 0.0, 1.0);
-            float ang = (2.2 + r * 3.4) * c * c + uTime * 0.16 * c;
+            float ang = (3.2 + r * 4.2) * c * c + uTime * 0.16 * c;
             float pull = 1.0 - c * 0.9;
             vec2 cuv = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * (suv * pull);
 
@@ -109,7 +109,11 @@ export function Field() {
             // silhouette, so the gather reads as colliding into and building
             // the body, not as a field the ball simply sits in front of
             float birthDust = dust * smoothstep(0.0, 0.2, c) * (1.0 - smoothstep(0.72, 1.0, c));
-            birthDust *= smoothstep(uSphereR * 0.75, uSphereR * 1.25, length(suv - uSphereC));
+            // the motes cross the silhouette and sink toward the core, reading
+            // as the sphere absorbing the very dust that built it, so the dust
+            // and the body merge into one gesture instead of orbiting apart
+            float dS = length(suv - uSphereC);
+            birthDust *= smoothstep(uSphereR * 0.45, uSphereR * 1.15, dS);
 
             // Act 3: after the birth a sparse field dust bends toward the vein
             // as the camera climbs, reading as the ascent drawing the sky past
@@ -165,23 +169,29 @@ export function Field() {
     u.uTurb.value = rite.turbulence;
     u.uTemp.value = rite.temp;
     u.uDensity.value = rite.density;
-    u.uConverge.value = rite.coalesce * (1 - rite.shatter * 0.85);
-    u.uVein.value = rite.bootDone * (1 - rite.spiral);
+    u.uConverge.value = rite.gather * (1 - rite.shatter * 0.85);
+    // the ascent dust veil bends toward the vein as travel rises; during the
+    // birth (altitude still zero) the field must stay the void, so the veil is
+    // gated on altitude as well as the boot
+    u.uVein.value = rite.bootDone * smooth(0.0, 0.06, rite.altitude) * (1 - rite.spiral);
     // the sphere the dust is building: project its centre and radius into the
     // aspect-corrected screen frame so the dust cuts off exactly at the rim
     _sphereWorld.set(0, 0.85, 0);
     const cam = camera as THREE.PerspectiveCamera;
     const dist = Math.max(0.1, camera.position.distanceTo(_sphereWorld));
     const halfH = Math.tan((cam.fov * Math.PI) / 360) * dist;
-    const worldR = 1.12 * (0.06 + 0.94 * rite.coalesce) * (1 - smooth(0.0, 0.3, rite.shatter));
+    const worldR = 1.12 * (0.06 + 0.94 * rite.gather) * (1 - smooth(0.0, 0.3, rite.shatter));
     u.uSphereR.value = (worldR / halfH) * 0.5;
     const sc = _proj.copy(_sphereWorld).project(camera);
     u.uSphereC.value.set((sc.x * size.width) / size.height / 2, sc.y / 2);
+    // the taking consumes the ambience too: the halo drains with the column
+    // on the same curve as the vein, so the afterimage reads on the true void
     u.uGlow.value =
-      rite.coalesce * 0.35 * (1 - smooth(0.0, 0.6, rite.shatter)) +
-      rite.bootDone * 0.12 +
-      rite.spiral * 0.8 +
-      rite.flash * 2.0;
+      (rite.gather * 0.35 * (1 - smooth(0.0, 0.6, rite.shatter)) +
+        rite.bootDone * 0.12 +
+        rite.spiral * 0.8 +
+        rite.flash * 2.0) *
+      (1 - smooth(0.15, 1, rite.offering));
     u.uRippleAge.value = 99;
     u.uRipple.value = 0;
   });

@@ -22,7 +22,7 @@ const FIELDS: Field[] = [
   {
     key: "name",
     label: "01 / NAME",
-    question: "Who is making the request?",
+    question: "WHO IS MAKING THE OFFERING?",
     placeholder: "FULL NAME",
     required: true,
     hint: "The identity the reply returns to.",
@@ -30,14 +30,14 @@ const FIELDS: Field[] = [
   {
     key: "domain",
     label: "02 / DOMAIN",
-    question: "What industry or field?",
+    question: "WHAT DOMAIN DOES THE BUILD SERVE?",
     placeholder: "PRODUCT, INTERFACE, TERRAIN, OTHER",
     hint: "Where Ichor will work for you.",
   },
   {
     key: "desire",
     label: "03 / DESIRE",
-    question: "What must the environment reveal?",
+    question: "WHAT MUST THE ENVIRONMENT MAKE UNDENIABLE?",
     placeholder: "DESCRIBE THE RESULT YOU WANT",
     required: true,
     long: true,
@@ -46,7 +46,7 @@ const FIELDS: Field[] = [
   {
     key: "channel",
     label: "04 / RETURN CHANNEL",
-    question: "Where should the answer be sent?",
+    question: "WHERE SHOULD THE ANSWER BE SENT?",
     placeholder: "EMAIL ADDRESS",
     required: true,
     hint: "The address the brief reply goes to.",
@@ -134,8 +134,11 @@ export function BriefTerminal() {
     if (n <= 0) return;
     const card = shell.current?.querySelector("[data-offering-card]");
     const rect = card?.getBoundingClientRect();
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight * 0.46;
+    // the sparks drift to the Forge disk itself when its probe is on; while
+    // the spiral is gone they fall back to the screen anchor the terminal
+    // rests at
+    const cx = rite.diskScreen[0] > 1 ? rite.diskScreen[0] : window.innerWidth / 2;
+    const cy = rite.diskScreen[1] > 1 ? rite.diskScreen[1] : window.innerHeight * 0.46;
     const batch: Spark[] = [];
     const ids: number[] = [];
     for (let i = 0; i < n && i < 8; i++) {

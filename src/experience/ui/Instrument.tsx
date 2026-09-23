@@ -23,6 +23,8 @@ export function Instrument() {
   const sealOut = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLDivElement>(null);
+  const founderLabel = useRef<HTMLDivElement>(null);
+  const engineerLabel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const off = onPhase((p) => setPhaseState(p));
@@ -51,11 +53,13 @@ export function Instrument() {
       }
 
       const on = rite.bootDone;
-      // the readout is alive from the first dust, not only once the vein is
-      // formed, so the birth carries PHASE COALESCE / DENSITY / ICHOR FLOW
-      const hudOn = Math.max(on, smooth(0.0, 0.6, rite.coalesce));
+      // the instrument stays off through the whole birth: the void shows only
+      // the quicken hint, and the readout fades in once the vein stands
+      const hudOn = on;
       if (hud.current)
-        hud.current.style.opacity = String(clamp(hudOn * 1.2) * (1 - rite.afterimage * 0.85));
+        // the instrument leaves the frame entirely at the afterimage: only
+        // the taken copy remains on the void ground
+        hud.current.style.opacity = String(clamp(hudOn * 1.2) * (1 - rite.afterimage));
       if (flow.current) flow.current.textContent = (rite.flow * 8.42).toFixed(2);
       if (temp.current) temp.current.textContent = `${Math.round(612 + rite.temp * 1188)}K`;
       if (dens.current) dens.current.textContent = rite.density.toFixed(3);
@@ -78,6 +82,20 @@ export function Instrument() {
                 ? "THE FORGE IN RANGE"
                 : "CHANNEL CLEAR";
         }
+      }
+
+      // the lens labels ride their discs: positions arrive per frame from the
+      // ChoiceDisc projections into rite.discLabel, in CSS pixels
+      const labelOn = rite.discLabelOn * (1 - smooth(0.7, 1.0, rite.sealLock));
+      if (founderLabel.current) {
+        founderLabel.current.style.left = `${rite.discLabel[0]}px`;
+        founderLabel.current.style.top = `${rite.discLabel[1]}px`;
+        founderLabel.current.style.opacity = String(labelOn);
+      }
+      if (engineerLabel.current) {
+        engineerLabel.current.style.left = `${rite.discLabel[2]}px`;
+        engineerLabel.current.style.top = `${rite.discLabel[3]}px`;
+        engineerLabel.current.style.opacity = String(labelOn);
       }
 
       if (hint.current) {
@@ -166,13 +184,19 @@ export function Instrument() {
 
       {phase === "choice" && (
         <>
-          <div className="absolute left-[22.5%] top-[56%] -translate-x-1/2 -translate-y-1/2 text-center">
+          <div
+            ref={founderLabel}
+            className="absolute -translate-x-1/2 -translate-y-1/2 text-center opacity-0"
+          >
             <div className="text-[10px] tracking-[0.3em] text-instrument-bright">FOUNDER</div>
             <div className="mx-auto mt-1 max-w-[190px] text-[8px] leading-relaxed text-instrument/60">
               I COMMISSION ENVIRONMENTS
             </div>
           </div>
-          <div className="absolute right-[22.5%] top-[56%] translate-x-1/2 -translate-y-1/2 text-center">
+          <div
+            ref={engineerLabel}
+            className="absolute -translate-x-1/2 -translate-y-1/2 text-center opacity-0"
+          >
             <div className="text-[10px] tracking-[0.3em] text-instrument-bright">ENGINEER</div>
             <div className="mx-auto mt-1 max-w-[190px] text-[8px] leading-relaxed text-instrument/60">
               I BUILD WITH THE FRAMEWORK

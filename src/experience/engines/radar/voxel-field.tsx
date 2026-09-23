@@ -155,7 +155,7 @@ export function VoxelField() {
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     const state = useApotheosis.getState();
-    if (state.lens !== "defense" || state.dissolveActive) return;
+    if (state.lens === "product" || state.dissolveActive) return;
     e.stopPropagation();
     const { x, z } = e.point;
     const height = heightAt(x, z);
@@ -209,7 +209,7 @@ export function VoxelField() {
       Math.min(1, delta * 4),
     );
 
-    const wantActive = s.lens === "defense" && s.target ? 1 : 0;
+    const wantActive = s.lens !== "product" && s.target ? 1 : 0;
     targetActive.current += (wantActive - targetActive.current) * Math.min(1, delta * 6);
     mat.uniforms["uTargetActive"]!.value = targetActive.current;
     if (s.target) {

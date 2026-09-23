@@ -102,28 +102,29 @@ function TargetLock() {
     droneRef.current.position.y = (target ? target.height : 0) + 26 + Math.sin(t * 2) * 1.5;
   });
 
-  if (lens !== "defense" || !target) return null;
+  if (lens === "product" || !target) return null;
   const topY = target.height;
   const droneY = topY + 26;
   const beamH = droneY - topY;
+  const tint = LENSES[lens].hex;
 
   return (
     <group position={[target.x, 0, target.z]}>
       {/* laser-thin lock beam */}
       <mesh position={[0, topY + beamH / 2, 0]}>
         <cylinderGeometry args={[0.14, 0.14, beamH, 8]} />
-        <meshBasicMaterial color={GOLD} transparent opacity={0.85} />
+        <meshBasicMaterial color={tint} transparent opacity={0.85} />
       </mesh>
       {/* lock reticle at column top */}
       <mesh position={[0, topY + 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[2.2, 2.6, 32]} />
-        <meshBasicMaterial color={GOLD} transparent opacity={0.9} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={tint} transparent opacity={0.9} side={THREE.DoubleSide} />
       </mesh>
       {/* hovering drone icon */}
       <group ref={droneRef} position={[0, droneY, 0]}>
         <mesh>
           <octahedronGeometry args={[1.6, 0]} />
-          <meshBasicMaterial color={GOLD} wireframe />
+          <meshBasicMaterial color={tint} wireframe />
         </mesh>
         <mesh>
           <octahedronGeometry args={[0.7, 0]} />

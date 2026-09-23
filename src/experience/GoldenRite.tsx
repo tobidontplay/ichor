@@ -78,11 +78,13 @@ export default function GoldenRite() {
     };
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      // resident inside an interior, wheel-up hands the plunge back so the
-      // visitor can always leave by scrolling; wheel-down zooms the camera
+      // resident inside an interior, wheel-up first pulls the zoom back to
+      // the widest floor, then hands the plunge back so the visitor can
+      // always leave by scrolling; wheel-down zooms the camera in
       if (rite.insideEngine === 1) {
         if (e.deltaY < 0) {
-          exitEngine();
+          if (framing.zoom > 1.02) frameWheel(-Math.abs(e.deltaY));
+          else input(-Math.abs(e.deltaY) * 0.00042);
         } else {
           frameWheel(e.deltaY);
         }
@@ -184,7 +186,7 @@ export default function GoldenRite() {
         <Vein />
         <Tendrils />
         <RevealMorphs />
-        <IchorDroplets count={320} />
+        <IchorDroplets count={600} />
         <Wordmark />
         <ChoiceDiscs />
         <Seals />

@@ -56,7 +56,7 @@ const CAPTURE = 0.062;
 /** soft holds at the reveal altitudes: bleed speed so the morphs and their
  *  copy read as the camera passes, without locking the axis */
 const REVEAL_HOLDS = [PRODUCT_REVEAL, INTERFACE_REVEAL];
-const REVEAL_BAND = 0.024;
+const REVEAL_BAND = 0.045;
 
 let acc = 0;
 
@@ -167,7 +167,7 @@ function substep() {
     const dist = Math.abs(shaft.target - r);
     if (dist < REVEAL_BAND) {
       const k = 1 - dist / REVEAL_BAND;
-      shaft.velocity *= Math.pow(0.5, H * 2.6 * k);
+      shaft.velocity *= Math.pow(0.5, H * 1.5 * k);
     }
   }
 

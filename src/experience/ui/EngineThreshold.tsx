@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { CornerDownRight, Crosshair } from "lucide-react";
-import { ENGINES, type EngineDef } from "../engines";
+import { ENGINES, SUMMIT_START, type EngineDef } from "../engines";
 import { enter, shaft } from "../engine";
-import { rite } from "../rite";
+import { rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 
 /**
@@ -150,8 +150,17 @@ export function ThresholdStack() {
       rite.phase === "choice" ||
       rite.phase === "offering" ||
       rite.phase === "afterimage";
-    const hide = bootish || rite.plunge > 0.3;
-    root.current.style.opacity = hide ? "0" : "1";
+    // the stack leaves the frame as the summit approaches, because it is a
+    // full-viewport layer and would otherwise sit over the Forge panel and
+    // swallow every real click on the presets and the brief call. The fade
+    // window closes exactly at the summit altitude so the layer is gone the
+    // moment the phase flips
+    const summitFade =
+      rite.phase === "summit" || rite.phase === "offering" || rite.phase === "afterimage"
+        ? 0
+        : 1 - smooth(SUMMIT_START - 0.05, SUMMIT_START, rite.altitude);
+    const hide = bootish || rite.plunge > 0.3 || summitFade < 0.02;
+    root.current.style.opacity = hide ? "0" : String(summitFade);
     root.current.style.visibility = hide ? "hidden" : "visible";
   });
 

@@ -38,7 +38,7 @@ export function Director() {
       case "void": {
         // pure absence: the density readout reads 0.000 and the field stays void
         rite.density = expo(rite.density, 0, 0.4, tl);
-        if (rite.phaseT > (rite.reduced ? 0.3 : 1.2)) setPhase("coalesce");
+        if (rite.phaseT > (rite.reduced ? 0.5 : 2.0)) setPhase("coalesce");
         break;
       }
       case "coalesce": {
@@ -50,13 +50,16 @@ export function Director() {
         const t = rite.phaseT;
         const s = (n: number) => (R ? n * 0.42 : n);
 
-        // A: dust -> sphere, the void's first intention
+        // A: dust -> sphere, the void's first intention. The gather runs
+        // slower than the phase gate so the sphere reaches full size before
+        // the churn ramps (calm first, restless later)
         rite.coalesce = expo(rite.coalesce, 1, R ? 3.2 : 1.05, tl);
+        rite.gather = expo(rite.gather, 1, R ? 1.6 : 0.55, tl);
         rite.density = expo(rite.density, 0.05, 0.8, tl);
 
         // B: the sphere flattens into the APOTHEOSIS slab while its letters
         // pour in one by one, in a random order
-        if (t >= s(2.9)) {
+        if (t >= s(4.6)) {
           rite.wordmark = expo(rite.wordmark, 1, R ? 3.4 : 1.5, tl);
           if (!rite.wordmarkOrder) {
             const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -84,7 +87,7 @@ export function Director() {
 
         // D: the slab shatters into droplets; the burst is quick so the swarm
         // can pause, suspended in the black, before the vein forms
-        if (t >= s(6.8)) {
+        if (t >= s(8.4)) {
           rite.shatter = expo(rite.shatter, 1, R ? 3.6 : 2.7, tl);
           rite.wordmark = expo(rite.wordmark, 0, 2.4, tl);
           rite.wordmarkOrder = null;
@@ -93,13 +96,13 @@ export function Director() {
 
         // E: the suspended droplets converge into the vein as it pours, and the
         // system lines etch
-        if (t >= s(9.0)) {
+        if (t >= s(10.6)) {
           rite.veinForm = expo(rite.veinForm, 1, R ? 4.0 : 1.8, tl);
           rite.bootDone = expo(rite.bootDone, 1, R ? 3.2 : 1.2, tl);
         }
 
         // F: the birth settles, then the visitor is handed to the choice
-        if (t >= s(11.2) && rite.bootDone > 0.92) {
+        if (t >= s(12.8) && rite.bootDone > 0.92) {
           rite.timeScale = 1;
           setPhase("choice");
         }
@@ -110,6 +113,9 @@ export function Director() {
         // saved lens auto-flares here and the ascent begins without a click;
         // a first visitor seals by clicking a disc.
         rite.choiceReveal = expo(rite.choiceReveal, 1, 1.2, tl);
+        // the boot finishes settling here so the vein unwinds to its resting
+        // gauge and the birth swell dissolves completely
+        rite.bootDone = expo(rite.bootDone, 1, 1.2, tl);
         if (rite.path) {
           rite.sealLock = expo(rite.sealLock, 1, 1.6, tl);
           rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, tl);
@@ -127,6 +133,7 @@ export function Director() {
       case "afterimage": {
         // the scattered droplets finish converging into the central vein
         rite.veinForm = expo(rite.veinForm, 1, 1.8, tl);
+        rite.bootDone = expo(rite.bootDone, 1, 1.2, tl);
         if (!shaftReady.current) {
           resetShaft();
           shaftReady.current = true;
@@ -144,7 +151,9 @@ export function Director() {
       4.5,
       tl,
     );
-    rite.temp = expo(rite.temp, clamp(rite.altitude * 0.85 + rite.spiral * 0.4), 2.5, tl);
+    // the summit temp must land on exactly 1800K (612 + 1188 * 1.0): the
+    // reading climbs past it otherwise and the HUD shows a false value
+    rite.temp = expo(rite.temp, clamp(rite.altitude * 0.85 + rite.spiral * 0.4, 0, 1), 2.5, tl);
     rite.density = expo(
       rite.density,
       rite.phase === "summit" || rite.phase === "offering"
@@ -175,7 +184,10 @@ export function Director() {
       }
     }
     if (rite.phase === "afterimage") {
-      rite.flash = expo(rite.flash, 0, 1.1, tl);
+      // the flash holds white-hot long enough to cover the final collapse
+      // even on slow machines, then drops quickly so the white-gold ghost
+      // hands off to the void
+      rite.flash = rite.phaseT < 0.6 ? 1 : expo(rite.flash, 0, 1.6, tl);
       rite.afterimage = expo(rite.afterimage, 1, 0.7, tl);
     }
 
@@ -200,12 +212,8 @@ export function Director() {
     const revealLook = reveal;
     const targetZ = boot
       ? Math.max(
-          7.2,
-          8.8 -
-            rite.coalesce * 0.8 -
-            rite.wordmark * 0.7 +
-            rite.shatter * 0.3 -
-            rite.veinForm * 1.8,
+          6.2,
+          8.8 - rite.gather * 0.8 - rite.wordmark * 0.7 + rite.shatter * 0.3 - rite.veinForm * 2.4,
         )
       : Math.max(
           2.4,
@@ -213,7 +221,7 @@ export function Director() {
             rite.flow * 0.85 -
             rite.membrane * 2.1 +
             rite.spiral * 0.6 -
-            rite.offering * 1.6 -
+            rite.offering * 1.0 -
             revealPush,
         );
     const targetX = rite.px * (boot ? 0.12 : 0.34);
@@ -222,6 +230,9 @@ export function Director() {
     const [cz, cvz] = spring(camera.position.z, camVel.current.z, targetZ, 26, 9, phys);
     const [cx, cvx] = spring(camera.position.x, camVel.current.x, targetX, 18, 8, phys);
     camera.position.set(cx, cy, cz);
+    // debug handle: the verify harness reads the crane position to wait for
+    // convergence before screenshotting, since the canvas loop runs slow
+    (window as unknown as { __cam?: [number, number, number] }).__cam = [cx, cy, cz];
     camVel.current.y = cvy;
     camVel.current.z = cvz;
     camVel.current.x = cvx;

@@ -2,7 +2,7 @@
 // each reveal altitude, and an intro card at the radar gate. Driven on the
 // same DOM clock as the instrument; the cards never take pointer events.
 import { useEffect, useRef } from "react";
-import { clamp, rite } from "../rite";
+import { clamp, rite, smooth } from "../rite";
 import { INTERFACE_REVEAL, PRODUCT_REVEAL } from "../engines";
 
 interface RevealCard {
@@ -41,6 +41,7 @@ const BAND = 0.055;
 
 export function RevealStack() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const pourRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     let raf = 0;
@@ -54,6 +55,11 @@ export function RevealStack() {
         el.style.opacity = String(on);
         el.style.transform = `translate3d(${(1 - on) * -14}px, 0, 0)`;
         el.style.visibility = on > 0.01 ? "visible" : "hidden";
+        // the head pours its gold ink as the altitude crosses the card,
+        // and withdraws on the way back out, never a cut
+        const pour = smooth(0.06, 0, Math.abs(rite.altitude - card.at));
+        const pourEl = pourRefs.current[i];
+        if (pourEl) pourEl.style.clipPath = `inset(0 ${(1 - pour) * 100}% 0 0)`;
       });
     };
     raf = requestAnimationFrame(tick);
@@ -72,8 +78,17 @@ export function RevealStack() {
           style={{ opacity: 0, visibility: "hidden" }}
         >
           <div className="text-[9px] tracking-[0.34em] text-instrument/80">{card.tag}</div>
-          <div className="mt-3 text-[15px] font-light leading-snug tracking-[0.08em] text-ichor md:text-lg">
+          <div className="relative mt-3 text-[15px] font-light leading-snug tracking-[0.08em] text-ichor/20 md:text-lg">
             {card.head}
+            <div
+              ref={(el) => {
+                pourRefs.current[i] = el;
+              }}
+              className="absolute inset-0 text-ichor"
+              style={{ clipPath: "inset(0 100% 0 0)" }}
+            >
+              {card.head}
+            </div>
           </div>
           <div className="mt-2 text-[10px] leading-relaxed tracking-[0.18em] text-instrument/75">
             {card.sub}

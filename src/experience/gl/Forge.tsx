@@ -12,7 +12,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { NOISE, ICHOR } from "./glsl";
 import { uni } from "./uni";
-import { expo, rite, FORGE_Y } from "../rite";
+import { expo, rite, smooth, FORGE_Y } from "../rite";
 import { IchorSubstance } from "../ichor/IchorSubstance";
 import { PRODUCTS } from "../ichor/products";
 import type { MorphTargets } from "../ichor/substance";
@@ -55,7 +55,12 @@ function ForgePool() {
 
   useFrame(() => {
     if (!group.current) return;
-    group.current.visible = rite.spiral > 0.002;
+    // the taking drains the pool up into the singularity: the drive churns
+    // the surface harder while the whole disc shrinks away, and the instant
+    // the flash hits the last of it is gone
+    const drain = smooth(0.05, 1, rite.offering);
+    group.current.visible = rite.spiral > 0.002 && rite.offering < 0.995;
+    group.current.scale.setScalar(Math.max(0.0001, 1 - drain * 0.96));
     group.current.rotation.z = rite.t * 0.06;
   });
 
@@ -122,16 +127,35 @@ function ForgeDisk() {
     [],
   );
 
+  const diskAnchor = useRef(new THREE.Vector3());
+
   useEffect(() => () => mat.dispose(), [mat]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const u = uni(mat);
     u.uTime.value = rite.t;
     u.uHeat.value = rite.discHeat;
     u.uOffering.value = rite.offering;
     if (group.current) {
-      group.current.visible = rite.spiral > 0.002;
+      // the singularity is the last thing consumed: the shader burns its
+      // inner edge white-hot as the offering climbs, then the whole ring
+      // drains and vanishes into the flash
+      const drain = smooth(0.2, 1, rite.offering);
+      group.current.visible = rite.spiral > 0.002 && rite.offering < 0.995;
+      group.current.scale.setScalar(Math.max(0.0001, 1 - drain * 0.96));
       group.current.rotation.z = rite.t * (0.05 + rite.discHeat * 0.1);
+    }
+    // the offering sparks need the disk's screen anchor: project its center
+    // so typed glyphs drift to the singularity itself, not a guessed point.
+    // Zero the anchor while the spiral is gone so the terminal falls back to
+    // its own centered target
+    if (rite.spiral > 0.002) {
+      diskAnchor.current.set(0, FORGE_Y + 0.15, 0).project(state.camera);
+      rite.diskScreen[0] = ((diskAnchor.current.x + 1) / 2) * state.size.width;
+      rite.diskScreen[1] = ((1 - diskAnchor.current.y) / 2) * state.size.height;
+    } else {
+      rite.diskScreen[0] = 0;
+      rite.diskScreen[1] = 0;
     }
   });
 
@@ -176,8 +200,8 @@ function ForgeSphere() {
     const b = forgeBlend;
     if (!group.current) return;
 
-    // the body spirals up, collapses as the offering is taken
-    const collapse = 1 - rite.offering * 0.6;
+    // the body spirals up, collapses to nothing as the offering is taken
+    const collapse = 1 - smooth(0.05, 1, rite.offering);
     group.current.scale.setScalar(Math.max(0.0001, collapse));
     group.current.visible = rite.spiral > 0.002;
     // terrain preset: the relief turns slowly and answers the pointer
@@ -192,7 +216,7 @@ function ForgeSphere() {
       const grp = products.current[i];
       if (!grp) return;
       const act = forgeActs[i]!;
-      const s = def.s * (0.16 + 0.84 * act) * (0.3 + 0.7 * b.pP);
+      const s = def.s * (0.12 + 0.88 * act) * (0.2 + 0.8 * b.pP);
       grp.scale.setScalar(Math.max(0.0001, s));
       grp.position.z = def.pos[2] + act * 0.3;
       grp.visible = b.pP > 0.02 && act > 0.02;
@@ -342,7 +366,7 @@ function MiniScan() {
     u.uSlice.value = rite.forgeSlice;
     u.uMode.value = forgeBlend.pP * 0.25 + forgeBlend.pI + forgeBlend.pT * 2;
     if (group.current) {
-      group.current.visible = rite.spiral > 0.002;
+      group.current.visible = rite.spiral > 0.002 && rite.offering < 0.995;
       group.current.position.y = FORGE_Y + 0.1 - rite.offering * 0.4;
     }
   });

@@ -275,6 +275,7 @@ uniform sampler2D uWordmarkTex;
 varying float vHeight;
 varying float vStress;
 varying vec3 vDir;
+varying vec3 vLocalPos;
 vec3 mShapePos;
 float gDisp;
 `;
@@ -355,9 +356,9 @@ vec3 mShapeSphere(vec3 dir) {
 
   // Product: the mass swells and stretches into an object silhouette.
   vec3 prodPos = vec3(
-    dir.x * (1.0 + uProduct * 0.5),
+    dir.x * (1.0 + uProduct * 0.8),
     dir.y * (1.0 - uProduct * 0.3) - uProduct * 0.2,
-    dir.z * (1.0 + uProduct * 1.15)
+    dir.z * (1.0 + uProduct * 1.45)
   ) * (1.0 + uProduct * 0.35);
   pos = mix(pos, prodPos, uProduct);
 
@@ -377,9 +378,10 @@ vec3 mShapeCyl(vec2 mUv) {
   float u = mUv.y;
   float t = uTime;
 
-  // birth: the column is poured upward out of the coalescence
+  // birth: the column is poured upward out of the coalescence, starting high
+  // enough that the forming gold is in frame from the first moment
   float born = smoothstep(0.0, 0.1, uBirth);
-  float top = mix(-0.6, 1.2, born);
+  float top = mix(0.42, 1.2, born);
 
   // counter-flow: the lattice slides downward in u as flow rises, so the
   // visible crests read as climbing against the travel direction
@@ -412,12 +414,12 @@ vec3 mShapeCyl(vec2 mUv) {
 
   // REVEAL BULGE: the vein swells at the reveal height where the product mass
   // or the UI panels bloom out of the body
-  float rbulge = exp(-pow((u - uBulgeY) * 13.0, 2.0)) * uBulge;
+  float rbulge = exp(-pow((u - uBulgeY) * 9.0, 2.0)) * uBulge;
   pos.xz *= 1.0 + rbulge * 0.85;
   pos.y += rbulge * 0.05;
 
   // VORTEX: the summit spiral, twist plus inward collapse toward the apex
-  float vr = uVortex * smoothstep(0.72, 1.0, u);
+  float vr = uVortex * smoothstep(0.55, 1.0, u);
   float vtw = uVortex * (2.0 + u * 4.0) + t * uVortex * 1.4;
   mat2 vrot = mat2(cos(vtw), -sin(vtw), sin(vtw), cos(vtw));
   pos.xz = vrot * pos.xz;
@@ -458,8 +460,13 @@ vec3 mShapeCyl(vec2 mUv) {
   vec3 q = floor(pos * grid + 0.5) / grid;
   pos = mix(pos, q, uVoxel);
 
-  // birth collapse
-  pos.y = mix(pos.y, -uHeight * 0.5, smoothstep(top, top - 0.02, u));
+  // birth collapse: the column stands below the pour front and the unborn
+  // mass above it sits collapsed in the base pile, so the pour reads as the
+  // column growing upward out of the coalescence. The smoothstep edges are
+  // ordered low to high: reversed edges are undefined per the GLSL spec and
+  // evaluate to a full collapse on some drivers, which is why the vein once
+  // read as a single blob at the base instead of a standing column.
+  pos.y = mix(pos.y, -uHeight * 0.5, smoothstep(top - 0.02, top, u));
 
   return pos;
 }
@@ -566,14 +573,14 @@ vec3 mShapePlane(vec2 mUv) {
   }
 
   float body = max(0.0, -sd);
-  float h = body * 0.14 + wave + spikes;
+  float h = body * 0.22 + wave + spikes;
 
   // cursor proximity: the panel ripples where the pointer rests, glowing
   // through the stress channel on hover and more on press
   vec2 cp = p * 0.9 - uPointer * 0.55;
   float d = length(cp);
   float ripple = exp(-d * d * 7.0) * (0.35 + 0.65 * uPressure);
-  h += ripple * 0.05 * (0.5 + 0.5 * sin(d * 24.0 - t * 6.5));
+  h += ripple * 0.08 * (0.5 + 0.5 * sin(d * 24.0 - t * 6.5));
 
   gDisp = h;
   return vec3(p.x * 0.7, p.y * 0.4, h);
@@ -712,9 +719,12 @@ uniform float uGrain;
 uniform float uWordmark;
 uniform sampler2D uWordmarkTex;
 uniform vec3 uAccentColor;
+uniform vec2 uPointer;
+uniform float uPressure;
 varying float vHeight;
 varying float vStress;
 varying vec3 vDir;
+varying vec3 vLocalPos;
 
 vec3 studioProbe(vec3 r) {
   float y = clamp(r.y, -1.0, 1.0);
@@ -730,7 +740,7 @@ vec3 studioProbe(vec3 r) {
   // flattening to yellow. The small bodies keep the dark mirror.
   col = mix(
     col,
-    vec3(0.9, 0.58, 0.26) + vec3(0.14, 0.08, 0.03) * smoothstep(0.1, 0.9, y),
+    vec3(0.44, 0.27, 0.1) + vec3(0.03, 0.017, 0.007) * smoothstep(0.1, 0.9, y),
     uVein
   );
 
@@ -738,20 +748,20 @@ vec3 studioProbe(vec3 r) {
   // this as a smooth brightness gradient down its body, not a hard stripe
   // (dimmed for the vein so its lifted floor does not wash the crest to white)
   float box = exp(-pow((y - 0.92) / 0.14, 2.0)) * smoothstep(0.95, 0.25, abs(r.x));
-  col += vec3(1.0, 0.92, 0.7) * box * 0.9 * (1.0 - uVein * 0.8);
+  col += vec3(1.0, 0.92, 0.7) * box * 0.3 * (1.0 - uVein * 0.8);
 
   // vertical instrument-cyan strip speculars at the mirror edges
   float stripL = smoothstep(0.62, 0.99, -r.x) * smoothstep(-0.85, 0.55, y);
   float stripR = smoothstep(0.80, 0.995, r.x) * smoothstep(-0.9, 0.4, y);
-  col += vec3(0.5, 0.85, 0.95) * stripL * 0.85;
-  col += vec3(0.42, 0.75, 0.9) * stripR * 0.55;
+  col += vec3(0.5, 0.85, 0.95) * stripL * 0.6;
+  col += vec3(0.42, 0.75, 0.9) * stripR * 0.4;
 
   // ember kicker low right
   float kick = pow(max(dot(r, normalize(vec3(0.75, -0.42, 0.5))), 0.0), 14.0);
-  col += vec3(1.0, 0.5, 0.15) * kick * 0.9;
+  col += vec3(1.0, 0.5, 0.15) * kick * 0.65;
 
   // horizon seam
-  col += vec3(0.6, 0.4, 0.2) * exp(-y * y * 90.0) * 0.35;
+  col += vec3(0.6, 0.4, 0.2) * exp(-y * y * 90.0) * 0.2;
   return col;
 }
 `;
@@ -766,10 +776,11 @@ const FRAG_TAIL = /* glsl */ `
 
   // the birth runs amber, not white: every added term is dimmed until the
   // vein is formed (uBirth 0 -> 1), then the gold comes up to full strength
-  float brt = mix(0.55, 1.0, uBirth);
+  // the floor stays high so the forming column never reads as a dark thread
+  float brt = mix(0.85, 1.0, uBirth);
 
   // mirror reflection of the analytic studio, tinted by the gold albedo
-  vec3 mirror = studioProbe(mR) * vec3(0.95, 0.65, 0.28);
+  vec3 mirror = studioProbe(mR) * vec3(0.9, 0.55, 0.22);
   mirror *= 0.92 + 0.35 * fres;
   gl_FragColor.rgb += mirror * brt;
 
@@ -796,6 +807,14 @@ const FRAG_TAIL = /* glsl */ `
   gl_FragColor.rgb += uAccentColor * fres * vStress * uAccent * 0.1 * brt;
   gl_FragColor.rgb += vec3(1.0, 0.7, 0.35) * pow(vStress, 3.0) * uAccent * 0.05 * brt;
 
+  // cursor-proximity ripple heat: the interface plates answer the pointer with
+  // a soft local glow where the liquid surface dimples under the cursor. The
+  // vein keeps uVein at 1 and its tall local frame never enters the ripple
+  // radius, so the gate is the plate's own uVein.
+  float rC = length(vLocalPos.xy * 0.9 - uPointer * 0.55);
+  float rGlow = exp(-rC * rC * 7.0) * (0.35 + 0.65 * uPressure);
+  gl_FragColor.rgb += uAccentColor * rGlow * uVein * step(uVein, 0.8) * 2.4;
+
   // wordmark: the flattened plate's carved letters burn ember from within, the
   // carved rims catch, and the face-on plate reads solid gold, not a dark
   // mirror. Gated by uWordmark so no other body ever sees it.
@@ -817,9 +836,10 @@ const FRAG_TAIL = /* glsl */ `
 
 /** the physical gold studio strength the substance reflects; a body may scale
  *  this per frame (envScale) so the birth runs amber without touching the rest.
- *  The analytic probe is the hero; the physical studio is a whisper, kept low
- *  so ACES never pushes a reflection past deep amber. */
-export const ICHOR_ENV = 1.0;
+ *  The analytic probe is the hero; the physical studio is a whisper. At 1.0
+ *  the studio doubled the probe on every lit surface and ACES pushed the
+ *  whole column to near-white, so it stays well under unity. */
+export const ICHOR_ENV = 0.18;
 
 export function createIchorMaterial(domain: IchorDomain, uniforms: IchorUniforms) {
   const material = new THREE.MeshPhysicalMaterial({
@@ -838,7 +858,7 @@ export function createIchorMaterial(domain: IchorDomain, uniforms: IchorUniforms
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${SHAPE[domain]}`)
       .replace("#include <beginnormal_vertex>", NORMAL[domain])
-      .replace("#include <begin_vertex>", "vec3 transformed = mShapePos;");
+      .replace("#include <begin_vertex>", "vec3 transformed = mShapePos;\nvLocalPos = position;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${FRAG_SCOPE}`)
       .replace("#include <dithering_fragment>", `#include <dithering_fragment>\n${FRAG_TAIL}`);
@@ -847,7 +867,7 @@ export function createIchorMaterial(domain: IchorDomain, uniforms: IchorUniforms
   // is static per domain, so without a version bump HMR hands the material back
   // the previously compiled program and the rebalanced shader never reaches the
   // screen in a tab that stayed open across edits
-  material.customProgramCacheKey = () => `ichor-${domain}-v3`;
+  material.customProgramCacheKey = () => `ichor-${domain}-v16`;
 
   return material;
 }

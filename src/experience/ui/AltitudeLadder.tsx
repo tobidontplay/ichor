@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { ENGINES } from "../engines";
 import { enter, seek, shaft } from "../engine";
-import { rite } from "../rite";
+import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 
 const RUNGS = [
@@ -44,9 +44,11 @@ export function AltitudeLadder() {
     RUNGS.forEach((r, i) => {
       const el = rows.current[i];
       if (!el) return;
-      const near = Math.abs(alt - r.altitude) < 0.05;
-      el.style.color = near ? "var(--eng-gold)" : "";
-      el.style.opacity = near ? "1" : "0.5";
+      // the rung swells as the marker passes, a pour of light not a toggle
+      const d = clamp(1 - Math.abs(alt - r.altitude) / 0.07);
+      const swell = smooth(0.02, 0.05, d);
+      el.style.color = swell > 0.5 ? "var(--eng-gold)" : "";
+      el.style.opacity = `${0.45 + 0.55 * swell}`;
     });
 
     const on = alt > 0.965;

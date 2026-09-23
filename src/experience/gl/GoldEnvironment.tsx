@@ -52,10 +52,11 @@ export function GoldEnvironment() {
         scale={[1.1, 9, 1]}
         color="#4fb8c9"
       />
-      {/* warm side fills and the ember kicker low right */}
+      {/* warm side fills and the ember kicker low right: kept low so the
+          cylinder sides (which face them directly) reflect amber, not pale */}
       <Lightformer
         form="rect"
-        intensity={2.0}
+        intensity={1.2}
         position={[-6, 1, 2]}
         rotation={[0, Math.PI / 2, 0]}
         scale={[6, 9, 1]}
@@ -63,15 +64,15 @@ export function GoldEnvironment() {
       />
       <Lightformer
         form="rect"
-        intensity={1.6}
+        intensity={0.6}
         position={[6, -1, 1]}
         rotation={[0, -Math.PI / 2, 0]}
         scale={[5, 7, 1]}
-        color="#ffcfa1"
+        color="#d9a86b"
       />
       <Lightformer
         form="ring"
-        intensity={1.8}
+        intensity={1.2}
         position={[2.5, 3, 4]}
         scale={[3, 3, 1]}
         color="#ffa64d"

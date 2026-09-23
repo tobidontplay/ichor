@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-import { rite, smooth } from "../rite";
+import { goldRamp, rite, smooth } from "../rite";
 import { createIchorMaterial, createIchorUniforms, ICHOR_ENV } from "./substance";
 
-const GOLD = new THREE.Color("#f5c15a");
-const AMBER = new THREE.Color("#c07a24");
 const VOID_DARK = new THREE.Color("#140b04");
+// the swarm shares the vein's gold ramp so the droplets read as the same
+// substance as the column they merge into, never a brighter foreign yellow
+const _accent = new THREE.Color();
 
 const SWARM_Y = 0.85;
 const SWARM_HALF = 0.55;
@@ -34,7 +35,6 @@ export function IchorDroplets({ count = 96 }: { count?: number }) {
     u.uAccent.value = 0.5;
     u.uSwell.value = 0;
     u.uMagnetCenter.value = 0.62;
-    u.uAccentColor.value.set("#ffb43c");
     const m = createIchorMaterial("sphere", u);
     return { m, u };
   }, []);
@@ -74,6 +74,10 @@ export function IchorDroplets({ count = 96 }: { count?: number }) {
     const climb = smooth(0.02, 0.16, rite.altitude);
     substance.u.uGlow.value =
       (0.4 * smooth(0.4, 1.0, rite.shatter) + 0.6 * smooth(0.3, 1.0, rite.bootDone)) * (1 - climb);
+    // the same ramp as the vein's accent, so the swarm and the column are one
+    const ramp = goldRamp(0.25 + rite.temp * 0.6 + rite.offering * 0.4);
+    _accent.setRGB(ramp[0], ramp[1], ramp[2]);
+    substance.u.uAccentColor.value.copy(_accent);
     const mesh = meshRef.current;
     if (!mesh) return;
 
@@ -100,17 +104,17 @@ export function IchorDroplets({ count = 96 }: { count?: number }) {
         px = Math.cos(ang) * r;
         py = SWARM_Y + d.y + bob;
         pz = Math.sin(ang) * r;
-        s = (0.055 + d.seed * 0.04) * (0.3 + 0.7 * sc);
+        s = (0.034 + d.seed * 0.026) * (0.3 + 0.7 * sc);
         k = 1;
 
-        // as the vein pours, the held swarm spirals inward onto a fat gold trunk
-        // at the choice altitude, staying gold as it merges into the column
+        // as the vein pours, the held swarm spirals inward onto a gold trunk at
+        // the choice altitude, the same width as the column it merges into
         const ck = smooth(0.0, 0.55, form);
         if (ck > 0.001) {
           const swirl = form * form * 2.2 * d.dir;
-          const tr = 0.5 + 0.06 * Math.sin(d.seed * 40.0 + form * 6.0);
+          const tr = 0.42 + 0.05 * Math.sin(d.seed * 40.0 + form * 6.0);
           const ang2 = d.angle + d.seed * 0.32 + swirl;
-          const ts = (0.055 + d.seed * 0.04) * (0.4 + 0.6 * smooth(0.0, 0.5, form));
+          const ts = (0.034 + d.seed * 0.026) * (0.4 + 0.6 * smooth(0.0, 0.5, form));
           px += (Math.cos(ang2) * tr - px) * ck;
           py += (SWARM_Y + d.y * (1 - form) - py) * ck;
           pz += (Math.sin(ang2) * tr - pz) * ck;
@@ -127,7 +131,7 @@ export function IchorDroplets({ count = 96 }: { count?: number }) {
       dummy.scale.setScalar(s);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      color.lerpColors(VOID_DARK, GOLD, k);
+      color.lerpColors(VOID_DARK, _accent, k);
       mesh.setColorAt(i, color);
     }
 

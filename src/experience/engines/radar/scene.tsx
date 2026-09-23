@@ -218,11 +218,11 @@ export function Scene() {
       onCreated={({ gl, scene }) => {
         gl.setClearColor("#020204", 1);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.1;
-        scene.fog = new THREE.FogExp2("#020204", 0.0022);
+        gl.toneMappingExposure = 1.0;
+        scene.fog = new THREE.FogExp2("#020204", 0.0019);
       }}
     >
-      <ambientLight intensity={0.12} />
+      <ambientLight intensity={0.16} />
       <LensLight />
       <GoldEnvironment />
       <VoxelField />
@@ -234,9 +234,11 @@ export function Scene() {
       <ContextGuard />
       <EffectComposer>
         <Bloom
-          intensity={0.85}
-          luminanceThreshold={0.7}
-          luminanceSmoothing={0.15}
+          /* only the hottest voxels bloom: the resting lattice sits under the
+             threshold so the field reads deep amber instead of a white wall */
+          intensity={0.6}
+          luminanceThreshold={0.92}
+          luminanceSmoothing={0.45}
           mipmapBlur
           radius={0.6}
         />

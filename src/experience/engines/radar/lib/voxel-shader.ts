@@ -69,7 +69,7 @@ export const voxelVertexShader = /* glsl */ `
 
     // Activation: below the scanning plane => glass/glow (subsurface), above
     // => solid (surface). A crisp band keeps the cut level unmistakable.
-    vActivation = 1.0 - smoothstep(uScanY - 2.0, uScanY + 2.0, topY);
+    vActivation = 1.0 - smoothstep(uScanY - 1.2, uScanY + 1.2, topY);
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(world, 1.0);
   }
@@ -102,15 +102,16 @@ export const voxelFragmentShader = /* glsl */ `
 
     // Dormant: dark gold with micro surface noise (black edges, gold core).
     float grain = fract(sin(dot(vOffsetXZ, vec2(12.98, 78.23))) * 43758.545);
-    vec3 graphite = vec3(0.075, 0.045, 0.014) + grain * 0.012;
+    vec3 graphite = vec3(0.13, 0.08, 0.025) + grain * 0.02;
     vec3 dormant = graphite * (0.35 + 0.65 * diff);
 
     // Activated chromatics per lens.
     vec3 activeCol = uLensColor;
 
     if (uMode < 0.5) {
-      // DEFENSE: bright gold with height.
-      activeCol = uLensColor * (0.55 + 0.9 * diff);
+      // DEFENSE: bright gold with height, capped so the top face never sums
+      // into near-white under the fresnel rim.
+      activeCol = uLensColor * (0.55 + 0.72 * diff);
     } else if (uMode < 1.5) {
       // CITY: distinct utility rhythms revealed under glass.
       float t = vData.y;
@@ -121,7 +122,7 @@ export const voxelFragmentShader = /* glsl */ `
       } else if (t < 0.67) {
         // electrical conduit: sharp lens-tinted spikes, warm white-gold peak
         float spike = pow(fract(uTime * 1.8 + vData.x * 10.0), 9.0);
-        activeCol = mix(uLensColor * 0.35, vec3(1.0, 0.95, 0.8), spike);
+        activeCol = mix(uLensColor * 0.35, vec3(1.0, 0.8, 0.48), spike);
       } else {
         // fiber optic: constant flicker
         float fl = 0.5 + 0.5 * fract(sin(uTime * 26.0 + vData.x * 55.0) * 43758.545);
@@ -130,7 +131,7 @@ export const voxelFragmentShader = /* glsl */ `
     } else if (uMode < 2.5) {
       // SEISMIC: ember heat glow from below, hot shards.
       float stress = vData.z;
-      float heat = 0.4 + 0.9 * stress;
+      float heat = 0.5 + 1.1 * stress;
       activeCol = uLensColor * heat;
       activeCol += vec3(1.0, 0.5, 0.2) * vShard * 0.8;
     } else {
@@ -140,27 +141,28 @@ export const voxelFragmentShader = /* glsl */ `
       float core = vData.z;
       float seam = 0.5 + 0.5 * sin(vTopY * 1.35 + vData.x * 18.0);
       vec3 body = uLensColor * (0.4 + 0.55 * seam);
-      activeCol = mix(body, uLensColor * 1.5, shell);
-      activeCol += vec3(1.0, 0.52, 0.24) * core * 0.5;
+      activeCol = mix(body, uLensColor * 1.2, shell);
+      activeCol += vec3(1.0, 0.52, 0.24) * core * 0.4;
     }
 
     vec3 col = mix(dormant, activeCol, vActivation);
 
-    // Glass fresnel rim on activated voxels.
+    // Glass fresnel rim on activated voxels, kept low so the collective field
+    // of rims reads as amber volume, not a white lattice.
     vec3 V = normalize(cameraPosition - vWorldPos);
     float fres = pow(1.0 - max(dot(N, V), 0.0), 2.2);
-    col += activeCol * fres * vActivation * 1.15;
+    col += activeCol * fres * vActivation * 0.5;
 
     // Scanning plane bright seam: the widest, hottest line in the field, so
     // the boundary between surface and subsurface always reads.
     float seam = smoothstep(3.5, 0.0, abs(vTopY - uScanY));
-    col += uLensColor * seam * 0.95;
+    col += uLensColor * seam * 0.8;
 
-    // Defense target lock: illuminate the struck column, warm white-gold.
-    if (uMode < 0.5 && uTargetActive > 0.5) {
+    // Target lock: illuminate the struck column, warm white-gold.
+    if (uMode < 2.5 && uTargetActive > 0.5) {
       float d = distance(vOffsetXZ, uTarget);
       float prox = smoothstep(7.0, 0.0, d);
-      col = mix(col, vec3(1.0, 0.95, 0.8), prox * 0.45);
+      col = mix(col, vec3(1.0, 0.9, 0.6), prox * 0.35);
       col += uLensColor * prox * 1.2;
     }
 

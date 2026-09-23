@@ -47,6 +47,9 @@ export type Rite = {
   // boot: coalescence
   coalesce: number;
   bootDone: number;
+  // gather: the dust convergence and sphere growth, a slower sibling of
+  // coalesce so the sphere reaches full size before it turns restless
+  gather: number;
   // landing: wordmark slab, its shatter, and the droplets converging to vein
   wordmark: number;
   shatter: number;
@@ -61,6 +64,12 @@ export type Rite = {
   choiceReveal: number;
   sealLock: number;
   choiceFlare: number;
+  // per-disc analog bloom from pointer proximity, and the projected screen
+  // positions of the two discs for the DOM labels to track
+  discBloom: [number, number];
+  // two discs, each a screen-space x and y for its tracking label
+  discLabel: [number, number, number, number];
+  discLabelOn: number;
   // ascent
   altitude: number;
   flow: number;
@@ -82,6 +91,8 @@ export type Rite = {
   discHeat: number;
   flash: number;
   afterimage: number;
+  // the projected center of the Forge accretion disk, for the brief sparks
+  diskScreen: [number, number];
   // the forge: summit playground
   forge: number;
   forgeCycle: number;
@@ -104,6 +115,7 @@ export const rite: Rite = {
   reduced: false,
   coalesce: 0,
   bootDone: 0,
+  gather: 0,
   wordmark: 0,
   shatter: 0,
   veinForm: 0,
@@ -115,6 +127,9 @@ export const rite: Rite = {
   choiceReveal: 0,
   sealLock: 0,
   choiceFlare: 0,
+  discBloom: [0, 0],
+  discLabel: [0, 0, 0, 0],
+  discLabelOn: 0,
   altitude: 0,
   flow: 0,
   temp: 0,
@@ -133,6 +148,7 @@ export const rite: Rite = {
   discHeat: 0,
   flash: 0,
   afterimage: 0,
+  diskScreen: [0, 0],
   forge: 0,
   forgeCycle: 0,
   forgeUi: 0,

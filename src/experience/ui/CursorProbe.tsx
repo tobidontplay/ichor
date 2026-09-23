@@ -23,7 +23,7 @@ export function CursorProbe() {
     // the probe only answers a hand: until the visitor moves the pointer the
     // void stays unmarked (no gold dot waiting at the frame center)
     const hidden = HIDDEN_PHASES.has(rite.phase) || !pointer.hasMoved;
-    const opacity = hidden ? 0 : 0.6 + rite.nearSeal * 0.9;
+    const opacity = hidden ? 0 : 0.6 + rite.nearSeal * 0.9 + rite.hovered * 0.6;
 
     if (probe.current) {
       probe.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
