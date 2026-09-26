@@ -1,0 +1,21 @@
+name: ichor
+path: /agent/repos/ichor  # [INFERRED — confirm] path in this cloud workspace, not a laptop checkout
+repo: tobidontplay/ichor
+language: TypeScript
+run: npm run dev  # README quick start. CLAUDE.md and the README disagree on the port.
+test: "TODO: confirm — no tests detected"  # README and CLAUDE.md both say there is no test suite. Verification they name is tsc, lint, and build.
+build: npm run build  # README: TanStack Start SSR via nitro, Cloudflare target.
+port: null  # README says localhost:8080 in practice; CLAUDE.md says 8081. vite.config.ts does not set a listen port.
+env: .env.local
+watch:
+  - src
+  - package.json
+  - vite.config.ts
+auto_start: false
+auto_test: on-change
+features_dir: specs/features
+todo: TODO.md
+verification: docs/verification.md
+github:
+  enabled: true
+  ci: null
