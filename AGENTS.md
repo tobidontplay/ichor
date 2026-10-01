@@ -76,3 +76,11 @@ If this file conflicts with a direct user request, ASK before proceeding.
 - Concept mastery lives in docs/learning/concepts.md frontmatter.
 - When you complete a feature, update its frontmatter: stage, validation
   fields, verified_by. Do not mark "accepted" without user validation.
+
+## Project Analysis Artifacts
+This repo maintains five analysis files at its root:
+- PROJECT-STATE.md — what exists now
+- PROJECT-GOALS.md — what this is meant to be
+- PROJECT-GAP.md — the delta
+- PROJECT-TEACH.md — the curriculum
+- PROJECT-CONTEXT.yaml — machine-readable state for Ariadne

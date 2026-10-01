@@ -4,6 +4,8 @@ a senior-signal moment. One row per idea. Keep it raw. You will mine this later.
 | Date | Source Log | Type | Idea | Hook (1 sentence) |
 |------|-----------|------|------|-------------------|
 | 2026-09-25 | [0001](../ai-log/entries/0001-2026-09-25-fleet-onboarding.md) | teaching | auditing an entire GitHub fleet with an AI agent | A fleet looks documented until you ask every repo how to run it, and most of them cannot answer. |
+| 2026-10-01 | [0002](../ai-log/entries/0002-2026-10-01-deep-analysis-kit.md) | teaching | the scroll loop lives outside the canvas | The canvas stops drawing on purpose, so the thing that listens to the wheel cannot live inside it. |
+| 2026-10-01 | [0002](../ai-log/entries/0002-2026-10-01-deep-analysis-kit.md) | decision | implemented is not verified | The spec says the rite is done and the verification table has zero rows. Those are different sentences. |
 ## How the AI should fill this
 - **Type** options: bug, refactor, plan, decision, mistake, win, teaching.
 - **Idea**: the raw thing that happened.

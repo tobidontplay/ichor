@@ -1,0 +1,323 @@
+project:
+  name: ichor
+  package_name: tanstack_start_ts
+  title: "Apotheosis Ichor: The Final Story"
+  repo: tobidontplay/ichor
+  owner_account: tobidontplay
+  default_branch: main
+  head_commit: 7e3f70cc0383b955371b596f9e1da12a6b943c5f
+  lovable_connected: true
+purpose: "Cinematic WebGL product demonstration that sells two capabilities, Ichor and Tomography Radar, on one client-only canvas, with commercial pages at /services and /pricing and a summit brief."
+stage: polished
+maturity: 62
+last_analysis: "2026-10-01T19:38:21Z"
+confidence:
+  overall: 0.74
+  label: medium
+  basis: "Full read of src, specs, docs, manifests, and git log through 7e3f70c. tsc, lint, build, and the canvas were not executed. Visual rows stay low confidence."
+analysis_version: 1
+goals:
+  stated: "A cinematic WebGL product demonstration for Apotheosis Labs ending in The Forge, plus /services and /pricing. The brief says Ichor sells liquid gold that adopts a form, and a tomography radar that scans it."
+  inferred: "A sales room that behaves like one material, readable without a GPU on the commercial routes, and documented for Ariadne. The journey is written ahead of any recorded proof."
+  success_criteria:
+    - id: sc-1
+      text: "The rite plays from void to the Forge on one canvas, and /services and /pricing render without WebGL."
+      source: specs/project-brief.md
+      met: null
+    - id: sc-2
+      text: "A brief either hits VITE_LEAD_ENDPOINT or is visibly a stub."
+      source: specs/project-brief.md
+      met: false
+    - id: sc-3
+      text: "Record tsc, lint, build, and one repeatable look at the gold frame before calling a feature verified."
+      source: proposed
+      met: false
+  non_goals:
+    - "Remount _retired/engines (prism and vault)."
+    - "Remount src/experience/engines/mercury."
+    - "Treat a unit test suite as the definition of done."
+    - "Guess a dev port."
+    - "Put a secret in a VITE_ variable."
+    - "Rewrite published git history."
+    - "Accounts, a database, checkout, or a scan of customer geometry."
+  target_user: "A prospective client of Apotheosis Labs, and the author running the rite."
+capabilities:
+  - id: void-coalesce
+    name: Void then coalesce
+    status: done
+    confidence: high
+  - id: quicken
+    name: Click to quicken the birth
+    status: done
+    confidence: high
+  - id: birth-gesture
+    name: Dust, sphere, wordmark, shatter, droplets, vein
+    status: done
+    confidence: medium
+  - id: gold-look
+    name: Warm-gold frame
+    status: partial
+    confidence: low
+  - id: path-seal
+    name: Founder and engineer seal
+    status: partial
+    confidence: high
+  - id: saved-lens
+    name: Returning visitor lens
+    status: absent
+    confidence: high
+  - id: ascent
+    name: Scroll, key, and touch ascent
+    status: done
+    confidence: high
+  - id: radar-capture
+    name: Magnetic capture into the radar
+    status: done
+    confidence: high
+  - id: product-silhouettes
+    name: Sneaker, bottle, and ring
+    status: done
+    confidence: medium
+  - id: interface-panels
+    name: Button, card, input, and toggle panels
+    status: done
+    confidence: medium
+  - id: reveal-copy
+    name: In-shaft reveal cards
+    status: done
+    confidence: high
+  - id: ctas
+    name: Persistent CTA strip
+    status: done
+    confidence: high
+  - id: substance
+    name: Six-domain ichor material
+    status: done
+    confidence: high
+  - id: radar-plunge
+    name: Tomography radar interior
+    status: done
+    confidence: medium
+  - id: terrain-lenses
+    name: Product scan then terrain lenses
+    status: partial
+    confidence: high
+  - id: chassis-morph
+    name: Radar product-morph button
+    status: partial
+    confidence: high
+  - id: forge
+    name: Forge presets
+    status: done
+    confidence: medium
+  - id: forge-scan-slider
+    name: Forge scan-depth slider
+    status: partial
+    confidence: low
+  - id: brief-form
+    name: Four-field brief
+    status: done
+    confidence: high
+  - id: lead-delivery
+    name: Lead POST or visible stub
+    status: partial
+    confidence: high
+  - id: afterimage
+    name: Afterimage
+    status: partial
+    confidence: high
+  - id: services
+    name: Services page
+    status: done
+    confidence: high
+  - id: pricing
+    name: Pricing page
+    status: done
+    confidence: high
+  - id: payments
+    name: Checkout
+    status: absent
+    confidence: high
+  - id: analytics
+    name: Analytics beacon
+    status: partial
+    confidence: high
+  - id: ssr-gate
+    name: Client-only WebGL gate
+    status: done
+    confidence: high
+  - id: reduced-motion
+    name: Prefers-reduced-motion
+    status: partial
+    confidence: high
+  - id: debug-drive
+    name: window.__drive
+    status: done
+    confidence: high
+  - id: automated-proof
+    name: Tests, CI, and pixel harness
+    status: absent
+    confidence: high
+  - id: deploy
+    name: Cloudflare deploy pipeline
+    status: absent
+    confidence: high
+  - id: dev-port
+    name: Pinned dev port
+    status: absent
+    confidence: high
+stack:
+  - name: react
+    version: "^19.2.0"
+    role: ui-runtime
+  - name: "@tanstack/react-start"
+    version: "1.168.32"
+    role: app-framework
+  - name: "@tanstack/react-router"
+    version: "1.170.18"
+    role: routing
+  - name: vite
+    version: "^8.2.0"
+    role: bundler
+  - name: nitro
+    version: "3.0.260603-beta"
+    role: ssr-server
+  - name: three
+    version: "^0.185.1"
+    role: webgl
+  - name: "@react-three/fiber"
+    version: "^9.7.0"
+    role: scene
+  - name: "@react-three/drei"
+    version: "^10.7.8"
+    role: helpers
+  - name: postprocessing
+    version: "^6.39.4"
+    role: frame-finish
+  - name: tailwindcss
+    version: "^4.2.1"
+    role: style
+  - name: zustand
+    version: "^5.0.15"
+    role: radar-store
+  - name: typescript
+    version: "^5.8.3"
+    role: language
+  - name: "@tanstack/react-query"
+    version: "^5.101.1"
+    role: unused-provider
+  - name: zod
+    version: "^3.24.2"
+    role: declared-unused
+architecture:
+  summary: "One canvas and a mutable rite store. The Director owns birth and camera on the fiber clock. The shaft integrator runs on a DOM clock so it survives the radar pause. Commercial routes are plain file routes."
+  clocks:
+    - id: director
+      file: src/experience/gl/Director.tsx
+      kind: react-three-fiber
+    - id: shaft
+      file: src/experience/useShaftStep.ts
+      kind: dom-raf
+    - id: radar
+      file: src/experience/engines/radar/scene.tsx
+      kind: react-three-fiber
+  phases:
+    - void
+    - coalesce
+    - choice
+    - ascent
+    - summit
+    - offering
+    - afterimage
+  altitudes:
+    product_reveal: 0.28
+    ichor_gate: 0.42
+    interface_reveal: 0.5
+    spatial_plunge: 0.55
+    radar_gate: 0.7
+    summit_start: 0.98
+  entry_points:
+    - "/"
+    - "/services"
+    - "/pricing"
+  persistence: null
+risks:
+  - id: no-proof
+    severity: high
+    note: "Verification log is empty. No test script. No CI. Pixel harness is gitignored and not installed."
+  - id: silent-lead
+    severity: high
+    note: "Unset VITE_LEAD_ENDPOINT still plays the taking. The stub is not visible. Production env outside the repo is unknown."
+  - id: shader-cache
+    severity: medium
+    note: "customProgramCacheKey is a manual v16 string. A GLSL edit without a bump can keep a dead program."
+  - id: doc-drift
+    severity: medium
+    note: "CLAUDE.md product reveal is 0.30. Code is 0.28. CLAUDE.md omits the choice phase. README afterimage line disagrees with Instrument.tsx."
+  - id: fake-telemetry
+    severity: medium
+    note: "Radar HUD numbers are jitter, not measurements. Path choice does not branch the story."
+  - id: unused-template
+    severity: low
+    note: "46 shadcn files and several dependencies are unused by routes and the rite."
+  - id: port
+    severity: low
+    note: "README 8080, CLAUDE.md 8081, vite port unset, project.yaml port null."
+decisions:
+  - id: adr-001
+    decision: "The WebGL module never reaches SSR."
+    why: "Three.js and the canvas must not run in the server render."
+    evidence: docs/architecture/decisions/001-client-only-webgl.md
+  - id: mutable-rite
+    decision: "Hot path state is a mutable module, not React state."
+    why: "A setState per frame would re-render the tree."
+    evidence: src/experience/rite.ts
+  - id: external-shaft-clock
+    decision: "stepShaft runs outside the main canvas."
+    why: "The canvas pauses inside the radar and retreat must keep integrating."
+    evidence: src/experience/useShaftStep.ts
+  - id: ichor-no-interior
+    decision: "Only Tomography Radar has an interior."
+    why: "The shaft is the body of Ichor."
+    evidence: src/experience/engines.ts
+  - id: env-lead
+    decision: "Briefs POST to VITE_LEAD_ENDPOINT or resolve as a stub."
+    why: "There is no database in this repo."
+    evidence: src/lib/leads.ts
+open_questions:
+  - "Which listen port should project.yaml record, and should vite.config.ts pin it?"
+  - "Is there a production host, and are VITE_LEAD_ENDPOINT and VITE_ANALYTICS_ENDPOINT set there?"
+  - "Should an unset lead endpoint be visibly a stub?"
+  - "Should founder and engineer change the journey or stay ceremonial?"
+  - "Is the afterimage line YOUR BRIEF WAS TAKEN or THE OFFERING WAS TAKEN?"
+  - "Should the pixel harness be committed?"
+  - "Are the case-study sentences approved or placeholder?"
+  - "Is FROM $40K a real offer?"
+  - "Should pricing CTAs leave the rite or stay links to /?"
+  - "Is the unused shadcn kit intentional template weight?"
+  - "Should mercury move under _retired?"
+  - "Who closes the open visual check in ROADMAP.md?"
+roadmap:
+  - "Human or pixel confirmation of the gold sphere and the vein."
+  - "Confirm shatter-to-vein reads as one gesture."
+  - "Commit a verification harness. puppeteer-core is not a dependency today."
+  - "Replace THREE.Clock with THREE.Timer when the deprecation is in the way."
+  - "Hash shader source into customProgramCacheKey."
+  - "Drive eslint warnings to zero."
+  - "Configure real lead and analytics endpoints."
+  - "Add CI and a Cloudflare deploy, or stop claiming one."
+  - "Audit shaft copy and case-study cards."
+  - "Pin the dev port."
+links:
+  readme: README.md
+  brief: specs/project-brief.md
+  state: PROJECT-STATE.md
+  goals: PROJECT-GOALS.md
+  gap: PROJECT-GAP.md
+  teach: PROJECT-TEACH.md
+teaching_hooks:
+  - "The scroll integrator lives outside the canvas because the canvas stops on purpose."
+  - "A cache key string is part of the gold. Forget to bump it and the vein can vanish while the code looks fine."
+  - "Implemented in frontmatter and verified in the log are different sentences. This repo has the first and not the second."
+  - "The radar's threat numbers are random. The theater and the geometry are different objects."
+  - "Two docs named two ports and the config named none."
