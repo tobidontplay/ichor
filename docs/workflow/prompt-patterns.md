@@ -14,3 +14,6 @@
 ## Role Anchoring
 **When:** need consistent voice or standards.
 **How:** assign a persona (see agent-rules.md).
+## Confidence-tagged truth map
+**When:** an audit must separate "the file says this" from "we watched it run".
+**How:** one status word (done, partial, broken, planned, absent) and a separate HIGH, MED, or LOW on every row. Do not promote a source-complete feature to verified while the verification log is empty.
