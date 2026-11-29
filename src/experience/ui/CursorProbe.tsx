@@ -37,6 +37,9 @@ export function CursorProbe() {
       trail.current.dataset["x"] = String(nx);
       trail.current.dataset["y"] = String(ny);
       trail.current.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+      // the trail obeys the same rule as the probe: no hand, no mark, so
+      // Act 0 shows only the void and its prompt
+      trail.current.style.opacity = hidden ? "0" : "0.5";
     }
   });
 

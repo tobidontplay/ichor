@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { clamp, LENS_LABEL, onPhase, rite, smooth, THRESHOLDS, type Phase } from "../rite";
+import { STRINGS } from "../core/strings";
+import { HUD, TYPE } from "../core/tokens";
 
-const SYSTEM_LINES = [
-  "APX KERNEL 9.4.1",
-  "INPUT INTK",
-  "TELEMETRY LINK",
-  "ICHOR FLOW STABLE",
-  "ASCENT CHANNEL OPEN",
-];
+const SYSTEM_LINES = STRINGS.systemLines;
+const H = STRINGS.hud;
+const SEP = H.separator;
 
 // Cold cyan instrumentation reading a living golden body.
 // Every value here is written straight to the DOM from the frame loop.
@@ -23,6 +21,7 @@ export function Instrument() {
   const sealOut = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLDivElement>(null);
+  const prompt = useRef<HTMLDivElement>(null);
   const founderLabel = useRef<HTMLDivElement>(null);
   const engineerLabel = useRef<HTMLDivElement>(null);
 
@@ -41,21 +40,21 @@ export function Instrument() {
 
       if (lines.current) {
         const children = Array.from(lines.current.children) as HTMLElement[];
+        // each line etches left to right in turn: rite.etch counts the lines
+        // written so far, so line i is revealed by the fraction past i
         children.forEach((el, i) => {
-          const local = clamp((rite.bootDone - i * 0.13) / 0.22);
+          const local = clamp(rite.etch - i);
           el.style.clipPath = `inset(0 ${(1 - local) * 100}% 0 0)`;
-          el.style.opacity = String(0.25 + local * 0.75);
+          el.style.opacity = local > 0 ? String(0.35 + local * 0.65) : "0";
         });
         lines.current.style.opacity = String(
-          clamp(rite.bootDone * 1.4) *
-            (rite.phase === "ascent" || rite.phase === "summit" ? 0.35 : 1),
+          (rite.phase === "ascent" || rite.phase === "summit" ? 0.35 : 1) * (1 - rite.afterimage),
         );
       }
 
-      const on = rite.bootDone;
       // the instrument stays off through the whole birth: the void shows only
-      // the quicken hint, and the readout fades in once the vein stands
-      const hudOn = on;
+      // the quicken hint, and the readout fades in after the system lines
+      const hudOn = rite.hudIn;
       if (hud.current)
         // the instrument leaves the frame entirely at the afterimage: only
         // the taken copy remains on the void ground
@@ -65,22 +64,22 @@ export function Instrument() {
       if (dens.current) dens.current.textContent = rite.density.toFixed(3);
       if (alt.current)
         alt.current.textContent = String(Math.round(rite.altitude * 9840)).padStart(4, "0");
-      if (phaseOut.current) phaseOut.current.textContent = rite.phase.toUpperCase();
+      if (phaseOut.current) phaseOut.current.textContent = H.phaseNames[rite.phase];
       if (sealOut.current) {
         const t = THRESHOLDS[rite.nearIndex];
         if (rite.lock >= 0) {
           const e = THRESHOLDS[rite.lock];
           sealOut.current.textContent =
             rite.plunge > 0.6
-              ? `INTERIOR RESIDENT / ${e ? e.label : ""}`
-              : `PIERCING HORIZON / ${Math.round(rite.plunge * 100)}%`;
+              ? STRINGS.channel.resident(e ? e.label : "")
+              : STRINGS.channel.piercing(rite.plunge * 100);
         } else {
           sealOut.current.textContent =
             rite.nearSeal > 0.05 && t
-              ? `${t.label} GATE ${(rite.membrane * 100).toFixed(0)}%`
+              ? STRINGS.channel.gate(t.label, rite.membrane * 100)
               : rite.altitude > 0.9
-                ? "THE FORGE IN RANGE"
-                : "CHANNEL CLEAR";
+                ? STRINGS.channel.forgeInRange
+                : STRINGS.channel.clear;
         }
       }
 
@@ -98,12 +97,16 @@ export function Instrument() {
         engineerLabel.current.style.opacity = String(labelOn);
       }
 
+      // the prompt only matters while the rite can still be quickened: it
+      // yields the bottom edge as the instrument comes up
+      if (prompt.current) prompt.current.style.opacity = String(1 - rite.hudIn);
+
       if (hint.current) {
         if (rite.phase === "choice" && rite.path) {
-          hint.current.textContent = `SCROLL TO ASCEND : ${LENS_LABEL[rite.path]} LENS SEALED`;
+          hint.current.textContent = STRINGS.choice.sealedHint(LENS_LABEL[rite.path]);
           hint.current.style.opacity = String(clamp(rite.sealLock * 1.5));
         } else {
-          hint.current.textContent = "SCROLL TO ASCEND";
+          hint.current.textContent = STRINGS.choice.scrollHint;
           hint.current.style.opacity = String(
             rite.phase === "ascent" && rite.altitude < 0.04 ? clamp(rite.bootDone * 1.2) : 0,
           );
@@ -114,71 +117,72 @@ export function Instrument() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const bootish = phase === "void" || phase === "coalesce" || phase === "choice";
-
+  const inset = HUD.inset;
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 select-none font-mono text-[10px] tracking-[0.28em] text-instrument">
-      {/* system text, written by the gold as the vein stabilises */}
-      <div
-        ref={lines}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 space-y-1.5 text-center"
-      >
+    <div
+      className="pointer-events-none fixed inset-0 z-10 select-none font-mono text-instrument"
+      style={{
+        fontSize: TYPE.hudPx,
+        letterSpacing: `${TYPE.trackingEm}em`,
+        lineHeight: TYPE.lineHeight,
+      }}
+    >
+      {/* system text, etched by the gold as the column stabilises */}
+      <div ref={lines} className="absolute space-y-1" style={{ left: inset, bottom: inset }}>
         {SYSTEM_LINES.map((l) => (
-          <div key={l} className="ichor-line whitespace-nowrap">
+          <div key={l} className="ichor-line whitespace-nowrap" style={{ opacity: 0 }}>
             {l}
           </div>
         ))}
       </div>
 
-      {/* the instrument */}
+      {/* the instrument: three fixed corners, one line each */}
       <div ref={hud} className="absolute inset-0 opacity-0">
-        <div className="absolute left-8 top-8 space-y-1">
+        <div className="absolute space-y-1" style={{ left: inset, top: inset }}>
           <div className="bracket-tl h-4 w-6" />
-          <div>
-            ICHOR FLOW{" "}
+          <div className="whitespace-nowrap">
+            {H.flow}{" "}
             <span ref={flow} className="text-instrument-bright">
               0.00
             </span>
-          </div>
-          <div>
-            ICHOR TEMP{" "}
+            {SEP}
+            {H.temp}{" "}
             <span ref={temp} className="text-instrument-bright">
               612K
             </span>
           </div>
         </div>
-        <div className="absolute right-8 top-8 space-y-1 text-right">
+        <div className="absolute space-y-1 text-right" style={{ right: inset, top: inset }}>
           <div className="ml-auto bracket-tr h-4 w-6" />
-          <div>
-            PHASE{" "}
+          <div className="whitespace-nowrap">
+            {H.phase}{" "}
             <span ref={phaseOut} className="text-instrument-bright">
-              VOID
+              {H.phaseNames.void}
             </span>
-          </div>
-          <div>
-            DENSITY{" "}
+            {SEP}
+            {H.density}{" "}
             <span ref={dens} className="text-instrument-bright">
               0.000
             </span>
           </div>
         </div>
-        <div className="absolute bottom-8 right-8 text-right">
-          <div>
-            ALT{" "}
-            <span ref={alt} className="text-instrument-bright">
-              0000
-            </span>{" "}
-            M
-          </div>
-          <div ref={sealOut} className="mt-1 text-instrument/70">
-            CHANNEL CLEAR
-          </div>
+        <div
+          className="absolute whitespace-nowrap text-right"
+          style={{ right: inset, bottom: inset }}
+        >
+          {H.alt}{" "}
+          <span ref={alt} className="text-instrument-bright">
+            0000
+          </span>{" "}
+          {H.altUnit}
+          {SEP}
+          <span ref={sealOut}>{STRINGS.channel.clear}</span>
         </div>
       </div>
 
       {(phase === "ascent" || phase === "choice") && (
         <div ref={hint} className="absolute inset-x-0 bottom-24 text-center opacity-0">
-          SCROLL TO ASCEND
+          {STRINGS.choice.scrollHint}
         </div>
       )}
 
@@ -188,18 +192,22 @@ export function Instrument() {
             ref={founderLabel}
             className="absolute -translate-x-1/2 -translate-y-1/2 text-center opacity-0"
           >
-            <div className="text-[10px] tracking-[0.3em] text-instrument-bright">FOUNDER</div>
-            <div className="mx-auto mt-1 max-w-[190px] text-[8px] leading-relaxed text-instrument/60">
-              I COMMISSION ENVIRONMENTS
+            <div className="tracking-[0.3em] text-instrument-bright">
+              {STRINGS.choice.founder.label}
+            </div>
+            <div className="mx-auto mt-1 max-w-[190px] leading-relaxed text-instrument/60">
+              {STRINGS.choice.founder.note}
             </div>
           </div>
           <div
             ref={engineerLabel}
             className="absolute -translate-x-1/2 -translate-y-1/2 text-center opacity-0"
           >
-            <div className="text-[10px] tracking-[0.3em] text-instrument-bright">ENGINEER</div>
-            <div className="mx-auto mt-1 max-w-[190px] text-[8px] leading-relaxed text-instrument/60">
-              I BUILD WITH THE FRAMEWORK
+            <div className="tracking-[0.3em] text-instrument-bright">
+              {STRINGS.choice.engineer.label}
+            </div>
+            <div className="mx-auto mt-1 max-w-[190px] leading-relaxed text-instrument/60">
+              {STRINGS.choice.engineer.note}
             </div>
           </div>
         </>
@@ -207,17 +215,21 @@ export function Instrument() {
 
       {phase === "afterimage" && (
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
-          <div className="ichor-line">THE OFFERING WAS TAKEN</div>
-          <div className="mt-3 text-instrument/50">APOTHEOSIS ICHOR : THE GOLDEN RITE</div>
-          <div className="mx-auto mt-6 max-w-[360px] text-[9px] leading-relaxed text-instrument/60">
-            You have not filled out a form. You have fed a singularity.
+          <div className="ichor-line">{STRINGS.afterimage.taken}</div>
+          <div className="mt-3 text-instrument/50">{STRINGS.afterimage.signature}</div>
+          <div className="mx-auto mt-6 max-w-[360px] leading-relaxed text-instrument/60">
+            {STRINGS.afterimage.coda}
           </div>
         </div>
       )}
 
-      {bootish && (
-        <div className="absolute inset-x-0 bottom-4 text-center text-[9px] text-instrument/60">
-          CLICK TO QUICKEN THE RITE
+      {(phase === "void" || phase === "coalesce") && (
+        <div
+          ref={prompt}
+          className="absolute inset-x-0 text-center text-instrument"
+          style={{ bottom: HUD.promptBottom }}
+        >
+          {STRINGS.voidPrompt}
         </div>
       )}
     </div>
