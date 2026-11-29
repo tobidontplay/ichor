@@ -2,6 +2,10 @@
 // Nothing here is React state. Hot paths read and write these fields directly.
 
 import { ENGINES } from "./engines";
+import { SHAFT_HEIGHT } from "./core/altitude";
+import { goldAt } from "./core/tokens";
+
+export { SHAFT_HEIGHT };
 
 export type Phase =
   "void" | "coalesce" | "choice" | "ascent" | "summit" | "offering" | "afterimage";
@@ -31,8 +35,6 @@ export const THRESHOLDS: Threshold[] = ENGINES.map((e) => ({
   label: e.name,
   morph: e.hasInterior ? "lattice" : "pool",
 }));
-
-export const SHAFT_HEIGHT = 46;
 
 /** the Forge hangs just above the shaft summit, at eye level for the crane */
 export const FORGE_Y = SHAFT_HEIGHT + 2;
@@ -202,17 +204,7 @@ export function hurry() {
   rite.timeScale = 3.4;
 }
 
+/** cold platinum-gold -> amber temple gold -> white-hot ichor (see core/tokens) */
 export function goldRamp(temp: number): [number, number, number] {
-  // cold platinum-gold -> amber temple gold -> white-hot ichor
-  const cool: [number, number, number] = [0.72, 0.6, 0.44];
-  const mid: [number, number, number] = [1.0, 0.62, 0.19];
-  const hot: [number, number, number] = [1.0, 0.93, 0.76];
-  const t = clamp(temp);
-  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-  if (t < 0.5) {
-    const k = t / 0.5;
-    return [mix(cool[0], mid[0], k), mix(cool[1], mid[1], k), mix(cool[2], mid[2], k)];
-  }
-  const k = (t - 0.5) / 0.5;
-  return [mix(mid[0], hot[0], k), mix(mid[1], hot[1], k), mix(mid[2], hot[2], k)];
+  return goldAt(temp);
 }

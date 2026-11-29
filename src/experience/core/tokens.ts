@@ -1,0 +1,130 @@
+// Frozen design tokens for the Golden Rite (rite-v2).
+//
+// Every color, type size, HUD position and act timing the rite uses lives
+// here. CSS mirrors the color tokens as custom properties in src/styles.css
+// (--void, --ichor, --ichor-cool, --ichor-hot, --instrument); GLSL receives
+// the linear values through uniforms. Change a value here, never inline.
+
+export type RGB = readonly [number, number, number];
+
+/** sRGB hex values, for DOM and documentation. */
+export const HEX = {
+  /** the void: the only background the rite ever shows */
+  void: "#020204",
+  /** cold instrument cyan: every HUD glyph */
+  instrument: "#7fd3e0",
+  instrumentBright: "#b4f1fb",
+  /** gold ramp anchors, cool to white-hot */
+  platinum: "#b89a70",
+  amber: "#ff9e30",
+  whiteHot: "#ffedc2",
+} as const;
+
+/**
+ * The gold ramp, in linear-ish shader space (the renderer outputs linear and
+ * the post chain applies ACES). Temperature 0 is cold platinum gold, 0.5 is
+ * amber temple gold, 1 is white-hot ichor. Every gold surface reads this ramp.
+ */
+export const GOLD_RAMP = {
+  platinum: [0.72, 0.6, 0.44] as RGB,
+  amber: [1.0, 0.62, 0.19] as RGB,
+  whiteHot: [1.0, 0.93, 0.76] as RGB,
+} as const;
+
+/** Physically based gold reflectance at normal incidence (linear). */
+export const GOLD_F0: RGB = [1.0, 0.766, 0.336];
+
+/** Linear clear color that lands on #020204 after ACES and sRGB. */
+export const VOID_LINEAR: RGB = [0.0018, 0.0018, 0.004];
+
+/** Instrument cyan in linear space, for any GL readout. */
+export const CYAN_LINEAR: RGB = [0.2, 0.66, 0.75];
+
+export function goldAt(temp: number): [number, number, number] {
+  const t = temp < 0 ? 0 : temp > 1 ? 1 : temp;
+  const { platinum: a, amber: b, whiteHot: c } = GOLD_RAMP;
+  const mix = (x: number, y: number, k: number) => x + (y - x) * k;
+  if (t < 0.5) {
+    const k = t / 0.5;
+    return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+  }
+  const k = (t - 0.5) / 0.5;
+  return [mix(b[0], c[0], k), mix(b[1], c[1], k), mix(b[2], c[2], k)];
+}
+
+/** Type: one face, one size for the instrument. */
+export const TYPE = {
+  family: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
+  /** every HUD glyph and the void prompt */
+  hudPx: 9,
+  /** letter spacing of the instrument, in em */
+  trackingEm: 0.28,
+  lineHeight: 1.6,
+} as const;
+
+/**
+ * HUD placement, in CSS pixels from the viewport edges. The four corners are
+ * fixed for the whole rite: readouts never move, only their values change.
+ */
+export const HUD = {
+  inset: 32,
+  /** the void prompt sits on the bottom edge, centered */
+  promptBottom: 16,
+  corners: {
+    topLeft: "flow / temp",
+    topRight: "phase / density",
+    bottomRight: "altitude / channel",
+    bottomLeft: "system lines",
+  },
+} as const;
+
+/**
+ * Act timings, in seconds of phase time (rite.phaseT). The click on the void
+ * multiplies the clock by `quicken`, so every value scales together.
+ */
+export const TIMING = {
+  /** Act 0: how long the void holds before the rite begins on its own */
+  voidHold: 2.4,
+  voidHoldReduced: 0.5,
+  /** the clock multiplier while the visitor quickens the rite */
+  quicken: 3.4,
+  /** Act 1 */
+  coalesce: {
+    /** faint dust fades in and drifts */
+    dustIn: 0.0,
+    dustInDur: 1.2,
+    /** the spiral and merge into one column: the frozen 2.5 s */
+    mergeStart: 1.6,
+    mergeDur: 2.5,
+    /** the column smooths into a mirror after the last droplet lands */
+    settleDur: 0.8,
+    /** system lines etch left to right, one after another */
+    linesStart: 4.7,
+    lineStagger: 0.42,
+    lineDur: 0.55,
+    /** the corner HUD fades in after the last line */
+    hudStart: 6.6,
+    hudDur: 0.9,
+    /** hand-off to Act 2 */
+    end: 7.9,
+  },
+  /** reduced motion compresses Act 1 by this factor */
+  reducedScale: 0.42,
+} as const;
+
+/** Physical scale of the Ichor body (world units). */
+export const BODY = {
+  columnRadius: 0.45,
+  /** the shaft the column fills, bottom and top in world y */
+  columnBottom: -2,
+  columnTop: 46,
+  /** upward flow speed of the liquid surface, world units per second */
+  flowSpeed: 0.55,
+} as const;
+
+/** Act 0 to Act 2 camera: still, framing the vertical center. */
+export const BOOT_CAMERA = {
+  position: [0, 1.05, 6.2] as RGB,
+  lookAt: [0, 1.25, 0] as RGB,
+  fov: 42,
+} as const;

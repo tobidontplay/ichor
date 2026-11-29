@@ -1,0 +1,68 @@
+// Every word the rite puts on screen, in one place.
+//
+// The originals are kept verbatim for now. A neutral rewrite (the plan's
+// non-religious wording) can replace this table without touching a component.
+// Dynamic readouts are functions so their fixed parts live here too.
+
+export const STRINGS = {
+  meta: {
+    title: "Apotheosis Ichor: The Final Story",
+    description:
+      "A cinematic WebGL demonstration. Watch Ichor take the shape of products, interfaces and terrain, scan a subject layer by layer, and forge your brief at the summit.",
+  },
+
+  /** Act 0: the only glyphs the void ever shows */
+  voidPrompt: "CLICK TO QUICKEN THE RITE",
+
+  /** Act 1: the system lines the gold etches, left to right, in order */
+  systemLines: [
+    "APX KERNEL 9.4.1",
+    "INPUT INTK",
+    "TELEMETRY LINK",
+    "ICHOR FLOW STABLE",
+    "ASCENT CHANNEL OPEN",
+  ],
+
+  /** corner HUD labels; values are formatted by the readout functions */
+  hud: {
+    flow: "ICHOR FLOW",
+    temp: "ICHOR TEMP",
+    phase: "PHASE",
+    density: "DENSITY",
+    alt: "ALT",
+    altUnit: "M",
+    separator: " \u00b7 ",
+    phaseNames: {
+      void: "VOID",
+      coalesce: "COALESCE",
+      choice: "CHOICE",
+      ascent: "ASCENT",
+      summit: "SUMMIT",
+      offering: "OFFERING",
+      afterimage: "AFTERIMAGE",
+    },
+  },
+
+  channel: {
+    clear: "CHANNEL CLEAR",
+    forgeInRange: "THE FORGE IN RANGE",
+    gate: (label: string, pct: number) => `${label} GATE ${pct.toFixed(0)}%`,
+    resident: (label: string) => `INTERIOR RESIDENT / ${label}`,
+    piercing: (pct: number) => `PIERCING HORIZON / ${Math.round(pct)}%`,
+  },
+
+  /** Act 2 */
+  choice: {
+    founder: { label: "FOUNDER", note: "I COMMISSION ENVIRONMENTS" },
+    engineer: { label: "ENGINEER", note: "I BUILD WITH THE FRAMEWORK" },
+    scrollHint: "SCROLL TO ASCEND",
+    sealedHint: (lens: string) => `SCROLL TO ASCEND : ${lens} LENS SEALED`,
+  },
+
+  /** Act 10 */
+  afterimage: {
+    taken: "THE OFFERING WAS TAKEN",
+    signature: "APOTHEOSIS ICHOR : THE GOLDEN RITE",
+    coda: "You have not filled out a form. You have fed a singularity.",
+  },
+} as const;
