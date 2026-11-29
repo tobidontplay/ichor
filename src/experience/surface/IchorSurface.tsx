@@ -6,8 +6,21 @@ import * as THREE from "three";
 import { NOISE } from "../gl/glsl";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
-import { BODY, GOLD_F0, GOLD_RAMP } from "../core/tokens";
+import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE } from "../core/tokens";
 import { surface } from "./surface";
+
+const ease = (k: number) => k * k * (3 - 2 * k);
+const _head = new THREE.Vector3();
+const _tail = new THREE.Vector3();
+
+type Drop = { a0: number; r0: number; y: number; dir: number };
+/** a droplet's position on its spiral at merge progress k */
+function dropAt(d: Drop, k: number, t: number, out: THREE.Vector3) {
+  const e = ease(k);
+  const r = d.r0 * (1 - e) + 0.05 * e;
+  const a = d.a0 + d.dir * e * 3.4 + t * 0.12 * d.dir;
+  return out.set(Math.cos(a) * r, d.y + e * 0.25, Math.sin(a) * r);
+}
 
 /** bounding radius of the proxy: the column plus the incoming droplets */
 const BOUND_R = 1.7;
@@ -33,8 +46,9 @@ const FRAG = /* glsl */ `
   uniform vec4 uW;            // column, sphere, ring, panel
   uniform vec3 uAnchor, uTint;
   uniform vec3 uSwell[3];     // y, amount, width
-  uniform vec3 uF0, uPlat, uAmber, uHot;
+  uniform vec3 uF0, uPlat, uAmber, uHot, uMolten;
   uniform vec4 uDrop[${DROPLETS}];  // xyz, radius (0 = absent)
+  uniform vec3 uDropTail[${DROPLETS}]; // the point each bead trails back to
   uniform mat4 uViewProj;
 
   ${NOISE}
@@ -103,6 +117,15 @@ const FRAG = /* glsl */ `
     return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - 0.04;
   }
 
+  // a molten bead stretched into a teardrop along its own path: full radius
+  // at the head, tapering to a thin tail behind it, so it pours into the
+  // column as liquid instead of landing as a sphere
+  float fDrop(vec3 p, vec4 dr, vec3 tail){
+    vec3 ba = tail - dr.xyz;
+    float h = clamp(dot(p - dr.xyz, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+    return length(p - dr.xyz - ba * h) - dr.w * mix(1.0, 0.38, sqrt(h));
+  }
+
   float map(vec3 p){
     float wsum = max(uW.x + uW.y + uW.z + uW.w, 1e-4);
     float d = 0.0;
@@ -115,7 +138,7 @@ const FRAG = /* glsl */ `
     if (uBirth < 0.999){
       for (int i = 0; i < ${DROPLETS}; i++){
         vec4 dr = uDrop[i];
-        if (dr.w > 0.0005) d = smin(d, length(p - dr.xyz) - dr.w, 0.16);
+        if (dr.w > 0.0005) d = smin(d, fDrop(p, dr, uDropTail[i]), 0.16);
       }
     }
     return d;
@@ -185,6 +208,22 @@ const FRAG = /* glsl */ `
 
     vec3 n = normalAt(p, 0.0015 + 0.0004 * t);
     vec3 v = -rd;
+
+    // droplet mask: 1 on an incoming bead, fading out where it joins the
+    // column, so only the beads take the molten treatment below
+    float drop = 0.0;
+    if (uBirth < 0.999){
+      for (int i = 0; i < ${DROPLETS}; i++){
+        vec4 dr = uDrop[i];
+        if (dr.w > 0.0005) drop = max(drop, smoothstep(0.06, 0.0, fDrop(p, dr, uDropTail[i])));
+      }
+    }
+    // the beads are still molten: a broken, rough skin instead of a mirror
+    if (drop > 0.0){
+      vec3 q = p * 38.0 + vec3(0.0, uTime * 1.3, 0.0);
+      vec3 bump = vec3(vnoise(q), vnoise(q + 17.1), vnoise(q + 41.7));
+      n = normalize(n + bump * 0.45 * drop);
+    }
     float ndv = clamp(dot(n, v), 0.0, 1.0);
 
     float temp = uTemp;
@@ -194,6 +233,8 @@ const FRAG = /* glsl */ `
     vec3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
 
     vec3 col = env(reflect(rd, n)) * F;
+    // rough beads: the sharp reflection gives way to a broad, dim scatter
+    col = mix(col, env(normalize(n + v)) * F * 0.35, 0.7 * drop);
 
     // liquid depth: the gold is not chrome. A slow internal current glows
     // through the skin, brightest where the flow bunches up
@@ -201,8 +242,11 @@ const FRAG = /* glsl */ `
     float current = 0.5 + 0.5 * vnoise(vec3(p.xz * 2.4, u * 1.6));
     col += body * (0.012 + 0.03 * current) * pow(ndv, 1.5);
     // birth heat, and any section's self-glow
-    float heat = uGlow + (1.0 - uBirth) * 0.9 + (1.0 - uPolish) * 0.25;
+    // (the beads take none of the birth heat: it painted them pale)
+    float heat = uGlow + ((1.0 - uBirth) * 0.9 + (1.0 - uPolish) * 0.25) * (1.0 - drop);
     col += mix(body, uHot, 0.35) * heat * (0.25 + 0.75 * pow(ndv, 2.0)) * 0.6;
+    // the beads' own warmth: a deep molten amber core, darker at the rims
+    col += uMolten * drop * (0.06 + 0.5 * pow(ndv, 2.0));
 
     col *= uFade;
     gl_FragColor = vec4(col, 1.0);
@@ -249,6 +293,8 @@ export function IchorSurface() {
           uAmber: { value: v3(GOLD_RAMP.amber) },
           uHot: { value: v3(GOLD_RAMP.whiteHot) },
           uDrop: { value: Array.from({ length: DROPLETS }, () => new THREE.Vector4()) },
+          uDropTail: { value: Array.from({ length: DROPLETS }, () => new THREE.Vector3()) },
+          uMolten: { value: v3(MOLTEN_CORE) },
           uViewProj: { value: new THREE.Matrix4() },
         },
         vertexShader: VERT,
@@ -307,11 +353,18 @@ export function IchorSurface() {
     for (let i = 0; i < DROPLETS; i++) {
       const d = drops[i]!;
       const k = Math.min(1, Math.max(0, (m * 1.35 - d.delay) / 0.85));
-      const e = k * k * (3 - 2 * k);
-      const r = d.r0 * (1 - e) + 0.05 * e;
-      const a = d.a0 + d.dir * e * 3.4 + rite.t * 0.12 * d.dir;
-      const present = s.birth < 0.999 && k > 0 && k < 1 ? d.size * (1 - 0.6 * e) : 0;
-      u.uDrop.value[i].set(Math.cos(a) * r, d.y + e * 0.25, Math.sin(a) * r, present);
+      const present = s.birth < 0.999 && k > 0 && k < 1 ? d.size * (1 - 0.6 * ease(k)) : 0;
+      dropAt(d, k, rite.t, _head);
+      // the tail is where the bead was a moment earlier on its spiral, so the
+      // teardrop always points along its own velocity, inward
+      dropAt(d, Math.max(0, k - 0.09), rite.t, _tail);
+      _tail.sub(_head);
+      const len = _tail.length();
+      if (len > 1e-4) _tail.multiplyScalar(Math.min(len, d.size * 1.8) / len);
+      else _tail.set(0, -1e-3, 0);
+      _tail.add(_head);
+      u.uDrop.value[i].set(_head.x, _head.y, _head.z, present);
+      u.uDropTail.value[i].copy(_tail);
     }
     u.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     if (mesh.current) mesh.current.visible = s.fade > 0.002 && (s.birth > 0.001 || m > 0.001);

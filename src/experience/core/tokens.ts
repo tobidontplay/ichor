@@ -34,6 +34,9 @@ export const GOLD_RAMP = {
 /** Physically based gold reflectance at normal incidence (linear). */
 export const GOLD_F0: RGB = [1.0, 0.766, 0.336];
 
+/** The molten core of the incoming droplets: deep amber, never white. */
+export const MOLTEN_CORE: RGB = [1.0, 0.42, 0.08];
+
 /** Linear clear color that lands on #020204 after ACES and sRGB. */
 export const VOID_LINEAR: RGB = [0.0018, 0.0018, 0.004];
 
