@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { STRINGS } from "../experience/core/strings";
 
 // The WebGL organism is browser only: the module itself must never reach SSR.
 const GoldenRite = lazy(() => import("../experience/GoldenRite"));
 
-const TITLE = "Apotheosis Ichor: The Final Story";
-const DESCRIPTION =
-  "A cinematic WebGL demonstration. Watch Ichor take the shape of products, interfaces and terrain, scan a subject layer by layer, and forge your brief at the summit.";
+const TITLE = STRINGS.meta.title;
+const DESCRIPTION = STRINGS.meta.description;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,7 +32,7 @@ function Index() {
 
   return (
     <main className="fixed inset-0 bg-void text-instrument">
-      <h1 className="sr-only">Apotheosis Ichor: The Final Story</h1>
+      <h1 className="sr-only">{TITLE}</h1>
       <ClientOnly fallback={<Void />}>
         <Suspense fallback={<Void />}>
           <GoldenRite />

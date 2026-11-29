@@ -3,11 +3,12 @@ import { ENGINES } from "../engines";
 import { enter, seek, shaft } from "../engine";
 import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
+import { STRINGS } from "../core/strings";
 
 const RUNGS = [
-  { altitude: 1, label: "THE FORGE", note: "SUMMIT PLAYGROUND" },
+  { altitude: 1, ...STRINGS.ladder.summit },
   ...ENGINES.map((e) => ({ altitude: e.altitude, label: e.name, note: e.matter })).reverse(),
-  { altitude: 0, label: "BEDROCK", note: "INITIALISATION" },
+  { altitude: 0, ...STRINGS.ladder.bedrock },
 ];
 
 /**

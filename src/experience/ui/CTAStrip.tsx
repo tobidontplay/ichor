@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { clamp, rite } from "../rite";
 import { seek } from "../engine";
+import { STRINGS } from "../core/strings";
 
 export function CTAStrip() {
   const strip = useRef<HTMLDivElement>(null);
@@ -36,18 +37,18 @@ export function CTAStrip() {
     >
       <div className="mx-auto flex w-fit items-center gap-2">
         <Link to="/services" className={cta}>
-          BOOK A BUILD
+          {STRINGS.cta.build}
         </Link>
         <Link to="/pricing" className={cta}>
-          LICENSE ICHOR
+          {STRINGS.cta.license}
         </Link>
         <button
           type="button"
           onClick={() => seek(0.99)}
           className={cta}
-          aria-label="Contact Apotheosis Labs at the summit"
+          aria-label={STRINGS.cta.contactAria}
         >
-          CONTACT
+          {STRINGS.cta.contact}
         </button>
       </div>
     </div>

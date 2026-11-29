@@ -4,6 +4,8 @@
 import { useEffect, useRef } from "react";
 import { clamp, rite, smooth } from "../rite";
 import { INTERFACE_REVEAL, PRODUCT_REVEAL } from "../engines";
+import { ALT } from "../core/altitude";
+import { STRINGS } from "../core/strings";
 
 interface RevealCard {
   at: number;
@@ -13,28 +15,11 @@ interface RevealCard {
   case: string;
 }
 
+const R = STRINGS.reveals;
 const CARDS: RevealCard[] = [
-  {
-    at: PRODUCT_REVEAL,
-    tag: "CAPABILITY 01 / ICHOR / PRODUCT",
-    head: "YOUR PRODUCT, MADE OF ICHOR.",
-    sub: "Ichor adapts to any form, any brand, any object.",
-    case: "CASE / FOOTWEAR. A brand showed an unreleased sole construction before a single prototype was cut. The silhouette is Ichor; the layers inside are the radar's read.",
-  },
-  {
-    at: INTERFACE_REVEAL,
-    tag: "CAPABILITY 01 / ICHOR / INTERFACE",
-    head: "ICHOR BECOMES THE INTERFACE.",
-    sub: "Buttons, forms, dashboards. The interface itself becomes a physical material.",
-    case: "CASE / FLIGHT DECK. Throttle and trim controls rendered in solid gold, readable at arm's length in low light, answering to the cursor.",
-  },
-  {
-    at: 0.7,
-    tag: "CAPABILITY 02 / TOMOGRAPHY RADAR",
-    head: "SEE WHAT'S INSIDE.",
-    sub: "Pair Ichor with Tomography Radar for layered product inspection.",
-    case: "CASE / LUXURY OBJECTS. A house mapped the internals of a sealed case without opening it. Outer material, stitching, hardware, all on the scan plane.",
-  },
+  { at: PRODUCT_REVEAL, ...R.product },
+  { at: INTERFACE_REVEAL, ...R.interface },
+  { at: ALT.radar, ...R.radar },
 ];
 
 const BAND = 0.055;
