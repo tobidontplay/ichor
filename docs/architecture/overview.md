@@ -10,7 +10,10 @@ graph TD
 | Component | Responsibility | Tech | Location |
 |---|---|---|---|
 | Golden rite | One canvas, phase timeline, vein, forge | React Three Fiber | src/experience/ |
-| Ichor substance | One physical material, six shape domains | onBeforeCompile shaders | src/experience/ichor/substance.ts |
+| Ichor body (rite-v2) | One continuous raymarched SDF surface; forms blend by weight | ShaderMaterial, gl_FragDepth | src/experience/surface/ (ADR 002) |
+| Frozen tokens and maps | Colors, type, HUD, timings; act altitude map; on-screen strings | TypeScript modules | src/experience/core/ |
+| Warrant seam | RunEvent schema v1 and strict JSONL parser; no fixtures | TypeScript | src/warrant/runEvent.ts |
+| Ichor substance (legacy) | Material for the old reveal meshes and Forge until they migrate | onBeforeCompile shaders | src/experience/ichor/substance.ts |
 | Radar interior | Scan overlay, lazy-loaded | React Three Fiber | src/experience/EngineInterior.tsx |
 | Commercial pages | Services and pricing | TanStack Start file routes | src/routes/services.tsx, pricing.tsx |
 | Lead seam | POST when VITE_LEAD_ENDPOINT is set, otherwise a dev stub | fetch | src/lib/leads.ts |
