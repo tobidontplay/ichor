@@ -3,7 +3,7 @@
 
 import { ENGINES } from "./engines";
 import { SHAFT_HEIGHT } from "./core/altitude";
-import { goldAt } from "./core/tokens";
+import { goldAt, TIMING } from "./core/tokens";
 
 export { SHAFT_HEIGHT };
 
@@ -46,20 +46,19 @@ export type Rite = {
   phase: Phase;
   phaseT: number;
   reduced: boolean;
-  // boot: coalescence
+  // Act 1, all pure functions of the coalesce clock (see Director)
+  /** 0..1 presence of the drifting dust */
+  dust: number;
+  /** 0..1 progress of the spiral and merge into the column */
   coalesce: number;
+  /** 0..1 the column smoothing from accretion into a mirror */
+  polish: number;
+  /** system lines etched so far, 0..STRINGS.systemLines.length (fractional) */
+  etch: number;
+  /** 0..1 corner HUD presence */
+  hudIn: number;
+  /** 0..1 the boot as a whole; later acts gate on it */
   bootDone: number;
-  // gather: the dust convergence and sphere growth, a slower sibling of
-  // coalesce so the sphere reaches full size before it turns restless
-  gather: number;
-  // landing: wordmark slab, its shatter, and the droplets converging to vein
-  wordmark: number;
-  shatter: number;
-  veinForm: number;
-  // the letters of the wordmark pour in one by one, in a random order
-  wordmarkOrder: number[] | null;
-  wordmarkReveal: number[];
-  wordmarkT: number;
   // choice: the sealed lens
   path: PathChoice | null;
   hovered: number;
@@ -115,15 +114,12 @@ export const rite: Rite = {
   phase: "void",
   phaseT: 0,
   reduced: false,
+  dust: 0,
   coalesce: 0,
+  polish: 0,
+  etch: 0,
+  hudIn: 0,
   bootDone: 0,
-  gather: 0,
-  wordmark: 0,
-  shatter: 0,
-  veinForm: 0,
-  wordmarkOrder: null,
-  wordmarkReveal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  wordmarkT: 0,
   path: null,
   hovered: 0,
   choiceReveal: 0,
@@ -201,7 +197,7 @@ export function spring(
 
 export function hurry() {
   if (rite.phase !== "void" && rite.phase !== "coalesce") return;
-  rite.timeScale = 3.4;
+  rite.timeScale = TIMING.quicken;
 }
 
 /** cold platinum-gold -> amber temple gold -> white-hot ichor (see core/tokens) */

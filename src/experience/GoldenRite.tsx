@@ -5,9 +5,7 @@ import { useFrame } from "./useFrame";
 import { Field } from "./gl/Field";
 import { GoldEnvironment } from "./gl/GoldEnvironment";
 import { Director } from "./gl/Director";
-import { Vein } from "./gl/Vein";
 import { Tendrils } from "./gl/Tendrils";
-import { Wordmark } from "./gl/Wordmark";
 import { ChoiceDiscs, Seals, OfferingStream } from "./gl/Thresholds";
 import { Forge } from "./gl/Forge";
 import { Post } from "./gl/Post";
@@ -17,7 +15,10 @@ import { AltitudeLadder } from "./ui/AltitudeLadder";
 import { CursorProbe } from "./ui/CursorProbe";
 import { EngineInterior } from "./EngineInterior";
 import { IchorMembrane } from "./gl/IchorMembrane";
-import { IchorDroplets } from "./ichor/IchorDroplets";
+import { IchorSurface } from "./surface/IchorSurface";
+import { IchorDust } from "./surface/IchorDust";
+import { surface } from "./surface/surface";
+import { coalesceAt } from "./surface/act1";
 import { RevealMorphs } from "./ichor/RevealMorphs";
 import { RevealStack } from "./ui/RevealStack";
 import { CTAStrip } from "./ui/CTAStrip";
@@ -65,6 +66,8 @@ export default function GoldenRite() {
       setPhase,
       selectPath,
       framing,
+      surface,
+      coalesceAt,
     };
 
     const onPointer = (e: PointerEvent) => {
@@ -183,11 +186,11 @@ export default function GoldenRite() {
         {/* the gold studio the mirror reflects, so the metal reads as polished gold */}
         <GoldEnvironment />
         <Field />
-        <Vein />
+        {/* the Ichor body: one continuous raymarched surface for every act */}
+        <IchorSurface />
+        <IchorDust />
         <Tendrils />
         <RevealMorphs />
-        <IchorDroplets count={600} />
-        <Wordmark />
         <ChoiceDiscs />
         <Seals />
         <Forge />
