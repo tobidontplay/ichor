@@ -46,6 +46,22 @@ export const VEIN = {
   deep: [0.16, 0.06, 0.012] as RGB,
 } as const;
 
+/**
+ * The APOTHEOSIS slab of Act 1, as a form of the one Ichor surface: the
+ * gathered sphere flattens into this long lens (an ellipsoid, the previous
+ * build's proportions) and the letters are carved into its face. World units;
+ * the 4.26 width to height ratio matches the letter mask.
+ */
+export const SLAB = {
+  y: 1.0,
+  sphereRadius: 1.0,
+  halfWidth: 2.45,
+  halfHeight: 0.575,
+  halfDepth: 0.3,
+  round: 0,
+  carveDepth: 0.05,
+} as const;
+
 /** Linear clear color that lands on #020204 after ACES and sRGB. */
 export const VOID_LINEAR: RGB = [0.0018, 0.0018, 0.004];
 
@@ -104,22 +120,36 @@ export const TIMING = {
   coalesce: {
     /** faint dust fades in and drifts */
     dustIn: 0.0,
-    dustInDur: 1.2,
-    /** the spiral and merge into one column: the frozen 2.5 s */
-    mergeStart: 1.6,
-    mergeDur: 2.5,
-    /** the column smooths into a mirror after the last droplet lands */
-    settleDur: 0.8,
+    dustInDur: 1.0,
+    /** the dust gathers into one churning gold sphere */
+    gatherStart: 0.3,
+    gatherDur: 1.7,
+    /** the sphere flattens and stretches sideways into the slab */
+    slabStart: 2.5,
+    slabDur: 0.9,
+    /** the APOTHEOSIS letters pour in one by one, in a random order */
+    lettersStart: 2.9,
+    letterStagger: 0.2,
+    letterDur: 0.45,
+    /** after a held beat the slab melts into the twelve droplets */
+    shatterStart: 5.6,
+    shatterDur: 0.6,
+    /** the hanging droplets fuse into one column */
+    mergeStart: 6.5,
+    mergeDur: 1.7,
+    /** the column settles after the last droplet lands */
+    settleDur: 0.7,
     /** system lines etch left to right, one after another */
-    linesStart: 4.7,
-    lineStagger: 0.42,
-    lineDur: 0.55,
+    linesStart: 7.6,
+    lineStagger: 0.3,
+    lineDur: 0.45,
     /** the corner HUD fades in after the last line */
-    hudStart: 6.6,
-    hudDur: 0.9,
+    hudStart: 8.6,
+    hudDur: 0.8,
     /** hand-off to Act 2 */
-    end: 7.9,
+    end: 9.7,
   },
+
   /** reduced motion compresses Act 1 by this factor */
   reducedScale: 0.42,
 } as const;

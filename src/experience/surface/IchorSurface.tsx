@@ -6,24 +6,54 @@ import * as THREE from "three";
 import { NOISE } from "../gl/glsl";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
-import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE, VEIN } from "../core/tokens";
+import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE, SLAB, VEIN } from "../core/tokens";
+import { getWordmarkMask } from "./wordmarkMask";
 import { surface } from "./surface";
 
 const ease = (k: number) => k * k * (3 - 2 * k);
+/** a stable 0..1 hash per droplet, uncorrelated with its place on the slab */
+const hash = (x: number) => {
+  const v = Math.sin(x * 12.9898) * 43758.5453;
+  return v - Math.floor(v);
+};
 const _head = new THREE.Vector3();
 const _tail = new THREE.Vector3();
 
-type Drop = { a0: number; r0: number; y: number; dir: number };
-/** a droplet's position on its spiral at merge progress k */
-function dropAt(d: Drop, k: number, t: number, out: THREE.Vector3) {
+type Drop = {
+  /** where the bead tears out of the slab */
+  sx: number;
+  sy: number;
+  /** where it hangs in the black, as cylinder coordinates around the axis */
+  hr: number;
+  ha: number;
+  hy: number;
+  dir: number;
+  phase: number;
+};
+/**
+ * A droplet's position: torn out of the slab as it melts (shatter 0..1),
+ * hanging in the black, then spiralling onto the axis (merge k 0..1).
+ */
+function dropAt(d: Drop, sh: number, k: number, t: number, out: THREE.Vector3) {
+  const bob = Math.sin(t * 0.8 + d.phase) * 0.04;
+  if (k <= 0) {
+    const e = 1 - (1 - sh) * (1 - sh);
+    const hx = Math.cos(d.ha) * d.hr;
+    const hz = Math.sin(d.ha) * d.hr;
+    return out.set(
+      d.sx + (hx - d.sx) * e,
+      d.sy + (d.hy - d.sy) * e + Math.sin(Math.PI * e) * 0.12 + bob * e,
+      0.05 + (hz - 0.05) * e,
+    );
+  }
   const e = ease(k);
-  const r = d.r0 * (1 - e) + 0.05 * e;
-  const a = d.a0 + d.dir * e * 3.4 + t * 0.12 * d.dir;
-  return out.set(Math.cos(a) * r, d.y + e * 0.25, Math.sin(a) * r);
+  const r = d.hr * (1 - e) + 0.05 * e;
+  const a = d.ha + d.dir * e * 1.8;
+  return out.set(Math.cos(a) * r, d.hy + bob * (1 - e) + e * 0.25, Math.sin(a) * r);
 }
 
 /** bounding radius of the proxy: the column plus the incoming droplets */
-const BOUND_R = 1.7;
+const BOUND_R = 2.75;
 const DROPLETS = 12;
 
 const v3 = (c: readonly [number, number, number]) => new THREE.Vector3(c[0], c[1], c[2]);
@@ -49,6 +79,10 @@ const FRAG = /* glsl */ `
   uniform vec3 uF0, uPlat, uAmber, uHot, uMolten, uVeinCream, uVeinDeep;
   uniform vec4 uDrop[${DROPLETS}];  // xyz, radius (0 = absent)
   uniform vec3 uDropTail[${DROPLETS}]; // the point each bead trails back to
+  // Act 1 birth body: the gathered sphere, the APOTHEOSIS slab, the melt
+  uniform float uGather, uChurn, uSlab, uShatter, uSlabY, uSphereR, uCarve;
+  uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
+  uniform sampler2D uMask;    // the carved letters, alpha
   uniform mat4 uViewProj;
 
   ${NOISE}
@@ -126,6 +160,45 @@ const FRAG = /* glsl */ `
     return length(p - dr.xyz - ba * h) - dr.w * mix(1.0, 0.38, sqrt(h));
   }
 
+  // the carved letters, sampled across the slab's face
+  float letterMask(vec3 p){
+    vec2 uv = vec2(p.x / uSlabDim.x, (p.y - uSlabY) / uSlabDim.y) * 0.5 + 0.5;
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
+    return texture2D(uMask, uv).a;
+  }
+
+  // The birth body of Act 1: the dust gathers into a churning sphere, which
+  // flattens and stretches sideways into the slab; the letters are carved into
+  // its face, then the slab melts apart into the droplets.
+  float fBirth(vec3 p){
+    vec3 q = p - vec3(0.0, uSlabY, 0.0);
+    float R = uSphereR * (0.06 + 0.94 * uGather);
+    float ds = length(q) - R
+             + uChurn * 0.07 * vnoise(q * 2.3 + vec3(0.0, uTime * 0.9, uTime * 0.4))
+             + uGather * 0.015 * vnoise(q * 5.0 + uTime * 0.5);
+    // the slab is the old build's long lens: an ellipsoid stretched sideways.
+    // As it melts it thins and draws in, so the field stays a true distance
+    // and the droplets read as the slab's own gold running out of it
+    float melt = smoothstep(0.0, 0.75, uShatter);
+    vec3 rad = uSlabDim.xyz * vec3(1.0 - 0.75 * melt, 1.0 - 0.9 * melt, 1.0 - 0.85 * melt);
+    float k0 = length(q / rad);
+    float k1 = length(q / (rad * rad));
+    float db = k0 * (k0 - 1.0) / max(k1, 1e-4);
+    db += 0.008 * vnoise(q * 3.0 + uTime * 0.3);
+    float d = mix(ds, db, smoothstep(0.0, 1.0, uSlab));
+    // the letters are cut into the slab's front face
+    float cw = smoothstep(0.6, 1.0, uSlab);
+    if (cw > 0.001 && q.z > 0.0){
+      d += uCarve * letterMask(p) * cw * smoothstep(0.02, 0.12, q.z);
+    }
+    // the melt also breaks the thinning lens into uneven blobs
+    if (melt > 0.0){
+      float n = vnoise(q * 3.1 + vec3(0.0, uTime * 0.6, 0.0));
+      d += melt * 0.06 * (0.5 + 0.5 * n);
+    }
+    return d;
+  }
+
   float map(vec3 p){
     float wsum = max(uW.x + uW.y + uW.z + uW.w, 1e-4);
     float d = 0.0;
@@ -134,6 +207,9 @@ const FRAG = /* glsl */ `
     if (uW.z > 0.001) d += uW.z * fRing(p);
     if (uW.w > 0.001) d += uW.w * fPanel(p);
     d /= wsum;
+    // a plain union: the column is still a hair-thin seed on the axis, and a
+    // smooth union would pull spikes out of the sphere toward it
+    if (uGather > 0.001 && uShatter < 0.999) d = min(d, fBirth(p));
     // the last droplets spiral in and fuse with the body
     if (uBirth < 0.999){
       for (int i = 0; i < ${DROPLETS}; i++){
@@ -253,12 +329,20 @@ const FRAG = /* glsl */ `
     // creamy gold that is brightest through its thick middle, carries a warm
     // molten core, and darkens softly toward its flanks.
     float ang = atan(p.z, p.x);
+    // the sphere and slab of Act 1 take the same gold, with its fibres
+    // streaming sideways along the slab instead of up the axis
+    float isB = 0.0;
+    if (uGather > 0.001 && uShatter < 0.999) isB = smoothstep(0.04, 0.0, fBirth(p));
+    ang = mix(ang, (p.y - uSlabY) * 0.7, isB);
+    u = mix(u, p.x - uTime * 0.25, isB);
     // a slow current of light travelling up inside the gold
     float surge = 0.5 + 0.5 * sin(u * 1.1 + 0.9 * vnoise(vec3(ang * 0.5, u * 0.3, 1.0)));
     // fine streaming fibres along the flow, like the previous build's vein
     float fib = 0.5 + 0.5 * vnoise(vec3(ang * 13.0, u * 0.35, 2.0));
     float fib2 = 0.5 + 0.5 * vnoise(vec3(ang * 34.0, u * 0.9, 5.0));
     float tex = mix(0.55, 1.2, smoothstep(0.2, 0.8, fib * 0.6 + fib2 * 0.4));
+    // the birth body is a smooth melt, not a grained plank
+    tex = mix(tex, 1.0, 0.55 * isB);
     float thick = smoothstep(0.0, 0.8, ndv);
     vec3 cream = mix(uVeinCream, uHot, smoothstep(0.55, 1.0, uTemp) * 0.6);
     vec3 vein = mix(uVeinDeep, cream, thick) * (0.55 + 0.45 * thick) * tex;
@@ -273,11 +357,18 @@ const FRAG = /* glsl */ `
     float sheen = pow(clamp(0.5 + 0.5 * dot(rr, normalize(vec3(-0.55, 0.25, 0.8))), 0.0, 1.0), 5.0);
     vein += cream * sheen * 0.16 * tex;
     // birth heat: deep molten orange, never pale, gone once the body settles
-    float bh = (1.0 - uBirth) * 0.5 * (1.0 - 0.85 * uPolish);
+    float bh = (1.0 - uBirth) * 0.5 * (1.0 - 0.85 * uPolish) * (1.0 - isB);
     vein += uMolten * bh * pow(ndv, 1.2) * 0.6;
     // any section's self-glow (reveals, gates, choice)
     vein += mix(cream, uHot, 0.25) * uGlow * (0.25 + 0.75 * pow(ndv, 2.0)) * 0.6;
     vein *= mix(vec3(1.0), uTint * 1.15, uTintAmt);
+    // the carved letters: dark cuts that burn a low molten ember from within
+    if (isB > 0.0 && uSlab > 0.6){
+      float m = letterMask(p) * smoothstep(0.6, 1.0, uSlab) * isB * (1.0 - uShatter);
+      m *= smoothstep(0.2, 0.6, n.z + 0.4);
+      vein = mix(vein, uVeinDeep * 0.3, m * 0.7);
+      vein += uMolten * m * (0.4 + 0.08 * sin(uTime * 1.4));
+    }
     // the beads keep their own molten shading; elsewhere the vein takes over
     col = mix(vein, col, drop);
 
@@ -331,6 +422,17 @@ export function IchorSurface() {
           uVeinCream: { value: v3(VEIN.cream) },
           uVeinDeep: { value: v3(VEIN.deep) },
           uViewProj: { value: new THREE.Matrix4() },
+          uGather: { value: 0 },
+          uChurn: { value: 0 },
+          uSlab: { value: 0 },
+          uShatter: { value: 0 },
+          uSlabY: { value: SLAB.y },
+          uSphereR: { value: SLAB.sphereRadius },
+          uCarve: { value: SLAB.carveDepth },
+          uSlabDim: {
+            value: new THREE.Vector4(SLAB.halfWidth, SLAB.halfHeight, SLAB.halfDepth, SLAB.round),
+          },
+          uMask: { value: getWordmarkMask().tex },
         },
         vertexShader: VERT,
         fragmentShader: FRAG,
@@ -338,22 +440,32 @@ export function IchorSurface() {
     [],
   );
 
-  // the last droplets: each rides its own spiral onto the axis and fuses
+  // the twelve droplets: torn out along the slab as it melts, they hang in
+  // the black, then each rides its own spiral onto the axis and fuses
   const drops = useMemo(
     () =>
       Array.from({ length: DROPLETS }, (_, i) => {
-        const f = i / DROPLETS;
+        const along = ((i * 5) % DROPLETS) / (DROPLETS - 1);
+        const sx = (along * 2 - 1) * SLAB.halfWidth * 0.86;
+        const sy = SLAB.y + (((i * 0.618) % 1) - 0.5) * SLAB.halfHeight;
+        // hang: pulled in toward the axis a little, spread up and down
+        const hx = sx * (0.55 + 0.2 * ((i * 0.381) % 1));
+        const hz = (hash(i + 7.3) - 0.5) * 1.1;
         return {
-          a0: f * Math.PI * 2 + 0.4 * Math.sin(i * 7.1),
-          r0: 0.95 + 0.5 * ((i * 0.618) % 1),
-          y: -0.6 + ((i * 0.381) % 1) * 3.6,
+          sx,
+          sy,
+          hr: Math.max(0.6, Math.hypot(hx, hz)),
+          ha: Math.atan2(hz, hx),
+          hy: SLAB.y + (hash(i + 0.5) - 0.5) * 3.0,
           size: 0.07 + 0.05 * ((i * 0.7548) % 1),
           delay: ((i * 0.5698) % 1) * 0.35,
           dir: i % 2 ? 1 : -1,
+          phase: i * 1.7,
         };
       }),
     [],
   );
+  const mask = useMemo(() => getWordmarkMask(), []);
 
   useEffect(
     () => () => {
@@ -382,17 +494,28 @@ export function IchorSurface() {
       const sw = s.swells[i]!;
       u.uSwell.value[i].set(sw.y, sw.amount, Math.max(0.05, sw.width));
     }
-    // droplets follow the same merge clock as the dust (birth runs slightly
-    // behind it), each fusing into the axis at its own moment
+    // the birth body
+    u.uGather.value = rite.gather;
+    u.uChurn.value = rite.churn;
+    u.uSlab.value = rite.slab;
+    u.uShatter.value = rite.shatter;
+    if (rite.slab > 0.5 && rite.shatter < 1) mask.draw(rite.letters);
+
+    // droplets tear out of the melting slab, hang, then fuse into the axis
+    // one by one on the merge clock
     const m = rite.coalesce;
+    const sh = rite.shatter;
     for (let i = 0; i < DROPLETS; i++) {
       const d = drops[i]!;
       const k = Math.min(1, Math.max(0, (m * 1.35 - d.delay) / 0.85));
-      const present = s.birth < 0.999 && k > 0 && k < 1 ? d.size * (1 - 0.6 * ease(k)) : 0;
-      dropAt(d, k, rite.t, _head);
-      // the tail is where the bead was a moment earlier on its spiral, so the
-      // teardrop always points along its own velocity, inward
-      dropAt(d, Math.max(0, k - 0.09), rite.t, _tail);
+      const grow = ease(Math.min(1, sh / 0.55));
+      const present =
+        s.birth < 0.999 && sh > 0.02 && k < 1 ? d.size * grow * (1 - 0.6 * ease(k)) : 0;
+      dropAt(d, sh, k, rite.t, _head);
+      // the tail is where the bead was a moment earlier on its path, so the
+      // teardrop always points along its own velocity
+      if (k > 0) dropAt(d, sh, Math.max(0, k - 0.09), rite.t, _tail);
+      else dropAt(d, Math.max(0, sh - 0.12), 0, rite.t, _tail);
       _tail.sub(_head);
       const len = _tail.length();
       if (len > 1e-4) _tail.multiplyScalar(Math.min(len, d.size * 1.8) / len);
@@ -402,7 +525,9 @@ export function IchorSurface() {
       u.uDropTail.value[i].copy(_tail);
     }
     u.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    if (mesh.current) mesh.current.visible = s.fade > 0.002 && (s.birth > 0.001 || m > 0.001);
+    if (mesh.current)
+      mesh.current.visible =
+        s.fade > 0.002 && (s.birth > 0.001 || m > 0.001 || rite.gather > 0.001);
   });
 
   return (

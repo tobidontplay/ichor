@@ -49,6 +49,18 @@ export type Rite = {
   // Act 1, all pure functions of the coalesce clock (see Director)
   /** 0..1 presence of the drifting dust */
   dust: number;
+  /** 0..1 the dust gathering into the sphere */
+  gather: number;
+  /** 0..1 the sphere's restless churn before it flattens */
+  churn: number;
+  /** 0..1 the sphere flattening into the APOTHEOSIS slab */
+  slab: number;
+  /** per letter 0..1, how far each APOTHEOSIS letter has poured in */
+  letters: number[];
+  /** the random order the letters pour in, fixed per visit */
+  letterOrder: number[] | null;
+  /** 0..1 the slab melting into the droplets */
+  shatter: number;
   /** 0..1 progress of the spiral and merge into the column */
   coalesce: number;
   /** 0..1 the column smoothing from accretion into a mirror */
@@ -115,6 +127,12 @@ export const rite: Rite = {
   phaseT: 0,
   reduced: false,
   dust: 0,
+  gather: 0,
+  churn: 0,
+  slab: 0,
+  letters: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  letterOrder: null,
+  shatter: 0,
   coalesce: 0,
   polish: 0,
   etch: 0,
@@ -196,7 +214,14 @@ export function spring(
 }
 
 export function hurry() {
-  if (rite.phase !== "void" && rite.phase !== "coalesce") return;
+  // a click in the void begins Act 1 at once, at its full pace, so the slab is
+  // always seen; a click during Act 1 quickens the rest of it
+  if (rite.phase === "void") {
+    rite.timeScale = 1;
+    setPhase("coalesce");
+    return;
+  }
+  if (rite.phase !== "coalesce") return;
   rite.timeScale = TIMING.quicken;
 }
 

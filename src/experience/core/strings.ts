@@ -12,6 +12,9 @@ export const STRINGS = {
   },
 
   /** Act 0: the only glyphs the void ever shows */
+  /** Act 1: the word carved into the slab, one letter at a time */
+  wordmark: "APOTHEOSIS",
+
   voidPrompt: "CLICK TO QUICKEN THE RITE",
 
   /** Act 1: the system lines the gold etches, left to right, in order */

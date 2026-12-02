@@ -1,5 +1,5 @@
-// Act 1 dust: faint gold motes that drift in the void, then spiral onto the
-// vertical axis and vanish exactly where they meet the condensing column, so
+// Act 1 dust: faint gold motes that drift in the void, then spiral in onto
+// the skin of the gathering sphere and vanish exactly where they meet it, so
 // the dust and the body read as one substance. GPU only: every position is a
 // function of the merge clock, so the coalescence is deterministic.
 import { useEffect, useMemo, useRef } from "react";
@@ -7,7 +7,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
-import { BODY, GOLD_RAMP } from "../core/tokens";
+import { GOLD_RAMP, SLAB } from "../core/tokens";
 
 const COUNT = 2600;
 
@@ -55,7 +55,8 @@ export function IchorDust() {
           uTime: { value: 0 },
           uMerge: { value: 0 },
           uAlpha: { value: 0 },
-          uRadius: { value: BODY.columnRadius },
+          uCenter: { value: new THREE.Vector3(0, SLAB.y, 0) },
+          uSphereR: { value: SLAB.sphereRadius },
           uPx: { value: 1 },
           uColA: { value: new THREE.Vector3(...GOLD_RAMP.platinum) },
           uColB: { value: new THREE.Vector3(...GOLD_RAMP.amber) },
@@ -63,7 +64,8 @@ export function IchorDust() {
         },
         vertexShader: /* glsl */ `
           attribute vec4 aSeed;
-          uniform float uTime, uMerge, uAlpha, uRadius, uPx;
+          uniform float uTime, uMerge, uAlpha, uSphereR, uPx;
+          uniform vec3 uCenter;
           varying float vA;
           varying float vK;
           void main(){
@@ -75,12 +77,16 @@ export function IchorDust() {
             float e = k * k * (3.0 - 2.0 * k);
             // the drift: a slow lazy wander before the call
             float wob = sin(uTime * (0.15 + aSeed.w * 0.2) + aSeed.w * 30.0);
-            float r = mix(r0 + wob * 0.12, uRadius * 0.98, pow(e, 0.85));
-            float spin = aSeed.z * (e * (2.6 + 3.2 / r0)) + uTime * 0.03 * aSeed.z;
+            float r = r0 + wob * 0.12;
+            float spin = aSeed.z * (e * (1.6 + 2.0 / r0)) + uTime * 0.03 * aSeed.z;
             float a = a0 + spin;
             float y = y0 + sin(uTime * 0.21 + aSeed.w * 17.0) * 0.18 + uTime * 0.04;
             y = mod(y + 2.6, 7.6) - 2.6;
             vec3 p = vec3(cos(a) * r, y, sin(a) * r);
+            // gathered: each mote is drawn onto the skin of the growing sphere
+            float R = uSphereR * (0.06 + 0.94 * uMerge);
+            vec3 target = uCenter + normalize(p - uCenter + vec3(1e-4)) * R * 0.98;
+            p = mix(p, target, pow(e, 0.85));
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * mv;
             float sz = (0.9 + aSeed.y * 1.9) * (1.0 + e * 1.2);
@@ -120,10 +126,10 @@ export function IchorDust() {
   useFrame(() => {
     const u = uni(material);
     u.uTime.value = rite.t;
-    u.uMerge.value = rite.coalesce;
+    u.uMerge.value = rite.gather;
     u.uAlpha.value = rite.dust;
     u.uPx.value = size.height / 800;
-    if (pts.current) pts.current.visible = rite.dust > 0.001 && rite.coalesce < 0.999;
+    if (pts.current) pts.current.visible = rite.dust > 0.001 && rite.gather < 0.999;
   });
 
   return (

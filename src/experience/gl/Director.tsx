@@ -46,15 +46,17 @@ export function Director() {
         rite.density = 0;
         rite.dust = 0;
         rite.coalesce = 0;
+        rite.letterOrder = null;
         const hold = rite.reduced ? TIMING.voidHoldReduced : TIMING.voidHold;
         if (rite.phaseT > hold) setPhase("coalesce");
         break;
       }
       case "coalesce": {
         // Act 1, a pure function of phase time so it can be scrubbed: faint
-        // dust drifts, spirals onto the vertical axis and fuses into one
-        // liquid gold column over the frozen 2.5 s, the skin settles into a
-        // mirror, the system lines etch, then the corner HUD fades in
+        // dust gathers into a churning gold sphere, the sphere flattens into
+        // the APOTHEOSIS slab while its letters pour in, the slab melts into
+        // twelve droplets that hang in the black, the droplets fuse into one
+        // liquid gold column, the system lines etch, then the HUD fades in
         coalesceAt(rite.phaseT, rite.reduced);
         // no scroll yet, so the density readout stays at rest
         rite.density = 0;
