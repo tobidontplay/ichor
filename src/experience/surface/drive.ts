@@ -132,9 +132,8 @@ export function driveBody() {
 
   // Act 7: the approach. Near the summit the column twists and narrows into
   // a neck that feeds the Forge's seed; the Forge takes over from the seed
-  const nearTop = ascentPresence() * smooth(ALT.approach - 0.1, ALT.approach, rite.altitude);
-  s.approach = nearTop * (1 - smooth(0.15, 0.7, rite.forge));
-  s.approachY = FORGE_Y - 0.4;
+  s.approach = ascentPresence() * smooth(ALT.approach - 0.1, ALT.approach, rite.altitude);
+  s.approachY = FORGE_Y + 0.25;
 
   // the taking consumes the body so the afterimage reads on the true void
   s.fade = 1 - smooth(0.15, 1, rite.offering);

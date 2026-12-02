@@ -8,6 +8,7 @@ import { Director } from "./gl/Director";
 import { Tendrils } from "./gl/Tendrils";
 import { OfferingStream } from "./gl/Thresholds";
 import { ChoiceLobes } from "./surface/ChoiceLobes";
+import { forgeActs, forgeBlend } from "./surface/forge";
 import { RungProjector } from "./surface/RungProjector";
 import { RungTags } from "./ui/RungTags";
 import { Forge } from "./gl/Forge";
@@ -71,6 +72,7 @@ export default function GoldenRite() {
       framing,
       surface,
       coalesceAt,
+      forge: { blend: forgeBlend, acts: forgeActs },
     };
 
     const onPointer = (e: PointerEvent) => {

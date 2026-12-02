@@ -1,6 +1,9 @@
 // The Forge: the summit playground. The vein ends in a molten gold pool and the
 // remaining ichor condenses into a sphere at eye level. One body, three
-// presets. PRODUCT stretches the sphere into a silhouette and melts the
+// presets. The sphere and its forms are the Ichor surface itself (seed,
+// fSneaker / fBottle / fGemRing, the interface panel field and fTerrain,
+// driven from surface/forge.ts); this file keeps the pool, the accretion
+// disk and the miniature radar plane around it. PRODUCT stretches the sphere into a silhouette and melts the
 // product meshes out of it, a cycle button hands one silhouette to the next.
 // INTERFACE flattens the sphere into a plate the UI panel settles on, a slider
 // morphs it between button, card and input. TERRAIN collapses the sphere into
@@ -12,26 +15,10 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { NOISE, ICHOR } from "./glsl";
 import { uni } from "./uni";
-import { expo, rite, smooth, FORGE_Y } from "../rite";
+import { rite, smooth, FORGE_Y } from "../rite";
 import { IchorSubstance } from "../ichor/IchorSubstance";
-import { PRODUCTS } from "../ichor/products";
+import { easeForge, forgeBlend } from "../surface/forge";
 import type { MorphTargets } from "../ichor/substance";
-
-/** eased preset blend, shared by the sphere, the scan plane and the pool */
-const forgeBlend = { pP: 0, pI: 0, pT: 0 };
-const forgeActs = [0, 0, 0];
-
-/** uUIElement bands for the interface preset: button, card, input */
-const UI_TARGETS = [0.25, 1.25, 2.25];
-
-const FORGE_SPHERE_R = 1.15;
-
-function easePresets(dt: number) {
-  const b = forgeBlend;
-  b.pP = expo(b.pP, rite.forge === 0 ? 1 : 0, 2.6, dt);
-  b.pI = expo(b.pI, rite.forge === 1 ? 1 : 0, 2.6, dt);
-  b.pT = expo(b.pT, rite.forge === 2 ? 1 : 0, 2.6, dt);
-}
 
 /* ------------------------------------------------------------------ */
 /* The pool: the vein's terminus, molten gold beneath the sphere          */
@@ -174,125 +161,6 @@ function ForgeDisk() {
 }
 
 /* ------------------------------------------------------------------ */
-/* The sphere: one body, three presets                                  */
-/* ------------------------------------------------------------------ */
-
-function ForgeSphere() {
-  const group = useRef<THREE.Group>(null);
-  const products = useRef<(THREE.Group | null)[]>([]);
-  const panel = useRef<THREE.Group>(null);
-  const sphereGeo = useMemo(() => new THREE.IcosahedronGeometry(FORGE_SPHERE_R, 64), []);
-  const productGeos = useMemo(() => PRODUCTS.map((p) => p.make()), []);
-  const panelGeo = useMemo(() => new THREE.PlaneGeometry(1.4, 0.8, 48, 32), []);
-
-  useEffect(
-    () => () => {
-      sphereGeo.dispose();
-      productGeos.forEach((g) => g.dispose());
-      panelGeo.dispose();
-    },
-    [sphereGeo, productGeos, panelGeo],
-  );
-
-  useFrame((_, rawDt) => {
-    const dt = Math.min(rawDt, 1 / 30);
-    easePresets(dt);
-    const b = forgeBlend;
-    if (!group.current) return;
-
-    // the body spirals up, collapses to nothing as the offering is taken
-    const collapse = 1 - smooth(0.05, 1, rite.offering);
-    group.current.scale.setScalar(Math.max(0.0001, collapse));
-    group.current.visible = rite.spiral > 0.002;
-    // terrain preset: the relief turns slowly and answers the pointer
-    rite.forgeSpin += dt * 0.08 * b.pT;
-    group.current.rotation.y = rite.forgeSpin;
-    group.current.rotation.x = b.pT * (0.16 - rite.py * 0.09);
-    group.current.rotation.z = b.pT * rite.px * 0.11;
-
-    PRODUCTS.forEach((def, i) => {
-      const active = b.pP > 0.5 && rite.forgeCycle === i ? 1 : 0;
-      forgeActs[i] = expo(forgeActs[i]!, active, 3.4, dt);
-      const grp = products.current[i];
-      if (!grp) return;
-      const act = forgeActs[i]!;
-      const s = def.s * (0.12 + 0.88 * act) * (0.2 + 0.8 * b.pP);
-      grp.scale.setScalar(Math.max(0.0001, s));
-      grp.position.z = def.pos[2] + act * 0.3;
-      grp.visible = b.pP > 0.02 && act > 0.02;
-      grp.rotation.y += dt * 0.25 * act;
-    });
-
-    if (panel.current) {
-      const s = (0.12 + 0.88 * b.pI) * 0.85;
-      panel.current.scale.setScalar(Math.max(0.0001, s));
-      panel.current.visible = b.pI > 0.02;
-    }
-  });
-
-  const ui = UI_TARGETS[rite.forgeUi] ?? 0.25;
-
-  return (
-    <group ref={group} position={[0, FORGE_Y + 0.25, 0]} visible={false}>
-      <IchorSubstance
-        domain="sphere"
-        geometry={sphereGeo}
-        radius={FORGE_SPHERE_R}
-        drive={(t) => {
-          const b = forgeBlend;
-          t.product = b.pP;
-          t.uiElement = b.pI * ui;
-          t.terrain = b.pT;
-          t.vortex = rite.spiral * 0.7 + rite.offering * 1.1;
-          t.offering = rite.offering;
-          t.flow = 0.35 + rite.flow * 0.3;
-          t.accent = 0.45 + rite.offering * 0.5;
-          t.wave = 0.22 + rite.offering * 0.2;
-          t.turbulence = rite.reduced ? 0 : 0.08 + rite.offering * 0.35;
-        }}
-      />
-      {PRODUCTS.map((def, i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            products.current[i] = el;
-          }}
-          position={[def.pos[0], def.pos[1], def.pos[2]]}
-          rotation={def.rot}
-          visible={false}
-        >
-          <IchorSubstance
-            domain="solid"
-            geometry={productGeos[i]!}
-            radius={1}
-            drive={(t) => {
-              t.flow = 0.2 + rite.flow * 0.2;
-              t.accent = 0.5 + rite.offering * 0.4;
-              t.swell = 0.28;
-              t.turbulence = rite.reduced ? 0 : 0.05;
-            }}
-          />
-        </group>
-      ))}
-      <group ref={panel} position={[0, 0.18, 0.55]} rotation={[0.04, 0.14, 0.02]} visible={false}>
-        <IchorSubstance
-          domain="plane"
-          geometry={panelGeo}
-          radius={1}
-          drive={(t) => {
-            t.uiElement = ui;
-            t.flow = 0.18;
-            t.accent = 0.6;
-            t.wave = 0.3;
-            t.turbulence = rite.reduced ? 0 : 0.1;
-          }}
-        />
-      </group>
-    </group>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* The miniature radar plane: slices the body at rite.forgeSlice         */
 /* ------------------------------------------------------------------ */
 
@@ -360,7 +228,7 @@ function MiniScan() {
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 1 / 30);
-    easePresets(dt);
+    easeForge(dt);
     const u = uni(mat);
     u.uTime.value = rite.t;
     u.uSlice.value = rite.forgeSlice;
@@ -390,7 +258,6 @@ export function Forge() {
     <>
       <ForgePool />
       <ForgeDisk />
-      <ForgeSphere />
       <MiniScan />
     </>
   );

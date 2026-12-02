@@ -5,7 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { NOISE } from "../gl/glsl";
 import { uni } from "../gl/uni";
-import { rite } from "../rite";
+import { FORGE_Y, rite } from "../rite";
+import { easeForge, forgeActs, forgeBlend } from "./forge";
 import { BODY, GOLD_F0, GOLD_RAMP, GOLD_LOOK, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
 import { getWordmarkMask } from "./wordmarkMask";
 import { MAX_GATES, MAX_RUNGS, surface } from "./surface";
@@ -74,8 +75,34 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
   u.uFormC.value.set(0.95 * gp, y, 0.45 * gp, 1.1 * (0.22 + 0.78 * gp));
   // a slow turn that shows each product in the round, never edge on
   u.uFormSpin.value.set(-0.3 + 0.5 * Math.sin(rite.t * 0.42) + rite.px * 0.35, 0.16);
-  const S = 0.78 * (0.3 + 0.7 * gi);
+  let S = 0.78 * (0.3 + 0.7 * gi);
   u.uPanelC.value.set(0.42 * gi, y, 0.9 * gi, S);
+
+  // the Forge: at the summit the presets carve the seed instead
+  easeForge(dt);
+  const forgeOn = rite.spiral > 0.002 && gp < 0.002 && gi < 0.002;
+  if (forgeOn) {
+    const b = forgeBlend;
+    const collapse = 1 - smooth01(0.05, 1, rite.offering);
+    const a = forgeActs;
+    const act = Math.max(a[0], a[1], a[2]) * b.pP * collapse;
+    const sum = Math.max(1e-4, a[0] + a[1] + a[2]);
+    u.uForm.value.set(
+      act > 0.002 ? a[0] / sum : 0,
+      act > 0.002 ? a[1] / sum : 0,
+      act > 0.002 ? a[2] / sum : 0,
+      b.pI * collapse > 0.002 ? 1 : 0,
+    );
+    const fy = FORGE_Y + 0.25;
+    u.uFormC.value.set(0, fy, 0.95 * act, 1.3 * (0.15 + 0.85 * act));
+    u.uFormSpin.value.set(rite.t * 0.25, 0.12);
+    const pi = b.pI * collapse;
+    S = 0.85 * (0.12 + 0.88 * pi);
+    u.uPanelC.value.set(0, fy + 0.18, 0.55 + 0.4 * pi, S);
+  }
+  // which interface element the Forge's slider emphasises: button pressed,
+  // card rippled, or field with its caret
+  const forgePick = forgeOn ? rite.forgeUi : -1;
 
   // the cursor on the panel: cast it into the panel's plane
   const k = Math.min(1, dt * 10);
@@ -93,16 +120,45 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
   const onPanel = Math.abs(lx) < 1.15 && Math.abs(ly) < 0.77 ? 1 : 0;
   ui.hover += (onPanel - ui.hover) * k;
   const onButton = Math.abs(lx - 0.5) < 0.36 && Math.abs(ly - 0.38) < 0.11 ? 1 : 0;
-  ui.press += (onButton - ui.press) * k;
+  ui.press +=
+    (Math.max(onButton, forgePick === 0 ? 0.5 + 0.5 * Math.sin(rite.t * 3) : 0) - ui.press) * k;
   // the toggle follows the cursor across its track, and flips by itself
   // when the cursor is elsewhere, so it always reads as a switch
   const onToggle = Math.abs(lx - 0.5) < 0.24 && Math.abs(ly + 0.3) < 0.12;
   const auto = Math.sin(rite.t * 1.2) > 0 ? 1 : 0;
   const want = onToggle ? (lx > 0.5 ? 1 : 0) : auto;
   ui.toggle += (want - ui.toggle) * Math.min(1, dt * 7);
+  if (forgePick === 1 && ui.hover < 0.5) {
+    lx = -0.5;
+    ly = 0.1;
+  }
   u.uPtr.value.set(lx, ly);
-  const caret = Math.sin(rite.t * 5.2) > -0.2 ? 1 : 0;
-  u.uUi.value.set(ui.toggle, ui.press, caret, ui.hover * gi);
+  const caret = forgePick === 0 ? 0 : Math.sin(rite.t * 5.2) > -0.2 ? 1 : 0;
+  const ripple = forgeOn
+    ? Math.max(ui.hover, forgePick === 1 ? 1 : 0) * forgeBlend.pI
+    : ui.hover * gi;
+  u.uUi.value.set(ui.toggle, ui.press, caret, ripple);
+}
+
+const smooth01 = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+// The seed at the summit and the Forge's terrain relief
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function driveForge(u: any, approach: number, reduced: boolean) {
+  const b = forgeBlend;
+  const forgeOn = rite.spiral > 0.002 ? 1 : 0;
+  const collapse = 1 - smooth01(0.05, 1, rite.offering);
+  // the seed gathers as the summit nears and holds through the Forge; the
+  // presets melt it into their forms, the taking collapses it to nothing
+  const gather = Math.max(approach, forgeOn * smooth01(0.0, 0.3, rite.spiral));
+  const form = forgeOn * Math.max(b.pP * 0.55, b.pI * 0.7, b.pT * 0.92);
+  const R = 1.15 * gather * (1 - form) * collapse;
+  u.uApproach.value.set(approach * (reduced ? 0.5 : 1), FORGE_Y + 0.25, R, gather * collapse);
+  const tAmt = forgeOn * b.pT * collapse;
+  u.uTerrain.value.set(tAmt, rite.forgeSpin, 0.16 - rite.py * 0.09 + 0.35, rite.px * 0.11);
 }
 
 const BOUND_R = 2.75;
@@ -147,7 +203,8 @@ const FRAG = /* glsl */ `
   uniform vec4 uSeal;         // seal ring: x, y, radius, amount
   uniform vec2 uRung[${MAX_RUNGS}];  // Act 3 collars: y, amount
   uniform vec2 uGate[${MAX_GATES}];  // Act 3 gate pools: y, amount
-  uniform vec2 uApproach;     // Act 7 crown: amount, seed y
+  uniform vec4 uApproach;     // Act 7 and the Forge: column twist, seed y, seed radius, neck
+  uniform vec4 uTerrain;      // Forge terrain relief: amount, yaw, pitch, roll
   uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
   uniform sampler2D uMask;    // the carved letters, alpha
   uniform mat4 uViewProj;
@@ -296,15 +353,52 @@ const FRAG = /* glsl */ `
     return smin(disc, lip, 0.05);
   }
 
-  // Act 7: the Forge's seed, a slow churning sphere the column pours into
+  // Act 7 and the Forge: the seed, a slow churning sphere the column pours
+  // into at the summit; the Forge presets carve it into their forms
   float fSeed(vec3 p){
     vec3 q = p - vec3(0.0, uApproach.y, 0.0);
-    float R = 0.85 * uApproach.x;
+    float R = uApproach.z;
     float lq = length(q);
     float d = lq - R;
-    if (d < 0.3) d -= 0.05 * uApproach.x * vnoise(q * 2.4 + vec3(0.0, uTime * 0.5, 0.0));
-    float neck = sdCapsule(p, vec3(0.0, uApproach.y - 3.0, 0.0), vec3(0.0, uApproach.y, 0.0), 0.16 * uApproach.x);
-    return smin(d, neck, 0.25);
+    if (d < 0.3) d -= 0.06 * min(R, 1.0) * vnoise(q * 2.4 + vec3(0.0, uTime * 0.5, 0.0));
+    if (uApproach.w > 0.001){
+      float neck = sdCapsule(p, vec3(0.0, uApproach.y - 3.0, 0.0), vec3(0.0, uApproach.y, 0.0), 0.16 * uApproach.w);
+      d = smin(d, neck, 0.25);
+    }
+    return d;
+  }
+
+  mat2 rot2(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+  // the Forge's TERRAIN preset: the seed collapses into an engraved relief,
+  // a ridged heightfield on a round plinth that turns and answers the cursor
+  float terrainH(vec2 xz){
+    float h = 0.0;
+    float a = 0.5;
+    vec2 f = xz * 1.3 + vec2(3.1, 1.7);
+    for (int i = 0; i < 4; i++){
+      h += a * (1.0 - abs(2.0 * vnoise(vec3(f, 2.3))));
+      f = rot2(0.6) * f * 2.03;
+      a *= 0.5;
+    }
+    return h;
+  }
+  float fTerrain(vec3 p){
+    vec3 q = p - vec3(0.0, uApproach.y, 0.0);
+    float R = 1.35 * uTerrain.x;
+    float bound = length(q) - R - 0.35;
+    if (bound > 0.2) return bound;
+    q.xz = rot2(uTerrain.y) * q.xz;
+    q.yz = rot2(uTerrain.z) * q.yz;
+    q.xy = rot2(uTerrain.w) * q.xy;
+    float h = (terrainH(q.xz) - 0.45) * 0.42 * uTerrain.x;
+    // the relief fades to a clean rim at the plinth's edge
+    h *= smoothstep(R, R * 0.6, length(q.xz));
+    float top = (q.y - h) * 0.55;
+    float bot = -q.y - 0.16 * uTerrain.x;
+    float side = length(q.xz) - R;
+    float d = max(max(top, bot), side);
+    return d;
   }
 
   // a molten bead stretched into a teardrop along its own path: full radius
@@ -574,8 +668,9 @@ const FRAG = /* glsl */ `
       vec2 g = uGate[i];
       if (g.y > 0.001 && abs(p.y - g.x) < 0.5) d = smin(d, fGate(p, g), 0.18);
     }
-    // Act 7: the seed at the summit
-    if (uApproach.x > 0.001 && p.y > uApproach.y - 3.5) d = smin(d, fSeed(p), 0.3);
+    // Act 7 and the Forge: the seed at the summit, and the terrain relief
+    if (uApproach.z > 0.001 && p.y > uApproach.y - 3.5) d = smin(d, fSeed(p), 0.3);
+    if (uTerrain.x > 0.001) d = smin(d, fTerrain(p), 0.12);
     // the products and the panel grow out of the column as one liquid
     if (uForm.x + uForm.y + uForm.z > 0.001) d = smin(d, fProducts(p), 0.22);
     if (uForm.w > 0.001) d = smin(d, fUI(p), 0.16);
@@ -736,6 +831,7 @@ const FRAG = /* glsl */ `
     // the carved forms of Acts 4 and 5 take the same polished metal
     float isF = 0.0;
     if (uForm.x + uForm.y + uForm.z + uForm.w > 0.001) isF = smoothstep(0.05, 0.0, fForms(p));
+    if (uTerrain.x > 0.001) isF = max(isF, smoothstep(0.05, 0.0, fTerrain(p)));
     float isM = max(isB, isF);
     float onlyB = isB / max(isM, 1e-4);
     ang = mix(ang, (p.y - uSlabY) * 0.7, isB);
@@ -965,7 +1061,8 @@ export function IchorSurface() {
           uSeal: { value: new THREE.Vector4() },
           uRung: { value: Array.from({ length: MAX_RUNGS }, () => new THREE.Vector2()) },
           uGate: { value: Array.from({ length: MAX_GATES }, () => new THREE.Vector2()) },
-          uApproach: { value: new THREE.Vector2() },
+          uApproach: { value: new THREE.Vector4() },
+          uTerrain: { value: new THREE.Vector4() },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
           uCarve: { value: SLAB.carveDepth },
@@ -1049,7 +1146,7 @@ export function IchorSurface() {
       const g = s.gates[i]!;
       u.uGate.value[i].set(g.y, g.amount);
     }
-    u.uApproach.value.set(s.approach, s.approachY);
+    driveForge(u, s.approach, rite.reduced);
     for (let i = 0; i < 3; i++) {
       const sw = s.swells[i]!;
       u.uSwell.value[i].set(sw.y, sw.amount, Math.max(0.05, sw.width));

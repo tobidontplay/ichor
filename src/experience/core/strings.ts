@@ -89,6 +89,9 @@ export const STRINGS = {
     },
   },
 
+  /** the Forge's product cycle, in the order the body carves them */
+  forgeProducts: ["SNEAKER", "BOTTLE", "RING"],
+
   /** the altitude ladder's fixed rungs (engine rungs come from engines.ts) */
   ladder: {
     summit: { label: "THE FORGE", note: "SUMMIT PLAYGROUND" },
