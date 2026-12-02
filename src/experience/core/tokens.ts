@@ -62,6 +62,16 @@ export const SLAB = {
   carveDepth: 0.05,
 } as const;
 
+/**
+ * The Act 1 sphere's churn: how much of the previous build's mercury
+ * churn (wave + 0.9, spike + 0.55) rises on top of its resting crumple
+ * (wave 0.16, spike 0.12). Full strength blew the SDF body into petals.
+ */
+export const SKIN = {
+  wave: 0.12,
+  spike: 0.2,
+} as const;
+
 /** Linear clear color that lands on #020204 after ACES and sRGB. */
 export const VOID_LINEAR: RGB = [0.0018, 0.0018, 0.004];
 

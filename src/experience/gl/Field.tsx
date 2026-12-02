@@ -26,6 +26,7 @@ export function Field() {
           uRippleAge: { value: 99 },
           uDensity: { value: 0.4 },
           uVein: { value: 0 },
+          uConverge: { value: 0 },
         },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
@@ -38,7 +39,7 @@ export function Field() {
           precision highp float;
           varying vec2 vUv;
           uniform vec2 uRes;
-          uniform float uTime, uFlow, uTurb, uGlow, uTemp, uRipple, uRippleAge, uDensity, uVein;
+          uniform float uTime, uFlow, uTurb, uGlow, uTemp, uRipple, uRippleAge, uDensity, uVein, uConverge;
           ${NOISE}
           ${ICHOR}
 
@@ -96,6 +97,10 @@ export function Field() {
             // enough that the gathering core reads amber, never white
             float halo = exp(-r * 2.6) * uGlow;
             col += ichor(min(0.35 + uTemp * 0.55, 0.62), 0.12) * halo * 0.5;
+            // the accumulating core: the gathering sphere warms the void around
+            // it (the previous build's birth glow); the corners stay #020204
+            float cv = clamp(uConverge, 0.0, 1.0);
+            col += ichor(0.42, 0.18) * exp(-r * 5.5) * (0.2 + cv * cv) * uGlow * 0.7;
 
             // impact ripple across the invisible plane, energy decaying outward
             if (uRipple > 0.001){
@@ -130,8 +135,12 @@ export function Field() {
     // the taking consumes the ambience too: the halo drains with the column
     // on the same curve as the vein, so the afterimage reads on the true void
     u.uGlow.value =
-      (rite.bootDone * 0.05 + rite.spiral * 0.8 + rite.flash * 2.0) *
+      (rite.gather * 0.35 * (1 - smooth(0.0, 0.6, rite.shatter)) +
+        rite.bootDone * 0.05 +
+        rite.spiral * 0.8 +
+        rite.flash * 2.0) *
       (1 - smooth(0.15, 1, rite.offering));
+    u.uConverge.value = rite.gather * (1 - rite.shatter * 0.85);
     u.uRippleAge.value = 99;
     u.uRipple.value = 0;
   });

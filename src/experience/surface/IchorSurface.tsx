@@ -6,11 +6,15 @@ import * as THREE from "three";
 import { NOISE } from "../gl/glsl";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
-import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE, SLAB, VEIN } from "../core/tokens";
+import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
 import { getWordmarkMask } from "./wordmarkMask";
 import { surface } from "./surface";
 
 const ease = (k: number) => k * k * (3 - 2 * k);
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 /** a stable 0..1 hash per droplet, uncorrelated with its place on the slab */
 const hash = (x: number) => {
   const v = Math.sin(x * 12.9898) * 43758.5453;
@@ -80,7 +84,8 @@ const FRAG = /* glsl */ `
   uniform vec4 uDrop[${DROPLETS}];  // xyz, radius (0 = absent)
   uniform vec3 uDropTail[${DROPLETS}]; // the point each bead trails back to
   // Act 1 birth body: the gathered sphere, the APOTHEOSIS slab, the melt
-  uniform float uGather, uChurn, uSlab, uShatter, uSlabY, uSphereR, uCarve;
+  uniform float uGather, uChurn, uSlab, uShatter, uSlabY, uSphereR, uCarve, uGrain;
+  uniform vec2 uSkin;         // the birth skin: fbm swell, ridged crumple
   uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
   uniform sampler2D uMask;    // the carved letters, alpha
   uniform mat4 uViewProj;
@@ -175,7 +180,39 @@ const FRAG = /* glsl */ `
   float letterMask(vec3 p){
     vec2 uv = vec2(p.x / uSlabDim.x, (p.y - uSlabY) / uSlabDim.y) * 0.5 + 0.5;
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
+    // the letters are cut by hand into rough metal: their edges are worn and
+    // uneven, never a clean font outline
+    uv += vec2(vnoise(p * 38.0), vnoise(p * 38.0 + 11.3)) * vec2(0.0035, 0.012);
     return texture2D(uMask, uv).a;
+  }
+
+  // a soft halo around the letters, so each cut sits in its own dark outline
+  float letterHalo(vec3 p){
+    vec3 dx = vec3(0.035, 0.0, 0.0);
+    vec3 dy = vec3(0.0, 0.03, 0.0);
+    return max(max(letterMask(p + dx), letterMask(p - dx)), max(letterMask(p + dy), letterMask(p - dy)));
+  }
+
+  // The previous build's living sphere skin: an fbm swell plus a ridged
+  // crumple and a fine hammered crinkle, all riding the sphere's direction,
+  // so the gathering body is a crumpled molten mass that ripples as it forms.
+  // Returns the displacement relative to the radius.
+  float birthSkin(vec3 dir){
+    vec3 fp = dir * 1.7 + vec3(0.0, uTime * 0.45, uTime * 0.2);
+    float w = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++){ w += a * vnoise(fp); fp *= 2.02; a *= 0.5; }
+    vec3 rp = dir * 2.3 + vec3(uTime * 0.3);
+    float r = 0.0;
+    a = 0.5;
+    for (int i = 0; i < 3; i++){ r += a * (1.0 - abs(2.0 * vnoise(rp))); rp *= 2.13; a *= 0.5; }
+    float crinkle = vnoise(dir * 9.0 + vec3(0.0, uTime * 0.25, 0.0)) + 0.5 * vnoise(dir * 21.0);
+    return 2.0 * w * uSkin.x + (r - 0.62) * uSkin.y + crinkle * 0.05 * (uSkin.x + uSkin.y);
+  }
+
+  // hammered metal: the slab keeps a rough, beaten face, never a smooth plank
+  float hammered(vec3 q){
+    return vnoise(q * 5.0) * 0.55 + vnoise(q * 12.0 + 3.1) * 0.3 + vnoise(q * 29.0 + 7.7) * 0.15;
   }
 
   // The birth body of Act 1: the dust gathers into a churning sphere, which
@@ -184,9 +221,20 @@ const FRAG = /* glsl */ `
   float fBirth(vec3 p){
     vec3 q = p - vec3(0.0, uSlabY, 0.0);
     float R = uSphereR * (0.06 + 0.94 * uGather);
-    float ds = length(q) - R
-             + uChurn * 0.07 * vnoise(q * 2.3 + vec3(0.0, uTime * 0.9, uTime * 0.4))
-             + uGather * 0.015 * vnoise(q * 5.0 + uTime * 0.5);
+    float lq = length(q);
+    // the crumpled skin can swell the sphere by at most this fraction; rays
+    // still outside that shell take the plain sphere distance (cheap and safe)
+    float shell = 0.75 * (uSkin.x + uSkin.y) + 0.06;
+    float far = lq - R * (1.0 + shell);
+    float ds = far;
+    if (far < 0.45){
+      float h = birthSkin(q / max(lq, 1e-4));
+      // the skin breaks the field's Lipschitz bound: march it at half speed,
+      // and hand off to the plain shell distance smoothly so the slab, which
+      // blends with this field, never inherits a seam at the hand-off radius
+      float near = (lq - R * (1.0 + h)) * 0.5;
+      ds = mix(near, far, smoothstep(0.15, 0.45, far));
+    }
     // the slab is the old build's long lens: an ellipsoid stretched sideways.
     // As it melts it thins and draws in, so the field stays a true distance
     // and the droplets read as the slab's own gold running out of it
@@ -196,6 +244,8 @@ const FRAG = /* glsl */ `
     float k1 = length(q / (rad * rad));
     float db = k0 * (k0 - 1.0) / max(k1, 1e-4);
     db += 0.008 * vnoise(q * 3.0 + uTime * 0.3);
+    // the beaten face: it is strongest while the slab holds, gone in the melt
+    db += 0.032 * hammered(q + vec3(0.0, 0.0, uTime * 0.02)) * (1.0 - melt) * smoothstep(0.3, 1.0, uSlab);
     float d = mix(ds, db, smoothstep(0.0, 1.0, uSlab));
     // the letters are cut into the slab's front face
     float cw = smoothstep(0.6, 1.0, uSlab);
@@ -263,6 +313,34 @@ const FRAG = /* glsl */ `
     // a faint top light so the upper column keeps its gold
     c += vec3(0.5, 0.3, 0.12) * pow(max(up, 0.0), 4.0);
     return c;
+  }
+
+  // The previous build's studio for the small bodies (sphere and slab): a
+  // near-void floor with brightness only in narrow bands, so a polished body
+  // reads as bright streaks over dark mirror. Overhead softbox, instrument
+  // cyan strips at the mirror edges, an ember kicker low right, a horizon seam.
+  vec3 birthProbe(vec3 r){
+    float y = clamp(r.y, -1.0, 1.0);
+    vec3 c = mix(vec3(0.004, 0.003, 0.0012), vec3(0.05, 0.032, 0.012), smoothstep(0.4, 1.0, y));
+    float box = exp(-pow((y - 0.92) / 0.14, 2.0)) * smoothstep(0.95, 0.25, abs(r.x));
+    c += vec3(1.0, 0.92, 0.7) * box * 0.45;
+    float stripL = smoothstep(0.62, 0.99, -r.x) * smoothstep(-0.85, 0.55, y);
+    float stripR = smoothstep(0.8, 0.995, r.x) * smoothstep(-0.9, 0.4, y);
+    c += vec3(0.5, 0.85, 0.95) * stripL * 0.6;
+    c += vec3(0.42, 0.75, 0.9) * stripR * 0.4;
+    float kick = pow(max(dot(r, normalize(vec3(0.75, -0.42, 0.5))), 0.0), 14.0);
+    c += vec3(1.0, 0.5, 0.15) * kick * 0.9;
+    c += vec3(0.6, 0.4, 0.2) * exp(-y * y * 90.0) * 0.3;
+    return c;
+  }
+
+  // the punctual gold rig of GoldenRite, as sharp clearcoat glints
+  vec3 rigGlints(vec3 r){
+    float k = pow(max(dot(r, normalize(vec3(-7.0, 4.0, 3.0))), 0.0), 48.0);
+    float f = pow(max(dot(r, normalize(vec3(5.0, 2.0, 2.0))), 0.0), 40.0);
+    float b = pow(max(dot(r, normalize(vec3(2.0, -3.0, 3.0))), 0.0), 40.0);
+    return vec3(1.0, 0.82, 0.54) * k * 2.4 + vec3(0.48, 0.35, 0.16) * f * 1.2
+         + vec3(1.0, 0.65, 0.3) * b * 1.3;
   }
 
   // analytic entry into the bounding cylinder
@@ -398,12 +476,41 @@ const FRAG = /* glsl */ `
     // any section's self-glow (reveals, gates, choice)
     vein += mix(cream, uHot, 0.25) * uGlow * (0.25 + 0.75 * pow(ndv, 2.0)) * 0.6;
     vein *= mix(vec3(1.0), uTint * 1.15, uTintAmt);
-    // the carved letters: dark cuts that burn a low molten ember from within
-    if (isB > 0.0 && uSlab > 0.6){
-      float m = letterMask(p) * smoothstep(0.6, 1.0, uSlab) * isB * (1.0 - uShatter);
-      m *= smoothstep(0.2, 0.6, n.z + 0.4);
-      vein = mix(vein, uVeinDeep * 0.3, m * 0.7);
-      vein += uMolten * m * (0.4 + 0.08 * sin(uTime * 1.4));
+    // ---- the birth body: rugged mirror gold, the previous build's metal ------
+    // The sphere and the slab are beaten, polished metal over a dark studio:
+    // their crumpled facets throw bright gold streaks, cyan strip glints and
+    // ember kicks against deep amber shadow, never a smooth pale fill.
+    if (isB > 0.0){
+      vec3 rb = reflect(rd, n);
+      float fr = pow(1.0 - ndv, 3.0);
+      vec3 metal = birthProbe(rb) * vec3(0.9, 0.55, 0.22) * (0.92 + 0.35 * fr);
+      metal += rigGlints(rb) * vec3(1.0, 0.72, 0.36);
+      // the gold body under the mirror: dark facets stay deep amber, not void
+      metal += vec3(0.11, 0.05, 0.012) * (0.35 + 0.65 * ndv);
+      // the slab is a darker, deeper mirror than the sphere: saturated amber
+      // shadow with hot orange glints, so the bright letters carry the face
+      metal *= mix(vec3(1.0), vec3(0.78, 0.6, 0.4), smoothstep(0.5, 1.0, uSlab));
+      // a faint molten core breathes through the thickest middle
+      metal += uMolten * 0.05 * pow(ndv, 2.5) * (0.8 + 0.2 * sin(uTime * 1.1));
+      // the dust it was built from: bright motes laid on the skin as it gathers
+      vec3 gd = normalize(p - vec3(0.0, uSlabY, 0.0));
+      float gs = fract(sin(dot(floor(gd * 70.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      metal += vec3(1.0, 0.8, 0.45) * (smoothstep(0.9, 0.99, gs) * 0.9) * uGrain;
+      // the carved letters burn bright molten gold from within, their worn
+      // rims catch, and the cut walls fall into shadow
+      if (uSlab > 0.6){
+        float a = letterMask(p);
+        float m = a * smoothstep(0.6, 1.0, uSlab) * (1.0 - smoothstep(0.0, 0.4, uShatter));
+        float face = smoothstep(0.55, 0.9, n.z);
+        vec3 fill = mix(vec3(1.0, 0.58, 0.16), vec3(1.15, 0.92, 0.58), 0.55 + 0.25 * sin(uTime * 1.4 + p.x));
+        float halo = (letterHalo(p) - a) * smoothstep(0.6, 1.0, uSlab) * (1.0 - smoothstep(0.0, 0.4, uShatter));
+        metal *= 1.0 - 0.75 * clamp(halo, 0.0, 1.0);
+        metal = mix(metal, fill * (0.85 + 0.3 * hammered(p * 1.5)), m * face);
+        metal = mix(metal, vec3(0.02, 0.012, 0.005), m * (1.0 - face) * 0.85);
+        float rim = smoothstep(0.15, 0.5, a) * (1.0 - smoothstep(0.8, 1.0, a));
+        metal += vec3(1.0, 0.62, 0.2) * rim * 0.5 * smoothstep(0.6, 1.0, uSlab);
+      }
+      vein = mix(vein, metal, isB);
     }
     // the beads keep their own molten shading; elsewhere the vein takes over
     col = mix(vein, col, drop);
@@ -462,6 +569,8 @@ export function IchorSurface() {
           uChurn: { value: 0 },
           uSlab: { value: 0 },
           uShatter: { value: 0 },
+          uGrain: { value: 0 },
+          uSkin: { value: new THREE.Vector2(0.16, 0.12) },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
           uCarve: { value: SLAB.carveDepth },
@@ -534,6 +643,11 @@ export function IchorSurface() {
     u.uGather.value = rite.gather;
     u.uChurn.value = rite.churn;
     u.uSlab.value = rite.slab;
+    // the previous build's sphere drive: calm while the dust builds it, the
+    // churn rises once the sphere is whole, then the slab stills it again
+    const rest = smoothstep(0.8, 1.0, rite.gather) * (1 - smoothstep(0.0, 0.35, rite.slab));
+    u.uSkin.value.set(0.16 + rest * 0.9 * SKIN.wave, 0.12 + rest * 0.55 * SKIN.spike);
+    u.uGrain.value = 1 - smoothstep(0.55, 0.75, rite.gather);
     u.uShatter.value = rite.shatter;
     if (rite.slab > 0.5 && rite.shatter < 1) mask.draw(rite.letters);
 
