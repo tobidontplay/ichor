@@ -250,6 +250,60 @@ html.rite * {
   opacity: 0.5;
 }
 
+/* Inside the Tomography Radar only: a cyan instrument ring with a crosshair and
+   a dark halo, so the pointer reads over gold terrain and gold UI. */
+.probe[data-radar="1"] {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  filter: drop-shadow(0 0 1px #020204) drop-shadow(0 0 2px #020204);
+  background:
+    radial-gradient(circle, var(--instrument-bright) 0 1.5px, transparent 2.5px),
+    linear-gradient(var(--instrument-bright), var(--instrument-bright)) center / 1px 8px no-repeat,
+    linear-gradient(var(--instrument-bright), var(--instrument-bright)) center / 8px 1px no-repeat;
+  border: 1.5px solid var(--instrument-bright);
+  box-shadow:
+    0 0 0 1.5px rgb(2 2 4 / 0.9),
+    inset 0 0 0 1.5px rgb(2 2 4 / 0.8),
+    0 0 14px 4px rgb(2 2 4 / 0.55);
+  opacity: 1 !important;
+}
+.probe[data-radar="1"]::before,
+.probe[data-radar="1"]::after {
+  content: "";
+  position: absolute;
+  background: var(--instrument-bright);
+  box-shadow: 0 0 0 1px rgb(2 2 4 / 0.85);
+}
+/* four short ticks outside the ring */
+.probe[data-radar="1"]::before {
+  left: 50%;
+  top: -10px;
+  width: 1px;
+  height: 56px;
+  transform: translateX(-50%);
+  -webkit-mask: linear-gradient(#000 0 5px, transparent 5px 51px, #000 51px);
+  mask: linear-gradient(#000 0 5px, transparent 5px 51px, #000 51px);
+  box-shadow: none;
+}
+.probe[data-radar="1"]::after {
+  top: 50%;
+  left: -10px;
+  height: 1px;
+  width: 56px;
+  transform: translateY(-50%);
+  -webkit-mask: linear-gradient(90deg, #000 0 5px, transparent 5px 51px, #000 51px);
+  mask: linear-gradient(90deg, #000 0 5px, transparent 5px 51px, #000 51px);
+  box-shadow: none;
+}
+.probe-trail[data-radar="1"] {
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  background: radial-gradient(circle, rgb(2 2 4 / 0.45), transparent 70%);
+  opacity: 1 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ichor-text {
     filter: drop-shadow(0 0 12px color-mix(in oklab, var(--ichor) 35%, transparent));

@@ -2,6 +2,7 @@
 // engine layer so it can never be swallowed by an interior. Pointer-events
 // none: it only reads the pointer, it never takes it.
 import { useRef } from "react";
+import { shaft } from "../engine";
 import { pointer } from "../pointer";
 import { rite } from "../rite";
 import { useFrame } from "../useFrame";
@@ -24,6 +25,15 @@ export function CursorProbe() {
     // void stays unmarked (no gold dot waiting at the frame center)
     const hidden = HIDDEN_PHASES.has(rite.phase) || !pointer.hasMoved;
     const opacity = hidden ? 0 : 0.6 + rite.nearSeal * 0.9 + rite.hovered * 0.6;
+
+    // Inside the Tomography Radar the gold dot is lost over the gold terrain
+    // and gold UI, so there (and only there) the probe becomes a cyan ring
+    // and crosshair on a dark halo (see .probe[data-radar] in styles.css)
+    const radar = rite.insideEngine === 1 && shaft.lock === 1 ? "1" : "0";
+    if (probe.current && probe.current.dataset["radar"] !== radar) {
+      probe.current.dataset["radar"] = radar;
+      trail.current?.setAttribute("data-radar", radar);
+    }
 
     if (probe.current) {
       probe.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
