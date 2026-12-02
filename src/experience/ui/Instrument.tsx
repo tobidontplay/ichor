@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { clamp, LENS_LABEL, onPhase, rite, smooth, THRESHOLDS, type Phase } from "../rite";
 import { STRINGS } from "../core/strings";
 import { HUD, TYPE } from "../core/tokens";
+import { altitudeMeters } from "../core/altitude";
 
 const SYSTEM_LINES = STRINGS.systemLines;
 const H = STRINGS.hud;
@@ -22,6 +23,8 @@ export function Instrument() {
   const hud = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLDivElement>(null);
+  const lensOut = useRef<HTMLSpanElement>(null);
+  const lensName = useRef<HTMLSpanElement>(null);
   const founderLabel = useRef<HTMLDivElement>(null);
   const engineerLabel = useRef<HTMLDivElement>(null);
 
@@ -63,8 +66,15 @@ export function Instrument() {
       if (temp.current) temp.current.textContent = `${Math.round(612 + rite.temp * 1188)}K`;
       if (dens.current) dens.current.textContent = rite.density.toFixed(3);
       if (alt.current)
-        alt.current.textContent = String(Math.round(rite.altitude * 9840)).padStart(4, "0");
+        alt.current.textContent = String(altitudeMeters(rite.altitude)).padStart(4, "0");
       if (phaseOut.current) phaseOut.current.textContent = H.phaseNames[rite.phase];
+      // the sealed lens stays on the instrument for the rest of the rite
+      if (lensOut.current) {
+        const on = rite.path !== null && (rite.phase !== "choice" || rite.sealLock > 0.5);
+        lensOut.current.style.display = on ? "inline" : "none";
+        if (on && lensName.current && rite.path)
+          lensName.current.textContent = LENS_LABEL[rite.path];
+      }
       if (sealOut.current) {
         const t = THRESHOLDS[rite.nearIndex];
         if (rite.lock >= 0) {
@@ -83,8 +93,8 @@ export function Instrument() {
         }
       }
 
-      // the lens labels ride their discs: positions arrive per frame from the
-      // ChoiceDisc projections into rite.discLabel, in CSS pixels
+      // the lens labels ride the Ichor lenses: positions arrive per frame from
+      // the ChoiceLobes projections into rite.discLabel, in CSS pixels
       const labelOn = rite.discLabelOn * (1 - smooth(0.7, 1.0, rite.sealLock));
       if (founderLabel.current) {
         founderLabel.current.style.left = `${rite.discLabel[0]}px`;
@@ -163,6 +173,10 @@ export function Instrument() {
             {H.density}{" "}
             <span ref={dens} className="text-instrument-bright">
               0.000
+            </span>
+            <span ref={lensOut} style={{ display: "none" }}>
+              {SEP}
+              {H.lens} <span className="text-instrument-bright" ref={lensName} />
             </span>
           </div>
         </div>

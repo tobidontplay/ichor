@@ -18,7 +18,9 @@
 //
 // Implemented fields: column (Act 1 onward), sphere, ring, panel, and the
 // carved forms of Acts 4 and 5 (sneaker, bottle, ring product, and the
-// interface panel with its card, button, field and toggle). Later acts add
+// interface panel with its card, button, field and toggle), the Act 2 lenses
+// on liquid tethers with the seal ring, the Act 3 vertebrae, collars and gate
+// pools, and the Act 7 gathering crown. Later acts add
 // their fields here and drive their weights from the altitude map. Nothing outside this module and its shader
 // needs to know how a form is built.
 
@@ -26,6 +28,31 @@ export const FORMS = ["column", "sphere", "ring", "panel"] as const;
 export type Form = (typeof FORMS)[number];
 
 export type Swell = { y: number; amount: number; width: number };
+
+/** A lens budded from the body: a disc held out on a liquid tether. */
+export type Lobe = {
+  /** world center; radius 0 means the lobe is absent */
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  /** temperature offset (negative cools toward platinum) */
+  heat: number;
+  /** self-glow added where the lobe is */
+  glow: number;
+};
+
+/** A collar around the column: one rung of the vertebra ladder. */
+export type Rung = { y: number; amount: number };
+
+/** A gate pool: the column spreads into a flat reservoir at an engine gate. */
+export type Gate = { y: number; amount: number };
+
+/** The seal ring: a thin gold ring that travels from the chosen lens onto the column. */
+export type SealRing = { x: number; y: number; radius: number; amount: number };
+
+export const MAX_RUNGS = 6;
+export const MAX_GATES = 2;
 
 export type SurfaceState = {
   /** per-form blend weight; the shader normalizes the sum */
@@ -57,7 +84,22 @@ export type SurfaceState = {
   productGrow: number;
   /** how far the interface panel has grown out of the column, 0..1 */
   panelGrow: number;
+  /** Act 2: the two lenses (founder, engineer) and their tether thickness */
+  lobes: [Lobe, Lobe];
+  tether: number;
+  seal: SealRing;
+  /** Act 3: periodic vertebra ridges along the column, 0..1 */
+  vertebrae: number;
+  /** Act 3: collars at the act altitudes (the ladder rungs) */
+  rungs: Rung[];
+  /** Act 3: pools at the engine gates */
+  gates: Gate[];
+  /** Act 7: the column gathers into the Forge's seed as the summit nears */
+  approach: number;
+  approachY: number;
 };
+
+const lobe = (): Lobe => ({ x: 0, y: 0, z: 0, radius: 0, heat: 0, glow: 0 });
 
 const swell = (): Swell => ({ y: 0, amount: 0, width: 1 });
 
@@ -77,6 +119,14 @@ export const surface: SurfaceState = {
   forms: [0, 0, 0, 0],
   productGrow: 0,
   panelGrow: 0,
+  lobes: [lobe(), lobe()],
+  tether: 0,
+  seal: { x: 0, y: 0, radius: 0, amount: 0 },
+  vertebrae: 0,
+  rungs: Array.from({ length: MAX_RUNGS }, () => ({ y: 0, amount: 0 })),
+  gates: Array.from({ length: MAX_GATES }, () => ({ y: 0, amount: 0 })),
+  approach: 0,
+  approachY: 0,
 };
 
 /** Clear the swells; callers then set the ones they own this frame. */

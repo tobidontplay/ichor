@@ -8,7 +8,7 @@ import { uni } from "../gl/uni";
 import { rite } from "../rite";
 import { BODY, GOLD_F0, GOLD_RAMP, GOLD_LOOK, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
 import { getWordmarkMask } from "./wordmarkMask";
-import { surface } from "./surface";
+import { MAX_GATES, MAX_RUNGS, surface } from "./surface";
 
 const ease = (k: number) => k * k * (3 - 2 * k);
 const smoothstep = (a: number, b: number, x: number) => {
@@ -141,6 +141,13 @@ const FRAG = /* glsl */ `
   uniform vec2 uFormSpin;     // product yaw, product pitch
   uniform vec2 uPtr;          // the cursor on the panel, panel-local
   uniform vec4 uUi;           // toggle 0..1, button press, caret on, pointer presence
+  uniform vec4 uLobe[2];      // Act 2 lenses: xyz, radius (0 = absent)
+  uniform vec2 uLobeHeat, uLobeGlow;
+  uniform float uTether, uVert;
+  uniform vec4 uSeal;         // seal ring: x, y, radius, amount
+  uniform vec2 uRung[${MAX_RUNGS}];  // Act 3 collars: y, amount
+  uniform vec2 uGate[${MAX_GATES}];  // Act 3 gate pools: y, amount
+  uniform vec2 uApproach;     // Act 7 crown: amount, seed y
   uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
   uniform sampler2D uMask;    // the carved letters, alpha
   uniform mat4 uViewProj;
@@ -177,6 +184,28 @@ const FRAG = /* glsl */ `
       float fill = smoothstep(0.0, 1.0, b * 1.55 - h * 0.55);
       // below a hair's width there is no body yet, only the gathering dust
       r = r * fill - 0.006 * (1.0 - b);
+    }
+    // Act 3: vertebra ridges fixed in the world, so the climb reads as travel
+    // past them while the skin keeps flowing upward, and a raised collar at
+    // each act altitude (the ladder's rungs)
+    if (uVert > 0.001){
+      float ph = fract(y / 1.15) - 0.5;
+      r += uVert * 0.028 * exp(-ph * ph * 60.0);
+    }
+    for (int i = 0; i < ${MAX_RUNGS}; i++){
+      vec2 g = uRung[i];
+      if (g.y > 0.001){
+        float dy = y - g.x;
+        r += g.y * 0.085 * exp(-dy * dy * 90.0);
+      }
+    }
+    // Act 7: near the summit the column twists into three rising strands and
+    // narrows into the neck that feeds the Forge's seed
+    if (uApproach.x > 0.001){
+      float top = smoothstep(uApproach.y - 7.0, uApproach.y - 0.8, y);
+      float ang = atan(p.z, p.x);
+      r += uApproach.x * top * 0.07 * sin(ang * 3.0 + y * 2.2 - uTime * 1.4);
+      r *= 1.0 - uApproach.x * 0.45 * smoothstep(uApproach.y - 3.0, uApproach.y - 0.6, y);
     }
     // The living skin. The body is a poured liquid, never a clean capsule:
     // slow bulges and necks travel up it (it is thicker in places and
@@ -220,6 +249,62 @@ const FRAG = /* glsl */ `
   float fPanel(vec3 p){
     vec3 q = abs(p - uAnchor) - vec3(1.1, 0.7, 0.05);
     return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - 0.04;
+  }
+
+  float sdCapsule(vec3 p, vec3 a, vec3 b, float r){
+    vec3 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    return length(pa - ba * h) - r;
+  }
+  float sdEll(vec3 p, vec3 r){
+    float k0 = length(p / r);
+    float k1 = length(p / (r * r));
+    return k0 * (k0 - 1.0) / max(k1, 1e-4);
+  }
+
+  // Act 2: a lens budded from the column, a domed disc facing the camera with
+  // a raised rim, held on a liquid tether that keeps it part of the body
+  float fLobe(vec3 p, vec4 L){
+    vec3 q = p - L.xyz;
+    float rr = L.w;
+    float u = q.y - uTime * uFlowSpeed * 0.6;
+    float lens = sdEll(q, vec3(rr, rr, rr * 0.3));
+    vec2 t = vec2(length(q.xy) - rr * 0.92, q.z);
+    float rim = length(t) - rr * 0.085;
+    float d = smin(lens, rim, rr * 0.12);
+    d += 0.006 * vnoise(vec3(q.xy * 3.0, u * 1.5));
+    float teth = sdCapsule(p, vec3(0.0, L.y, 0.0), L.xyz,
+      uTether * (0.6 + 0.4 * smoothstep(0.0, 0.9, abs(q.x) / max(abs(L.x), 0.01))));
+    return smin(d, teth, 0.14);
+  }
+
+  // the seal ring: stands facing the camera and travels onto the column
+  float fSeal(vec3 p){
+    vec3 q = p - vec3(uSeal.x, uSeal.y, 0.06);
+    vec2 t = vec2(length(q.xy) - uSeal.z, q.z);
+    return length(t) - max(0.035 * uSeal.z / 0.55, 0.012);
+  }
+
+  // Act 3: a gate pool, the column spreading into a thin reservoir disc
+  float fGate(vec3 p, vec2 g){
+    vec3 q = p - vec3(0.0, g.x, 0.0);
+    float rr = 0.45 + g.y * 1.0;
+    vec2 dd = vec2(length(q.xz) - rr, abs(q.y) - 0.025 * g.y);
+    float disc = min(max(dd.x, dd.y), 0.0) + length(max(dd, 0.0)) - 0.03;
+    vec2 t = vec2(length(q.xz) - rr, q.y);
+    float lip = length(t) - 0.04 * g.y;
+    return smin(disc, lip, 0.05);
+  }
+
+  // Act 7: the Forge's seed, a slow churning sphere the column pours into
+  float fSeed(vec3 p){
+    vec3 q = p - vec3(0.0, uApproach.y, 0.0);
+    float R = 0.85 * uApproach.x;
+    float lq = length(q);
+    float d = lq - R;
+    if (d < 0.3) d -= 0.05 * uApproach.x * vnoise(q * 2.4 + vec3(0.0, uTime * 0.5, 0.0));
+    float neck = sdCapsule(p, vec3(0.0, uApproach.y - 3.0, 0.0), vec3(0.0, uApproach.y, 0.0), 0.16 * uApproach.x);
+    return smin(d, neck, 0.25);
   }
 
   // a molten bead stretched into a teardrop along its own path: full radius
@@ -478,6 +563,19 @@ const FRAG = /* glsl */ `
     if (uW.z > 0.001) d += uW.z * fRing(p);
     if (uW.w > 0.001) d += uW.w * fPanel(p);
     d /= wsum;
+    // Act 2: the lenses on their tethers, and the seal ring
+    for (int i = 0; i < 2; i++){
+      vec4 L = uLobe[i];
+      if (L.w > 0.001 && abs(p.y - L.y) < L.w + 0.4) d = smin(d, fLobe(p, L), 0.18);
+    }
+    if (uSeal.w > 0.001 && abs(p.y - uSeal.y) < uSeal.z + 0.2) d = smin(d, fSeal(p), 0.04);
+    // Act 3: the gate pools
+    for (int i = 0; i < ${MAX_GATES}; i++){
+      vec2 g = uGate[i];
+      if (g.y > 0.001 && abs(p.y - g.x) < 0.5) d = smin(d, fGate(p, g), 0.18);
+    }
+    // Act 7: the seed at the summit
+    if (uApproach.x > 0.001 && p.y > uApproach.y - 3.5) d = smin(d, fSeed(p), 0.3);
     // the products and the panel grow out of the column as one liquid
     if (uForm.x + uForm.y + uForm.z > 0.001) d = smin(d, fProducts(p), 0.22);
     if (uForm.w > 0.001) d = smin(d, fUI(p), 0.16);
@@ -694,6 +792,25 @@ const FRAG = /* glsl */ `
     // any section's self-glow (reveals, gates, choice)
     vein += mix(cream, uHot, 0.25) * uGlow * (0.25 + 0.75 * pow(ndv, 2.0)) * 0.6;
     vein *= mix(vec3(1.0), uTint * 1.15, uTintAmt);
+    // Act 2: the lenses carry their own heat. The chosen one burns hot amber,
+    // its twin cools to platinum, a hovered one glows, all in the one material
+    {
+      float lh = 0.0;
+      float lg = 0.0;
+      for (int i = 0; i < 2; i++){
+        vec4 L = uLobe[i];
+        if (L.w > 0.001){
+          float w = exp(-dot(p - L.xyz, p - L.xyz) / (L.w * L.w * 0.9));
+          lh += uLobeHeat[i] * w;
+          lg += uLobeGlow[i] * w;
+        }
+      }
+      float lum = dot(vein, vec3(0.2126, 0.7152, 0.0722));
+      vein = mix(vein, vec3(lum) * vec3(1.0, 0.96, 0.9) * 1.1, clamp(-lh * 1.6, 0.0, 0.8));
+      vein += mix(cream, uHot, 0.4) * (max(lh, 0.0) * 0.8 + lg * 0.5) * (0.3 + 0.7 * pow(ndv, 2.0));
+      // the seal ring burns as it travels
+      if (uSeal.w > 0.001) vein += uMolten * uSeal.w * 0.9 * smoothstep(0.03, 0.0, fSeal(p));
+    }
     // ---- the birth body: rugged mirror gold, the previous build's metal ------
     // The sphere and the slab are beaten, polished metal over a dark studio:
     // their crumpled facets throw bright gold streaks, cyan strip glints and
@@ -778,7 +895,8 @@ const FRAG = /* glsl */ `
 
 export function IchorSurface() {
   const mesh = useRef<THREE.Mesh>(null);
-  const height = BODY.columnTop - BODY.columnBottom + 4;
+  // tall enough to hold the Forge's seed above the column's top (Act 7)
+  const height = BODY.columnTop - BODY.columnBottom + 8;
 
   const geometry = useMemo(
     () => new THREE.CylinderGeometry(BOUND_R, BOUND_R, height, 32, 1, false),
@@ -839,6 +957,15 @@ export function IchorSurface() {
           uFormSpin: { value: new THREE.Vector2() },
           uPtr: { value: new THREE.Vector2() },
           uUi: { value: new THREE.Vector4() },
+          uLobe: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+          uLobeHeat: { value: new THREE.Vector2() },
+          uLobeGlow: { value: new THREE.Vector2() },
+          uTether: { value: 0 },
+          uVert: { value: 0 },
+          uSeal: { value: new THREE.Vector4() },
+          uRung: { value: Array.from({ length: MAX_RUNGS }, () => new THREE.Vector2()) },
+          uGate: { value: Array.from({ length: MAX_GATES }, () => new THREE.Vector2()) },
+          uApproach: { value: new THREE.Vector2() },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
           uCarve: { value: SLAB.carveDepth },
@@ -904,6 +1031,25 @@ export function IchorSurface() {
     u.uW.value.set(s.weights.column, s.weights.sphere, s.weights.ring, s.weights.panel);
     u.uAnchor.value.set(s.anchor[0], s.anchor[1], s.anchor[2]);
     driveForms(u, camera, dt);
+    // Acts 2, 3 and 7
+    for (let i = 0; i < 2; i++) {
+      const l = s.lobes[i]!;
+      u.uLobe.value[i].set(l.x, l.y, l.z, l.radius);
+    }
+    u.uLobeHeat.value.set(s.lobes[0].heat, s.lobes[1].heat);
+    u.uLobeGlow.value.set(s.lobes[0].glow, s.lobes[1].glow);
+    u.uTether.value = s.tether;
+    u.uSeal.value.set(s.seal.x, s.seal.y, s.seal.radius, s.seal.amount);
+    u.uVert.value = s.vertebrae;
+    for (let i = 0; i < MAX_RUNGS; i++) {
+      const r = s.rungs[i]!;
+      u.uRung.value[i].set(r.y, r.amount);
+    }
+    for (let i = 0; i < MAX_GATES; i++) {
+      const g = s.gates[i]!;
+      u.uGate.value[i].set(g.y, g.amount);
+    }
+    u.uApproach.value.set(s.approach, s.approachY);
     for (let i = 0; i < 3; i++) {
       const sw = s.swells[i]!;
       u.uSwell.value[i].set(sw.y, sw.amount, Math.max(0.05, sw.width));

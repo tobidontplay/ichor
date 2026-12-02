@@ -6,7 +6,10 @@ import { Field } from "./gl/Field";
 import { GoldEnvironment } from "./gl/GoldEnvironment";
 import { Director } from "./gl/Director";
 import { Tendrils } from "./gl/Tendrils";
-import { ChoiceDiscs, Seals, OfferingStream } from "./gl/Thresholds";
+import { OfferingStream } from "./gl/Thresholds";
+import { ChoiceLobes } from "./surface/ChoiceLobes";
+import { RungProjector } from "./surface/RungProjector";
+import { RungTags } from "./ui/RungTags";
 import { Forge } from "./gl/Forge";
 import { Post } from "./gl/Post";
 import { Instrument } from "./ui/Instrument";
@@ -195,8 +198,8 @@ export default function GoldenRite() {
         <IchorSurface />
         <IchorDust />
         <Tendrils />
-        <ChoiceDiscs />
-        <Seals />
+        <ChoiceLobes />
+        <RungProjector />
         <Forge />
         <OfferingStream count={reduced ? 500 : 1400} />
         <Post />
@@ -205,6 +208,7 @@ export default function GoldenRite() {
       <IchorMembrane />
       <ThresholdStack />
       <AltitudeLadder />
+      <RungTags />
       <RevealStack />
       <CTAStrip />
       <ForgePanel />

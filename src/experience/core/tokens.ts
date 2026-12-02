@@ -31,6 +31,15 @@ export const GOLD_RAMP = {
   whiteHot: [1.0, 0.93, 0.76] as RGB,
 } as const;
 
+/**
+ * The sealed lens marks the body for the rest of the rite: the founder path
+ * burns a little hotter amber, the engineer path leans toward cool platinum.
+ */
+export const PATH_MARK = {
+  founder: { temp: 0.08, tint: [1.0, 0.62, 0.2] as RGB, tintAmount: 0.06 },
+  engineer: { temp: -0.04, tint: [0.86, 0.84, 0.8] as RGB, tintAmount: 0.22 },
+} as const;
+
 /** Physically based gold reflectance at normal incidence (linear). */
 export const GOLD_F0: RGB = [1.0, 0.766, 0.336];
 

@@ -33,6 +33,7 @@ export const STRINGS = {
     phase: "PHASE",
     density: "DENSITY",
     alt: "ALT",
+    lens: "LENS",
     altUnit: "M",
     separator: " \u00b7 ",
     phaseNames: {
@@ -92,6 +93,16 @@ export const STRINGS = {
   ladder: {
     summit: { label: "THE FORGE", note: "SUMMIT PLAYGROUND" },
     bedrock: { label: "BEDROCK", note: "INITIALISATION" },
+  },
+
+  /** Act 3: tags beside the Ichor collars on the column */
+  rungs: {
+    product: "PRODUCT",
+    ichorGate: "ICHOR GATE",
+    interface: "INTERFACE",
+    radar: "TOMOGRAPHY RADAR",
+    approach: "THE FORGE",
+    meters: (m: number) => `${String(m).padStart(4, "0")} M`,
   },
 
   /** the commercial strip during the ascent */

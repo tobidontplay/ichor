@@ -1,8 +1,11 @@
 // Maps the rite's vital signs onto the Ichor body each frame. This is the
 // single place that decides what form, color and swell the body has in each
 // act. Later acts add their form weights here, keyed off the altitude map.
-import { ACTS, actById, actPresence, altitudeToY } from "../core/altitude";
-import { clamp, rite, smooth, THRESHOLDS } from "../rite";
+import { ACTS, ALT, RUNGS, actById, actPresence, altitudeToY } from "../core/altitude";
+import { PATH_MARK } from "../core/tokens";
+import { lensState, LENS } from "./choice";
+import { ascentPresence, rungNear } from "./rungs";
+import { clamp, FORGE_Y, rite, smooth, THRESHOLDS } from "../rite";
 import { resetSwells, surface } from "./surface";
 import { interfacePresence, productPresence, productWeights } from "./reveals";
 
@@ -31,6 +34,17 @@ export function driveBody() {
   s.glow = 0.04 + rite.spiral * 0.25;
   s.flow = 1 + rite.flow * 2.2;
   s.radius = 1;
+
+  // the sealed lens marks the body from the seal onward
+  s.tint = [1, 1, 1];
+  s.tintAmount = 0;
+  if (rite.path) {
+    const k = rite.phase === "choice" ? smooth(0, 1, rite.sealLock) : 1;
+    const mark = PATH_MARK[rite.path];
+    s.temp = clamp(s.temp + mark.temp * k);
+    s.tint = [mark.tint[0], mark.tint[1], mark.tint[2]];
+    s.tintAmount = mark.tintAmount * k;
+  }
 
   // swells: the reveals bulge the body at the camera's level, the engine gate
   // swells it as the membrane rises, the choice flare rings it at the discs
@@ -71,6 +85,56 @@ export function driveBody() {
     sw.amount = rite.choiceFlare * 0.45 * (1 - smooth(0.6, 1, rite.sealLock) * 0.5);
     sw.width = 0.35;
   }
+
+  // Act 2: the column buds the two lenses on liquid tethers
+  let tether = 0;
+  for (const i of [0, 1] as const) {
+    const ls = lensState(i);
+    const l = s.lobes[i];
+    l.x = ls.x;
+    l.y = ls.y;
+    l.z = ls.z;
+    l.radius = ls.radius;
+    l.heat = ls.heat;
+    l.glow = ls.glow;
+    tether = Math.max(tether, ls.radius > 0 ? 0.05 + (1 - Math.abs(ls.x) / LENS.reach) * 0.18 : 0);
+  }
+  s.tether = tether;
+  // the seal ring flares from the chosen lens and closes over the column
+  // exactly as the seal locks, then dissolves
+  const flare = smooth(0, 0.35, rite.sealLock);
+  const sealOn = rite.phase === "choice" && rite.path !== null && flare > 0.001;
+  s.seal.amount = sealOn ? 1 - smooth(0.45, 1.0, rite.sealLock) * 0.8 : 0;
+  s.seal.x = (rite.path === "founder" ? -LENS.reach : LENS.reach) * (1 - flare);
+  s.seal.y = LENS.y;
+  s.seal.radius = 0.55 * (0.2 + 1.25 * flare);
+
+  // Act 3: the climb. Vertebra ridges stand on the column so travel reads in
+  // a still; a collar rises at each act altitude (the ladder's rungs) and the
+  // engine gates spread into pools as the climb reaches them
+  const asc = ascentPresence();
+  s.vertebrae = asc * (1 - rite.spiral * 0.8);
+  let g = 0;
+  RUNGS.forEach((r, i) => {
+    const near = rungNear(r.at);
+    const rung = s.rungs[i];
+    if (rung) {
+      rung.y = altitudeToY(r.at);
+      rung.amount = asc * (0.6 + 0.4 * near);
+    }
+    if (r.gate && g < s.gates.length) {
+      const gate = s.gates[g++]!;
+      gate.y = altitudeToY(r.at);
+      gate.amount =
+        asc * smooth(0.1, 0.015, Math.abs(rite.altitude - r.at)) * (0.7 + 0.3 * rite.membrane);
+    }
+  });
+
+  // Act 7: the approach. Near the summit the column twists and narrows into
+  // a neck that feeds the Forge's seed; the Forge takes over from the seed
+  const nearTop = ascentPresence() * smooth(ALT.approach - 0.1, ALT.approach, rite.altitude);
+  s.approach = nearTop * (1 - smooth(0.15, 0.7, rite.forge));
+  s.approachY = FORGE_Y - 0.4;
 
   // the taking consumes the body so the afterimage reads on the true void
   s.fade = 1 - smooth(0.15, 1, rite.offering);

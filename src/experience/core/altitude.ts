@@ -83,3 +83,20 @@ export function actPresence(act: Act, altitude: number): number {
 }
 
 export const actById = (id: ActId): Act => ACTS.find((a) => a.id === id)!;
+
+/** The instrument's altitude scale: the summit reads this many meters. */
+export const SUMMIT_METERS = 9840;
+
+/** Meters shown by the HUD for a normalized altitude: the real climb, scaled. */
+export const altitudeMeters = (a: number) => Math.round(Math.max(0, a) * SUMMIT_METERS);
+
+export type RungId = "product" | "ichorGate" | "interface" | "radar" | "approach";
+
+/** The ladder rungs: one Ichor collar on the column at each act altitude. */
+export const RUNGS: readonly { id: RungId; at: number; gate: boolean }[] = [
+  { id: "product", at: ALT.product, gate: false },
+  { id: "ichorGate", at: ALT.ichorGate, gate: true },
+  { id: "interface", at: ALT.interface, gate: false },
+  { id: "radar", at: ALT.radar, gate: true },
+  { id: "approach", at: ALT.approach, gate: false },
+];
