@@ -60,6 +60,15 @@ export const ACTS: readonly Act[] = [
   { index: 10, id: "afterimage", title: "AFTERIMAGE", drive: "clock", at: 1, band: 0 },
 ];
 
+/**
+ * Act 4 holds three products, each in its own altitude window around these
+ * centers (sneaker, bottle, ring). The shaft dwells at each center so every
+ * form stays on screen long enough to register.
+ */
+export const PRODUCT_FORMS = [0.285, 0.33, 0.375] as const;
+/** half-width of each product's window; neighbours crossfade at the seams */
+export const PRODUCT_FORM_BAND = 0.0225;
+
 /** Shaft height in world units: altitude 1 sits this high above the base. */
 export const SHAFT_HEIGHT = 46;
 

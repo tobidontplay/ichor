@@ -69,18 +69,22 @@ export const STRINGS = {
       head: "YOUR PRODUCT, MADE OF ICHOR.",
       sub: "Ichor adapts to any form, any brand, any object.",
       case: "CASE / FOOTWEAR. A brand showed an unreleased sole construction before a single prototype was cut. The silhouette is Ichor; the layers inside are the radar's read.",
+      /** the live label naming the form the body holds right now */
+      forms: ["FORM 01 / SNEAKER", "FORM 02 / BOTTLE", "FORM 03 / RING"],
     },
     interface: {
       tag: "CAPABILITY 01 / ICHOR / INTERFACE",
       head: "ICHOR BECOMES THE INTERFACE.",
       sub: "Buttons, forms, dashboards. The interface itself becomes a physical material.",
       case: "CASE / FLIGHT DECK. Throttle and trim controls rendered in solid gold, readable at arm's length in low light, answering to the cursor.",
+      forms: ["CARD : BUTTON : FIELD : TOGGLE"],
     },
     radar: {
       tag: "CAPABILITY 02 / TOMOGRAPHY RADAR",
       head: "SEE WHAT'S INSIDE.",
       sub: "Pair Ichor with Tomography Radar for layered product inspection.",
       case: "CASE / LUXURY OBJECTS. A house mapped the internals of a sealed case without opening it. Outer material, stitching, hardware, all on the scan plane.",
+      forms: [] as string[],
     },
   },
 

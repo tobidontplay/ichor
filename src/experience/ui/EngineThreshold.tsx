@@ -27,7 +27,9 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
     if (root.current) {
       // fade in on approach, fold away as the plunge begins
       const veil = Math.max(0, 1 - Math.max(0, p - 0.12) / 0.28);
-      const op = Math.max(0, 1 - dist / 0.13) * veil;
+      // a tight band: the card belongs to its gate, and must not veil the
+      // product and interface reveals that sit on either side of it
+      const op = (1 - smooth(0.02, 0.05, dist)) * veil;
       root.current.style.opacity = op.toFixed(3);
       root.current.style.pointerEvents = op > 0.12 ? "auto" : "none";
       root.current.style.visibility = op > 0.002 ? "visible" : "hidden";

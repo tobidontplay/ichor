@@ -16,10 +16,10 @@
 // `tintAmount` pull the whole body toward another hue (for example a later
 // section that wants a cooler cast) without changing the material law.
 //
-// Implemented fields: column (Act 1 onward), sphere, ring, panel. Later acts
-// add their fields here (bottle, sneaker by displacement, button / card /
-// field / toggle carved into the panel, terrain, relief) and drive their
-// weights from the altitude map. Nothing outside this module and its shader
+// Implemented fields: column (Act 1 onward), sphere, ring, panel, and the
+// carved forms of Acts 4 and 5 (sneaker, bottle, ring product, and the
+// interface panel with its card, button, field and toggle). Later acts add
+// their fields here and drive their weights from the altitude map. Nothing outside this module and its shader
 // needs to know how a form is built.
 
 export const FORMS = ["column", "sphere", "ring", "panel"] as const;
@@ -51,6 +51,12 @@ export type SurfaceState = {
   swells: [Swell, Swell, Swell];
   /** overall presence, 0 hides the body */
   fade: number;
+  /** Act 4 and 5 forms: sneaker, bottle, ring (relative blend) and panel */
+  forms: [number, number, number, number];
+  /** how far the products have grown out of the column, 0..1 */
+  productGrow: number;
+  /** how far the interface panel has grown out of the column, 0..1 */
+  panelGrow: number;
 };
 
 const swell = (): Swell => ({ y: 0, amount: 0, width: 1 });
@@ -68,6 +74,9 @@ export const surface: SurfaceState = {
   radius: 1,
   swells: [swell(), swell(), swell()],
   fade: 1,
+  forms: [0, 0, 0, 0],
+  productGrow: 0,
+  panelGrow: 0,
 };
 
 /** Clear the swells; callers then set the ones they own this frame. */

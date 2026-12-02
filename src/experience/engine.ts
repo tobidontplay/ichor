@@ -8,7 +8,8 @@
 // releases the lock and hands vertical velocity back gently.
 
 import { clamp, rite } from "./rite";
-import { ENGINES, INTERFACE_REVEAL, PRODUCT_REVEAL, SUMMIT_START } from "./engines";
+import { ENGINES, SUMMIT_START } from "./engines";
+import { REVEAL_DWELLS } from "./surface/reveals";
 import { track as sendAnalytics } from "../lib/analytics";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -53,10 +54,13 @@ const GAIN = 4.4;
 const VMAX = 2.1;
 /** altitude band around an engine where velocity is damped, docking rather than slamming */
 const CAPTURE = 0.062;
-/** soft holds at the reveal altitudes: bleed speed so the morphs and their
- *  copy read as the camera passes, without locking the axis */
-const REVEAL_HOLDS = [PRODUCT_REVEAL, INTERFACE_REVEAL];
-const REVEAL_BAND = 0.045;
+/** soft holds at each product and at the interface: bleed speed so every
+ *  form and its copy register as the camera passes, without locking the axis.
+ *  One wheel notch travels about a third as far through a hold as in open
+ *  shaft, so each product takes several notches to pass. */
+const REVEAL_HOLDS = REVEAL_DWELLS;
+const REVEAL_BAND = 0.03;
+const REVEAL_DWELL = 4.2;
 
 let acc = 0;
 
@@ -167,7 +171,7 @@ function substep() {
     const dist = Math.abs(shaft.target - r);
     if (dist < REVEAL_BAND) {
       const k = 1 - dist / REVEAL_BAND;
-      shaft.velocity *= Math.pow(0.5, H * 1.5 * k);
+      shaft.velocity *= Math.pow(0.5, H * REVEAL_DWELL * k);
     }
   }
 

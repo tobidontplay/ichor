@@ -4,6 +4,7 @@
 import { ACTS, actById, actPresence, altitudeToY } from "../core/altitude";
 import { clamp, rite, smooth, THRESHOLDS } from "../rite";
 import { resetSwells, surface } from "./surface";
+import { interfacePresence, productPresence, productWeights } from "./reveals";
 
 const PRODUCT = actById("product");
 const INTERFACE = actById("interface");
@@ -37,12 +38,24 @@ export function driveBody() {
   const pP = actPresence(PRODUCT, rite.altitude);
   const pI = actPresence(INTERFACE, rite.altitude);
   if (pP > 0 || pI > 0) {
+    // a gentler swell than before: the forms themselves now carry the reveal,
+    // the column only gathers itself where they grow out of it
     const act = pI > pP ? INTERFACE : PRODUCT;
     const sw = s.swells[0];
     sw.y = altitudeToY(act.at);
-    sw.amount = Math.max(pP, pI) * 0.9;
+    sw.amount = Math.max(pP, pI) * 0.35;
     sw.width = 1.4;
   }
+
+  // Acts 4 and 5: the products and the interface are carved from the body
+  const ascent = !boot && rite.phase !== "choice";
+  const pw = productWeights(rite.altitude);
+  s.forms[0] = pw[0];
+  s.forms[1] = pw[1];
+  s.forms[2] = pw[2];
+  s.productGrow = ascent ? productPresence(rite.altitude) : 0;
+  s.panelGrow = ascent ? interfacePresence(rite.altitude) : 0;
+  s.forms[3] = s.panelGrow > 0.002 ? 1 : 0;
   if (rite.nearIndex >= 0 && rite.nearSeal > 0.01) {
     const gate = THRESHOLDS[rite.nearIndex];
     if (gate) {

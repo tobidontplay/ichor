@@ -57,6 +57,54 @@ function dropAt(d: Drop, sh: number, k: number, t: number, out: THREE.Vector3) {
 }
 
 /** bounding radius of the proxy: the column plus the incoming droplets */
+// ---- Acts 4 and 5: placing the carved forms -------------------------------
+// The forms ride the crane: they bloom just right of the column at the
+// camera's own level, so each one holds the frame for its whole window, and
+// grow out of the axis as their presence rises.
+const _ndc = new THREE.Vector3();
+const ui = { press: 0, toggle: 0, hover: 0 };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function driveForms(u: any, camera: THREE.Camera, dt: number) {
+  const s = surface;
+  const gp = ease(Math.min(1, Math.max(0, s.productGrow)));
+  const gi = ease(Math.min(1, Math.max(0, s.panelGrow)));
+  const on = gp > 0.002 ? 1 : 0;
+  u.uForm.value.set(s.forms[0] * on, s.forms[1] * on, s.forms[2] * on, s.forms[3]);
+  const y = camera.position.y + 0.3;
+  u.uFormC.value.set(0.95 * gp, y, 0.45 * gp, 1.1 * (0.22 + 0.78 * gp));
+  // a slow turn that shows each product in the round, never edge on
+  u.uFormSpin.value.set(-0.3 + 0.5 * Math.sin(rite.t * 0.42) + rite.px * 0.35, 0.16);
+  const S = 0.78 * (0.3 + 0.7 * gi);
+  u.uPanelC.value.set(0.42 * gi, y, 0.9 * gi, S);
+
+  // the cursor on the panel: cast it into the panel's plane
+  const k = Math.min(1, dt * 10);
+  let lx = 9;
+  let ly = 9;
+  if (gi > 0.002) {
+    _ndc.set(rite.px, rite.py, 0.5).unproject(camera).sub(camera.position).normalize();
+    const pz = u.uPanelC.value.z + 0.05 * S;
+    if (Math.abs(_ndc.z) > 1e-4) {
+      const t = (pz - camera.position.z) / _ndc.z;
+      lx = (camera.position.x + _ndc.x * t - u.uPanelC.value.x) / S;
+      ly = (camera.position.y + _ndc.y * t - u.uPanelC.value.y) / S;
+    }
+  }
+  const onPanel = Math.abs(lx) < 1.15 && Math.abs(ly) < 0.77 ? 1 : 0;
+  ui.hover += (onPanel - ui.hover) * k;
+  const onButton = Math.abs(lx - 0.5) < 0.36 && Math.abs(ly - 0.38) < 0.11 ? 1 : 0;
+  ui.press += (onButton - ui.press) * k;
+  // the toggle follows the cursor across its track, and flips by itself
+  // when the cursor is elsewhere, so it always reads as a switch
+  const onToggle = Math.abs(lx - 0.5) < 0.24 && Math.abs(ly + 0.3) < 0.12;
+  const auto = Math.sin(rite.t * 1.2) > 0 ? 1 : 0;
+  const want = onToggle ? (lx > 0.5 ? 1 : 0) : auto;
+  ui.toggle += (want - ui.toggle) * Math.min(1, dt * 7);
+  u.uPtr.value.set(lx, ly);
+  const caret = Math.sin(rite.t * 5.2) > -0.2 ? 1 : 0;
+  u.uUi.value.set(ui.toggle, ui.press, caret, ui.hover * gi);
+}
+
 const BOUND_R = 2.75;
 const DROPLETS = 12;
 
@@ -87,6 +135,12 @@ const FRAG = /* glsl */ `
   // Act 1 birth body: the gathered sphere, the APOTHEOSIS slab, the melt
   uniform float uGather, uChurn, uSlab, uShatter, uSlabY, uSphereR, uCarve, uGrain;
   uniform vec2 uSkin;         // the birth skin: fbm swell, ridged crumple
+  uniform vec4 uForm;         // Act 4 and 5 forms: sneaker, bottle, ring, interface panel
+  uniform vec4 uFormC;        // product center xyz, product scale
+  uniform vec4 uPanelC;       // panel center xyz, panel scale
+  uniform vec2 uFormSpin;     // product yaw, product pitch
+  uniform vec2 uPtr;          // the cursor on the panel, panel-local
+  uniform vec4 uUi;           // toggle 0..1, button press, caret on, pointer presence
   uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
   uniform sampler2D uMask;    // the carved letters, alpha
   uniform mat4 uViewProj;
@@ -261,6 +315,161 @@ const FRAG = /* glsl */ `
     return d;
   }
 
+  // ---- Acts 4 and 5: forms carved from the same body ------------------------
+  // Each product and the interface panel is a distance field that grows out
+  // of the column with a smooth union, so the gold that flows up the axis is
+  // the gold that becomes the sneaker, the bottle, the ring and the panel.
+
+  float sdRoundBox(vec3 p, vec3 b, float r){
+    vec3 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+  }
+  float sdEllipsoid(vec3 p, vec3 r){
+    float k0 = length(p / r);
+    float k1 = length(p / (r * r));
+    return k0 * (k0 - 1.0) / max(k1, 1e-4);
+  }
+  float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+  float box2(vec2 p, vec2 b, float r){
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
+
+  // a running shoe, toe toward +x: a thick sole with a lifted toe, a padded
+  // upper that rises to the heel, a collar opening, laces and a stitch line
+  float fSneaker(vec3 q){
+    vec3 s = q - vec3(0.0, -0.25, 0.0);
+    s.y -= 0.16 * smoothstep(0.3, 0.75, s.x) * (s.x - 0.3);
+    float w = 0.235 - 0.05 * smoothstep(-0.2, 0.7, s.x) + 0.02 * smoothstep(-0.3, -0.7, s.x);
+    float sole = sdRoundBox(s, vec3(0.74, 0.07, w), 0.065);
+    // midsole groove running round the sole
+    sole += 0.012 * exp(-pow((s.y - 0.0) / 0.012, 2.0));
+    vec3 u = q - vec3(-0.05, -0.06, 0.0);
+    float upper = sdEllipsoid(u, vec3(0.68, 0.3, 0.21));
+    float topLine = u.y - (0.22 - 0.2 * smoothstep(-0.35, 0.7, u.x));
+    upper = smax(upper, topLine, 0.07);
+    float heel = sdEllipsoid(q - vec3(-0.5, -0.02, 0.0), vec3(0.22, 0.26, 0.2));
+    // a rounded toe cap so the front reads as a shoe, not a slipper
+    float toe = sdEllipsoid(q - vec3(0.5, -0.12, 0.0), vec3(0.26, 0.14, 0.2));
+    upper = smin(upper, toe, 0.08);
+    upper = smin(upper, heel, 0.09);
+    float tongue = sdEllipsoid(q - vec3(-0.12, 0.15, 0.0), vec3(0.18, 0.09, 0.09));
+    upper = smin(upper, tongue, 0.05);
+    float collar = sdEllipsoid(q - vec3(-0.36, 0.24, 0.0), vec3(0.2, 0.12, 0.125));
+    upper = smax(upper, -collar, 0.035);
+    float d = smin(sole, upper, 0.035);
+    // laces: ridges across the instep
+    float lb = smoothstep(0.12, 0.06, abs(q.z)) * smoothstep(-0.26, -0.18, q.x) * smoothstep(0.34, 0.24, q.x) * step(0.0, q.y);
+    d -= 0.014 * lb * smoothstep(0.35, 1.0, 0.5 + 0.5 * sin(q.x * 52.0));
+    // a stitched panel line sweeping from the heel to the toe box
+    float sl = abs(q.y + 0.07 - 0.18 * smoothstep(0.3, -0.5, q.x));
+    d += 0.006 * smoothstep(0.012, 0.0, sl) * smoothstep(0.2, 0.8, 0.5 + 0.5 * sin(q.x * 110.0)) * step(-0.62, q.x);
+    return d;
+  }
+
+  // a cut perfume bottle: faceted body, engraved label, collar, neck and cap
+  float fBottle(vec3 q){
+    vec3 b = q - vec3(0.0, -0.14, 0.0);
+    float body = sdRoundBox(b, vec3(0.32, 0.34, 0.17), 0.07);
+    // bevelled shoulders and corners, cut like glass
+    vec3 a = abs(b);
+    body = smax(body, (a.x + a.y) * 0.7071 - 0.5, 0.02);
+    body = smax(body, (a.x + a.z) * 0.7071 - 0.36, 0.02);
+    float lab = box2(b.xy, vec2(0.19, 0.14), 0.02);
+    body += 0.014 * smoothstep(0.008, -0.008, lab) * step(0.0, b.z);
+    float neck = sdRoundBox(q - vec3(0.0, 0.27, 0.0), vec3(0.075, 0.09, 0.075), 0.03);
+    vec3 cq = q - vec3(0.0, 0.25, 0.0);
+    float ring = length(vec2(length(cq.xz) - 0.09, cq.y)) - 0.024;
+    float cap = sdRoundBox(q - vec3(0.0, 0.45, 0.0), vec3(0.16, 0.1, 0.16), 0.045);
+    // fluted cap
+    float ang = atan(q.z, q.x);
+    cap += 0.008 * (0.5 + 0.5 * cos(ang * 16.0)) * step(0.36, q.y);
+    float d = smin(body, neck, 0.05);
+    d = min(d, ring);
+    d = smin(d, cap, 0.02);
+    return d;
+  }
+
+  // a solitaire ring standing up to the camera: a comfort band, a raised
+  // setting with four prongs, and a cut stone
+  float fGemRing(vec3 q){
+    vec3 r = q + vec3(0.0, 0.12, 0.0);
+    vec2 t = vec2(length(r.xy) - 0.38, r.z);
+    float band = length(t * vec2(1.0, 0.75)) - 0.06;
+    vec3 g = q - vec3(0.0, 0.36, 0.0);
+    float seat = sdRoundBox(g + vec3(0.0, 0.07, 0.0), vec3(0.09, 0.05, 0.09), 0.03);
+    vec3 ga = abs(g);
+    float stone = max(ga.x + ga.y + ga.z - 0.15, max(ga.x + ga.z - 0.13, g.y - 0.06)) * 0.577;
+    float prong = length(vec2(abs(ga.x - 0.075) + abs(ga.z - 0.075), max(g.y - 0.04, -0.08 - g.y))) - 0.022;
+    float d = smin(band, seat, 0.06);
+    d = min(d, stone);
+    d = min(d, prong);
+    return d;
+  }
+
+  // the three products blend in the field itself, so one becomes the next
+  // as liquid instead of swapping
+  float fProducts(vec3 p){
+    float S = uFormC.w;
+    vec3 q = (p - uFormC.xyz) / S;
+    float bound = length(q) - 0.95;
+    if (bound > 0.12) return bound * S;
+    float cy = cos(uFormSpin.x), sy = sin(uFormSpin.x);
+    q.xz = mat2(cy, -sy, sy, cy) * q.xz;
+    float cp = cos(uFormSpin.y), sp = sin(uFormSpin.y);
+    q.yz = mat2(cp, -sp, sp, cp) * q.yz;
+    float ws = uForm.x + uForm.y + uForm.z;
+    float d = 0.0;
+    if (uForm.x > 0.001) d += uForm.x * fSneaker(q);
+    if (uForm.y > 0.001) d += uForm.y * fBottle(q);
+    if (uForm.z > 0.001) d += uForm.z * fGemRing(q);
+    d /= max(ws, 1e-4);
+    // the product's own skin keeps the liquid's hammered life
+    d += 0.004 * vnoise(q * 14.0 + vec3(0.0, uTime * 0.4, 0.0));
+    return d * S * 0.8;
+  }
+
+  // the interface panel: a plate with a card well, a button, an input field
+  // and a toggle carved into it; the gold answers the cursor with a ripple
+  float fUI(vec3 p){
+    float S = uPanelC.w;
+    vec3 q = (p - uPanelC.xyz) / S;
+    float bound = length(q) - 1.42;
+    if (bound > 0.12) return bound * S;
+    float d = sdRoundBox(q, vec3(1.1, 0.72, 0.05), 0.05);
+    vec3 fq = q - vec3(0.0, 0.0, 0.05);
+    // card: a recessed well holding a raised image tile and two text bars
+    vec3 c = fq - vec3(-0.5, 0.0, 0.0);
+    d = smax(d, -sdRoundBox(c, vec3(0.44, 0.56, 0.03), 0.05), 0.012);
+    d = smin(d, sdRoundBox(c - vec3(0.0, 0.17, -0.02), vec3(0.34, 0.24, 0.03), 0.04), 0.008);
+    d = smin(d, sdRoundBox(c - vec3(-0.06, -0.2, -0.02), vec3(0.28, 0.03, 0.022), 0.03), 0.006);
+    d = smin(d, sdRoundBox(c - vec3(-0.12, -0.32, -0.02), vec3(0.22, 0.025, 0.02), 0.025), 0.006);
+    // button: a raised pill that sinks under the cursor
+    vec3 bq = fq - vec3(0.5, 0.38, 0.0);
+    d = smin(d, sdRoundBox(bq, vec3(0.36, 0.11, 0.04 - 0.022 * uUi.y), 0.1), 0.02);
+    // field: a recessed slot with a blinking caret
+    vec3 iq = fq - vec3(0.5, 0.06, 0.0);
+    d = smax(d, -sdRoundBox(iq, vec3(0.4, 0.085, 0.03), 0.025), 0.008);
+    float caret = sdRoundBox(iq - vec3(-0.3, 0.0, -0.01), vec3(0.008, 0.052, 0.02), 0.004);
+    d = min(d, caret + (1.0 - uUi.z) * 0.06);
+    // toggle: a recessed track and a knob that slides across it
+    vec3 tq = fq - vec3(0.5, -0.3, 0.0);
+    d = smax(d, -sdRoundBox(tq, vec3(0.21, 0.09, 0.03), 0.09), 0.008);
+    d = min(d, length(tq - vec3(mix(-0.12, 0.12, uUi.x), 0.0, -0.005)) - 0.072);
+    // the cursor's ripple on the face
+    float pr = length(q.xy - uPtr);
+    d += uUi.w * 0.02 * exp(-pr * pr * 9.0) * (0.55 + 0.45 * sin(pr * 30.0 - uTime * 6.0)) * step(0.0, q.z);
+    return d * S;
+  }
+
+  // all the carved forms of Acts 4 and 5, or far away when none are present
+  float fForms(vec3 p){
+    float d = 1e5;
+    if (uForm.x + uForm.y + uForm.z > 0.001) d = fProducts(p);
+    if (uForm.w > 0.001) d = min(d, fUI(p));
+    return d;
+  }
+
   float map(vec3 p){
     float wsum = max(uW.x + uW.y + uW.z + uW.w, 1e-4);
     float d = 0.0;
@@ -269,6 +478,9 @@ const FRAG = /* glsl */ `
     if (uW.z > 0.001) d += uW.z * fRing(p);
     if (uW.w > 0.001) d += uW.w * fPanel(p);
     d /= wsum;
+    // the products and the panel grow out of the column as one liquid
+    if (uForm.x + uForm.y + uForm.z > 0.001) d = smin(d, fProducts(p), 0.22);
+    if (uForm.w > 0.001) d = smin(d, fUI(p), 0.16);
     // a plain union: the column is still a hair-thin seed on the axis, and a
     // smooth union would pull spikes out of the sphere toward it
     if (uGather > 0.001 && uShatter < 0.999) d = min(d, fBirth(p));
@@ -423,6 +635,11 @@ const FRAG = /* glsl */ `
     // streaming sideways along the slab instead of up the axis
     float isB = 0.0;
     if (uGather > 0.001 && uShatter < 0.999) isB = smoothstep(0.04, 0.0, fBirth(p));
+    // the carved forms of Acts 4 and 5 take the same polished metal
+    float isF = 0.0;
+    if (uForm.x + uForm.y + uForm.z + uForm.w > 0.001) isF = smoothstep(0.05, 0.0, fForms(p));
+    float isM = max(isB, isF);
+    float onlyB = isB / max(isM, 1e-4);
     ang = mix(ang, (p.y - uSlabY) * 0.7, isB);
     u = mix(u, p.x - uTime * 0.25, isB);
     // a slow current of light travelling up inside the gold
@@ -450,7 +667,7 @@ const FRAG = /* glsl */ `
     // flecks of darker amber and brighter gold slide up the body at their own
     // speeds, so the skin churns and never repeats, like the previous build's
     // vein. (The Act 1 sphere and slab keep their own smooth shading.)
-    float liveW = 1.0 - isB;
+    float liveW = 1.0 - isM;
     if (liveW > 0.001){
       vec2 qc = p.xz / max(length(p.xz), 1e-4);
       vec2 wq = qc + 0.3 * vec2(vnoise(vec3(qc * 2.6, u * 0.35)), vnoise(vec3(qc * 2.6 + 9.0, u * 0.35)));
@@ -481,7 +698,7 @@ const FRAG = /* glsl */ `
     // The sphere and the slab are beaten, polished metal over a dark studio:
     // their crumpled facets throw bright gold streaks, cyan strip glints and
     // ember kicks against deep amber shadow, never a smooth pale fill.
-    if (isB > 0.0){
+    if (isM > 0.0){
       vec3 rb = reflect(rd, n);
       float fr = pow(1.0 - ndv, 3.0);
       vec3 metal = birthProbe(rb) * vec3(0.9, 0.55, 0.22) * (0.92 + 0.35 * fr);
@@ -490,16 +707,33 @@ const FRAG = /* glsl */ `
       metal += vec3(0.11, 0.05, 0.012) * (0.35 + 0.65 * ndv);
       // the slab is a darker, deeper mirror than the sphere: saturated amber
       // shadow with hot orange glints, so the bright letters carry the face
-      metal *= mix(vec3(1.0), vec3(0.78, 0.6, 0.4), smoothstep(0.5, 1.0, uSlab));
+      metal *= mix(vec3(1.0), vec3(0.78, 0.6, 0.4), smoothstep(0.5, 1.0, uSlab) * onlyB);
       // a faint molten core breathes through the thickest middle
       metal += uMolten * 0.05 * pow(ndv, 2.5) * (0.8 + 0.2 * sin(uTime * 1.1));
       // the dust it was built from: bright motes laid on the skin as it gathers
       vec3 gd = normalize(p - vec3(0.0, uSlabY, 0.0));
       float gs = fract(sin(dot(floor(gd * 70.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-      metal += vec3(1.0, 0.8, 0.45) * (smoothstep(0.9, 0.99, gs) * 0.9) * uGrain;
+      metal += vec3(1.0, 0.8, 0.45) * (smoothstep(0.9, 0.99, gs) * 0.9) * uGrain * onlyB;
       // the carved letters burn bright molten gold from within, their worn
       // rims catch, and the cut walls fall into shadow
-      if (uSlab > 0.6){
+      // the forms carry their own small lights: the field's caret and the
+      // toggle knob glow hot, the stone of the ring throws a white spark
+      if (isF > 0.0){
+        metal += uMolten * 0.06 * pow(ndv, 2.0) * isF;
+        if (uForm.w > 0.001){
+          vec3 lq = (p - uPanelC.xyz) / uPanelC.w - vec3(0.0, 0.0, 0.05);
+          float ct = smoothstep(0.02, 0.0, abs(lq.x - 0.2)) * smoothstep(0.06, 0.04, abs(lq.y - 0.06));
+          metal += vec3(1.2, 0.85, 0.45) * ct * uUi.z * 0.9 * isF;
+          float kn = smoothstep(0.08, 0.05, length(lq.xy - vec2(0.5 + mix(-0.12, 0.12, uUi.x), -0.3)));
+          metal += vec3(1.0, 0.62, 0.22) * kn * (0.25 + 0.6 * uUi.x) * isF;
+        }
+        if (uForm.z > 0.001){
+          vec3 rq = (p - uFormC.xyz) / uFormC.w;
+          float st = smoothstep(0.2, 0.08, length(rq - vec3(0.0, 0.36, 0.0)));
+          metal += vec3(1.1, 1.0, 0.9) * pow(max(dot(rb, normalize(vec3(0.3, 0.6, 0.75))), 0.0), 24.0) * st * uForm.z * 1.4;
+        }
+      }
+      if (uSlab > 0.6 && isB > 0.0){
         float a = letterMask(p);
         float m = a * smoothstep(0.6, 1.0, uSlab) * (1.0 - smoothstep(0.0, 0.4, uShatter));
         float face = smoothstep(0.55, 0.9, n.z);
@@ -511,14 +745,14 @@ const FRAG = /* glsl */ `
         float rim = smoothstep(0.15, 0.5, a) * (1.0 - smoothstep(0.8, 1.0, a));
         metal += vec3(1.0, 0.62, 0.2) * rim * 0.5 * smoothstep(0.6, 1.0, uSlab);
       }
-      vein = mix(vein, metal, isB);
+      vein = mix(vein, metal, isM);
     }
     // ---- one gold for the whole site --------------------------------------
     // The column shares the birth metal's language: a polished skin that
     // throws the same studio streaks and rig glints over its liquid body, so
     // the gold reads as metal everywhere instead of a flat painted fill.
     {
-      float lw = 1.0 - isB;
+      float lw = 1.0 - isM;
       vec3 rv = reflect(rd, n);
       float frv = pow(1.0 - ndv, 3.0);
       vein += birthProbe(rv) * vec3(0.9, 0.55, 0.22) * (0.35 + 0.5 * frv) * lw * uGoldLook.y;
@@ -599,6 +833,12 @@ export function IchorSurface() {
             ),
           },
           uSkin: { value: new THREE.Vector2(0.16, 0.12) },
+          uForm: { value: new THREE.Vector4() },
+          uFormC: { value: new THREE.Vector4(0, 0, 0, 1) },
+          uPanelC: { value: new THREE.Vector4(0, 0, 0, 1) },
+          uFormSpin: { value: new THREE.Vector2() },
+          uPtr: { value: new THREE.Vector2() },
+          uUi: { value: new THREE.Vector4() },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
           uCarve: { value: SLAB.carveDepth },
@@ -648,7 +888,7 @@ export function IchorSurface() {
     [geometry, material],
   );
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera }, dt) => {
     const u = uni(material);
     const s = surface;
     u.uTime.value = rite.t;
@@ -663,6 +903,7 @@ export function IchorSurface() {
     u.uTintAmt.value = s.tintAmount;
     u.uW.value.set(s.weights.column, s.weights.sphere, s.weights.ring, s.weights.panel);
     u.uAnchor.value.set(s.anchor[0], s.anchor[1], s.anchor[2]);
+    driveForms(u, camera, dt);
     for (let i = 0; i < 3; i++) {
       const sw = s.swells[i]!;
       u.uSwell.value[i].set(sw.y, sw.amount, Math.max(0.05, sw.width));

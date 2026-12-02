@@ -19,7 +19,6 @@ import { IchorSurface } from "./surface/IchorSurface";
 import { IchorDust } from "./surface/IchorDust";
 import { surface } from "./surface/surface";
 import { coalesceAt } from "./surface/act1";
-import { RevealMorphs } from "./ichor/RevealMorphs";
 import { RevealStack } from "./ui/RevealStack";
 import { CTAStrip } from "./ui/CTAStrip";
 import { ForgePanel } from "./ui/ForgePanel";
@@ -196,7 +195,6 @@ export default function GoldenRite() {
         <IchorSurface />
         <IchorDust />
         <Tendrils />
-        <RevealMorphs />
         <ChoiceDiscs />
         <Seals />
         <Forge />
