@@ -118,17 +118,28 @@ const FRAG = /* glsl */ `
       // below a hair's width there is no body yet, only the gathering dust
       r = r * fill - 0.006 * (1.0 - b);
     }
-    // the flowing skin: long slow swells travel up the body. They are round
-    // (the same all the way around the axis), so the column pulses like a
-    // poured liquid instead of fluttering side to side like a ribbon
+    // The living skin. The body is a poured liquid, never a clean capsule:
+    // slow bulges and necks travel up it (it is thicker in places and
+    // pinches in others), the whole column meanders a little off its axis,
+    // and the surface is pitted and ridged at three scales. Everything
+    // rides u, so the shape flows upward with the gold inside it.
     vec2 q = p.xz / max(length(p.xz), 1e-4);
     float raw = 1.0 - uPolish;
-    float rip = 0.017 * sin(u * 1.25 + 0.6 * sin(u * 0.37))
-              + 0.006 * sin(u * 2.9 + 1.7)
-              + 0.0025 * vnoise(vec3(q * 2.0, u * 0.8))
-              + (0.004 + raw * 0.05) * vnoise(vec3(q * 1.6, u * 2.1));
+    float settled = smoothstep(0.35, 1.0, uBirth);
+    float bulge = 0.13 * sin(u * 0.85 + 1.4 * sin(u * 0.29 + uTime * 0.21))
+                + 0.07 * sin(u * 1.9 + 2.0 + 1.6 * sin(u * 0.61))
+                + 0.04 * sin(u * 4.3 - uTime * 0.5);
+    r *= 1.0 + bulge * settled;
+    // the lump of each bulge is not round: it leans toward one side
+    float lean = vnoise(vec3(q * 1.1, u * 0.45 + 7.0));
+    float rip = 0.075 * lean
+              + 0.022 * vnoise(vec3(q * 2.6, u * 0.9 - uTime * 0.12))
+              + 0.014 * vnoise(vec3(q * 7.0, u * 2.0))
+              + 0.007 * vnoise(vec3(q * 19.0, u * 4.5))
+              + raw * 0.05 * vnoise(vec3(q * 1.6, u * 2.1));
     r += rip * smoothstep(0.0, 0.2, r);
-    float d = length(p.xz) - r;
+    vec2 off = settled * vec2(0.03 * sin(u * 0.52 + 1.0), 0.03 * cos(u * 0.41 + 2.3));
+    float d = length(p.xz - off) - r;
     // the column ends at the shaft's floor and roof
     d = max(d, max(uBottom - y, y - uTop));
     return d;
@@ -356,6 +367,31 @@ const FRAG = /* glsl */ `
     vec3 rr = reflect(rd, n);
     float sheen = pow(clamp(0.5 + 0.5 * dot(rr, normalize(vec3(-0.55, 0.25, 0.8))), 0.0, 1.0), 5.0);
     vein += cream * sheen * 0.16 * tex;
+    // The living surface of the column: broad blotches, long streaks and fine
+    // flecks of darker amber and brighter gold slide up the body at their own
+    // speeds, so the skin churns and never repeats, like the previous build's
+    // vein. (The Act 1 sphere and slab keep their own smooth shading.)
+    float liveW = 1.0 - isB;
+    if (liveW > 0.001){
+      vec2 qc = p.xz / max(length(p.xz), 1e-4);
+      vec2 wq = qc + 0.3 * vec2(vnoise(vec3(qc * 2.6, u * 0.35)), vnoise(vec3(qc * 2.6 + 9.0, u * 0.35)));
+      float b1 = vnoise(vec3(wq * 2.2, u * 0.3 + 3.0));
+      float b2 = vnoise(vec3(wq * 5.5, (u + uTime * 0.13) * 0.55));
+      float b3 = vnoise(vec3(wq * 15.0, (u - uTime * 0.06) * 1.1 + 5.0));
+      float sv = clamp(0.5 + b1 * 1.5 + b2 * 1.1 + b3 * 0.7, 0.0, 1.0);
+      sv = smoothstep(0.12, 0.88, sv);
+      // darker, richer amber in the troughs, brighter gold on the crests
+      vec3 live = mix(vec3(0.42, 0.24, 0.1), vec3(1.12, 0.98, 0.8), sv);
+      // the flanks fall away into deep amber, so the body has weight
+      float flank = mix(1.0, 0.55 + 0.45 * smoothstep(0.1, 0.7, ndv), liveW);
+      vein *= mix(vec3(1.0), live, liveW) * flank;
+      // sparse pale flecks catch along the streaks
+      float fleck = smoothstep(0.5, 0.78, 0.5 + b2 * 1.3 + b3 * 1.1);
+      vein += vec3(0.5, 0.36, 0.16) * fleck * thick * liveW * 0.55;
+      // the current: a slow band of light runs up through the body
+      float run = 0.5 + 0.5 * sin(u * 0.62 - uTime * 0.55 + b1 * 2.0);
+      vein *= mix(1.0, 0.8 + 0.4 * run, liveW);
+    }
     // birth heat: deep molten orange, never pale, gone once the body settles
     float bh = (1.0 - uBirth) * 0.5 * (1.0 - 0.85 * uPolish) * (1.0 - isB);
     vein += uMolten * bh * pow(ndv, 1.2) * 0.6;
