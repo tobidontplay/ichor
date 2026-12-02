@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { NOISE } from "../gl/glsl";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
-import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE } from "../core/tokens";
+import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE, VEIN } from "../core/tokens";
 import { surface } from "./surface";
 
 const ease = (k: number) => k * k * (3 - 2 * k);
@@ -46,7 +46,7 @@ const FRAG = /* glsl */ `
   uniform vec4 uW;            // column, sphere, ring, panel
   uniform vec3 uAnchor, uTint;
   uniform vec3 uSwell[3];     // y, amount, width
-  uniform vec3 uF0, uPlat, uAmber, uHot, uMolten;
+  uniform vec3 uF0, uPlat, uAmber, uHot, uMolten, uVeinCream, uVeinDeep;
   uniform vec4 uDrop[${DROPLETS}];  // xyz, radius (0 = absent)
   uniform vec3 uDropTail[${DROPLETS}]; // the point each bead trails back to
   uniform mat4 uViewProj;
@@ -84,14 +84,14 @@ const FRAG = /* glsl */ `
       // below a hair's width there is no body yet, only the gathering dust
       r = r * fill - 0.006 * (1.0 - b);
     }
-    // the flowing skin: travelling ripples ride upward around the body
+    // the flowing skin: long slow swells travel up the body. They are round
+    // (the same all the way around the axis), so the column pulses like a
+    // poured liquid instead of fluttering side to side like a ribbon
     vec2 q = p.xz / max(length(p.xz), 1e-4);
     float raw = 1.0 - uPolish;
-    // long slow swells carry most of the motion so the mirror undulates
-    // instead of crinkling; finer ripples only catch the highlights
-    float rip = 0.012 * sin(u * 2.6 + q.x * 1.2 + sin(u * 0.9) * 1.2)
-              + 0.008 * sin(u * 7.5 - q.y * 1.6 + q.x * 1.3 + sin(u * 2.3))
-              + 0.0035 * vnoise(vec3(q * 4.0, u * 0.9))
+    float rip = 0.017 * sin(u * 1.25 + 0.6 * sin(u * 0.37))
+              + 0.006 * sin(u * 2.9 + 1.7)
+              + 0.0025 * vnoise(vec3(q * 2.0, u * 0.8))
               + (0.004 + raw * 0.05) * vnoise(vec3(q * 1.6, u * 2.1));
     r += rip * smoothstep(0.0, 0.2, r);
     float d = length(p.xz) - r;
@@ -150,9 +150,9 @@ const FRAG = /* glsl */ `
                    + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e));
   }
 
-  // ---- the studio the mirror reflects ---------------------------------------
-  // tall softboxes around the body make the long vertical streaks a polished
-  // cylinder needs; the rest is the void, so the gold stays a mirror
+  // ---- the studio the droplets reflect --------------------------------------
+  // Only the incoming beads still use this (dimmed and roughened); the vein
+  // itself is shaded as liquid gold lit from inside, further down
   float box(float az, float c, float w){
     float d = abs(atan(sin(az - c), cos(az - c)));
     return smoothstep(w, w * 0.55, d);
@@ -248,6 +248,39 @@ const FRAG = /* glsl */ `
     // the beads' own warmth: a deep molten amber core, darker at the rims
     col += uMolten * drop * (0.06 + 0.5 * pow(ndv, 2.0));
 
+    // ---- the vein: thick liquid gold lit from inside -------------------------
+    // No studio strips and no bright Fresnel outline: the body is a full,
+    // creamy gold that is brightest through its thick middle, carries a warm
+    // molten core, and darkens softly toward its flanks.
+    float ang = atan(p.z, p.x);
+    // a slow current of light travelling up inside the gold
+    float surge = 0.5 + 0.5 * sin(u * 1.1 + 0.9 * vnoise(vec3(ang * 0.5, u * 0.3, 1.0)));
+    // fine streaming fibres along the flow, like the previous build's vein
+    float fib = 0.5 + 0.5 * vnoise(vec3(ang * 13.0, u * 0.35, 2.0));
+    float fib2 = 0.5 + 0.5 * vnoise(vec3(ang * 34.0, u * 0.9, 5.0));
+    float tex = mix(0.55, 1.2, smoothstep(0.2, 0.8, fib * 0.6 + fib2 * 0.4));
+    float thick = smoothstep(0.0, 0.8, ndv);
+    vec3 cream = mix(uVeinCream, uHot, smoothstep(0.55, 1.0, uTemp) * 0.6);
+    vec3 vein = mix(uVeinDeep, cream, thick) * (0.55 + 0.45 * thick) * tex;
+    vein *= 0.82 + 0.3 * surge;
+    // broad darker amber pools drift up through the cream, as in a poured melt
+    float pool = smoothstep(0.15, 0.75, 0.5 + 0.5 * vnoise(vec3(ang * 4.5, u * 0.55, 8.0)));
+    vein = mix(vein, vein * vec3(0.78, 0.6, 0.42), pool * 0.6 * thick);
+    // the molten core fills the middle, so the column reads thick, not hollow
+    vein += uMolten * (0.08 + 0.12 * surge) * pow(ndv, 1.4);
+    // one broad soft sheen in place of the narrow mirror strips
+    vec3 rr = reflect(rd, n);
+    float sheen = pow(clamp(0.5 + 0.5 * dot(rr, normalize(vec3(-0.55, 0.25, 0.8))), 0.0, 1.0), 5.0);
+    vein += cream * sheen * 0.16 * tex;
+    // birth heat: deep molten orange, never pale, gone once the body settles
+    float bh = (1.0 - uBirth) * 0.5 * (1.0 - 0.85 * uPolish);
+    vein += uMolten * bh * pow(ndv, 1.2) * 0.6;
+    // any section's self-glow (reveals, gates, choice)
+    vein += mix(cream, uHot, 0.25) * uGlow * (0.25 + 0.75 * pow(ndv, 2.0)) * 0.6;
+    vein *= mix(vec3(1.0), uTint * 1.15, uTintAmt);
+    // the beads keep their own molten shading; elsewhere the vein takes over
+    col = mix(vein, col, drop);
+
     col *= uFade;
     gl_FragColor = vec4(col, 1.0);
     vec4 clip = uViewProj * vec4(p, 1.0);
@@ -295,6 +328,8 @@ export function IchorSurface() {
           uDrop: { value: Array.from({ length: DROPLETS }, () => new THREE.Vector4()) },
           uDropTail: { value: Array.from({ length: DROPLETS }, () => new THREE.Vector3()) },
           uMolten: { value: v3(MOLTEN_CORE) },
+          uVeinCream: { value: v3(VEIN.cream) },
+          uVeinDeep: { value: v3(VEIN.deep) },
           uViewProj: { value: new THREE.Matrix4() },
         },
         vertexShader: VERT,

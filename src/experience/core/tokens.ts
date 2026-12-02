@@ -37,6 +37,15 @@ export const GOLD_F0: RGB = [1.0, 0.766, 0.336];
 /** The molten core of the incoming droplets: deep amber, never white. */
 export const MOLTEN_CORE: RGB = [1.0, 0.42, 0.08];
 
+/**
+ * The settled vein: a full, creamy liquid gold lit from inside, matched to the
+ * previous build's column. cream is the lit center, deep the shadowed flank.
+ */
+export const VEIN = {
+  cream: [0.62, 0.36, 0.09] as RGB,
+  deep: [0.16, 0.06, 0.012] as RGB,
+} as const;
+
 /** Linear clear color that lands on #020204 after ACES and sRGB. */
 export const VOID_LINEAR: RGB = [0.0018, 0.0018, 0.004];
 
