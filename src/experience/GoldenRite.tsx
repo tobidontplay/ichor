@@ -9,6 +9,7 @@ import { Tendrils } from "./gl/Tendrils";
 import { OfferingStream } from "./gl/Thresholds";
 import { ChoiceLobes } from "./surface/ChoiceLobes";
 import { forgeActs, forgeBlend } from "./surface/forge";
+import { RES_SCALE } from "./gl/resolution";
 import { RungProjector } from "./surface/RungProjector";
 import { RungTags } from "./ui/RungTags";
 import { Forge } from "./gl/Forge";
@@ -168,7 +169,7 @@ export default function GoldenRite() {
   return (
     <div ref={backdrop} className="fixed inset-0 bg-void">
       <Canvas
-        dpr={[0.75, 2]}
+        dpr={[0.75 * RES_SCALE, 2 * RES_SCALE]}
         gl={{
           antialias: false,
           alpha: false,

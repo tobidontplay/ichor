@@ -1,7 +1,8 @@
-import { forwardRef, useMemo, useEffect } from "react";
+import { forwardRef, useMemo, useEffect, useRef } from "react";
 import { EffectComposer, Bloom, ToneMapping } from "@react-three/postprocessing";
 import { BlendFunction, Effect, ToneMappingMode } from "postprocessing";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import type { EffectComposer as Composer } from "postprocessing";
 import * as THREE from "three";
 import { rite } from "../rite";
 
@@ -110,6 +111,14 @@ const Finish = forwardRef<FinishEffect>(function Finish(_props, ref) {
 
 export function Post() {
   const bloomRef = useMemo(() => ({ current: null as { intensity: number } | null }), []);
+  // the composer sizes its targets from the renderer's pixel ratio, but only
+  // re-reads it when the CSS size changes; resize it on every DPR step too
+  const composer = useRef<Composer>(null);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const size = useThree((s) => s.size);
+  useEffect(() => {
+    composer.current?.setSize(size.width, size.height);
+  }, [dpr, size]);
 
   useFrame(() => {
     if (bloomRef.current) {
@@ -118,7 +127,7 @@ export function Post() {
   });
 
   return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
+    <EffectComposer ref={composer} multisampling={0} enableNormalPass={false}>
       <Bloom
         /* bloom only the hottest gold: the resting column sits just under the
            threshold in linear space, so only hot cores, the spiral and the

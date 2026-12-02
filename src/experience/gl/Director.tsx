@@ -7,11 +7,41 @@ import { INTERFACE_REVEAL, PRODUCT_REVEAL, SUMMIT_START } from "../engines";
 import { BOOT_CAMERA, TIMING } from "../core/tokens";
 import { driveBody } from "../surface/drive";
 import { coalesceAt, scaleT } from "../surface/act1";
+import { RES_SCALE } from "./resolution";
 
 // The director owns the clock, the timeline, the crane, and the shaft.
 // Every other component only reads the store.
 export function Director() {
   const { camera, gl, scene } = useThree();
+  // R3F's own setter: it updates the renderer AND the viewport state, so the
+  // post-processing composer resizes its targets with every DPR step
+  const setDpr = useThree((s) => s.setDpr);
+
+  // Shader prewarm: while the void holds, compile every material in the
+  // scene (including the ones still hidden until a later act) so the birth
+  // and the summit never stall on a first-use compile
+  useEffect(() => {
+    let cancelled = false;
+    const id = window.setTimeout(() => {
+      if (cancelled) return;
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        if (!o.visible) {
+          hidden.push(o);
+          o.visible = true;
+        }
+      });
+      const restore = () => hidden.forEach((o) => (o.visible = false));
+      // compileAsync gathers the objects synchronously, so the forced
+      // visibility can be undone at once; the programs finish in the background
+      void gl.compileAsync(scene, camera).catch(() => undefined);
+      restore();
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [gl, scene, camera]);
 
   useEffect(() => {
     rite.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -208,19 +238,20 @@ export function Director() {
     }
 
     // adaptive resolution: lower ceiling while inside an engine
-    const maxDpr = rite.insideEngine ? 1.25 : Math.min(2, window.devicePixelRatio);
+    const maxDpr = (rite.insideEngine ? 1.25 : Math.min(2, window.devicePixelRatio)) * RES_SCALE;
+    const minDpr = 0.75 * RES_SCALE;
     frames.current.push(rawDt);
     // debug: the capture harness can pin the pixel ratio for crisp frames
     const pin = (window as unknown as { __dprPin?: number }).__dprPin;
     if (pin) {
-      if (gl.getPixelRatio() !== pin) gl.setPixelRatio(pin);
+      if (gl.getPixelRatio() !== pin * RES_SCALE) setDpr(pin * RES_SCALE);
       frames.current.length = 0;
     } else if (frames.current.length > 45) {
       const avg = frames.current.reduce((a, b) => a + b, 0) / frames.current.length;
       frames.current.length = 0;
       const dpr = gl.getPixelRatio();
-      if (avg > 1 / 45 && dpr > 0.75) gl.setPixelRatio(Math.max(0.75, dpr - 0.25));
-      else if (avg < 1 / 58 && dpr < maxDpr) gl.setPixelRatio(Math.min(maxDpr, dpr + 0.25));
+      if (avg > 1 / 45 && dpr > minDpr) setDpr(Math.max(minDpr, dpr - 0.25));
+      else if (avg < 1 / 58 && dpr < maxDpr) setDpr(Math.min(maxDpr, dpr + 0.25));
       rite.quality = gl.getPixelRatio();
     }
   }, -1);

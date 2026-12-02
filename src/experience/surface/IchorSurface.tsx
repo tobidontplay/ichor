@@ -161,6 +161,48 @@ function driveForge(u: any, approach: number, reduced: boolean) {
   u.uTerrain.value.set(tAmt, rite.forgeSpin, 0.16 - rite.py * 0.09 + 0.35, rite.px * 0.11);
 }
 
+// The column's widest possible radius and the reach of every active form,
+// measured around the axis. Both are conservative bounds of the shader's own
+// fields, so skipping work outside them never changes a pixel.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function reach(u: any) {
+  const s = surface;
+  let swell = 0;
+  // swells can overlap at one height, so they add
+  for (const sw of s.swells) swell += Math.max(0, sw.amount);
+  let rung = 0;
+  for (const r of s.rungs) rung = Math.max(rung, r.amount);
+  // base 0.45 * radius, swells, bulge (up to 0.24), skin ripples (0.13 plus
+  // the raw term), meander (0.042), vertebrae, collars and the approach twist
+  const colR =
+    0.45 * s.radius * (1 + swell) * 1.24 + 0.19 + 0.045 + 0.03 * s.vertebrae + 0.085 * rung + 0.075;
+  u.uColR.value = colR;
+  let r = colR + 0.05;
+  const birthOn = rite.gather > 0.001 && rite.shatter < 0.999;
+  if (birthOn || s.birth < 0.999) r = BOUND_R;
+  for (let i = 0; i < 2; i++) {
+    const l = u.uLobe.value[i];
+    if (l.w > 0.001) r = Math.max(r, Math.abs(l.x) + Math.hypot(l.z, 0) + l.w * 1.2 + 0.25);
+  }
+  const se = u.uSeal.value;
+  if (se.w > 0.001) r = Math.max(r, Math.abs(se.x) + se.z + 0.1);
+  for (const g of s.gates) if (g.amount > 0.001) r = Math.max(r, 0.45 + g.amount + 0.15);
+  const f = u.uForm.value;
+  if (f.x + f.y + f.z > 0.001) {
+    const c = u.uFormC.value;
+    r = Math.max(r, Math.hypot(c.x, c.z) + c.w * 1.1);
+  }
+  if (f.w > 0.001) {
+    const c = u.uPanelC.value;
+    r = Math.max(r, Math.hypot(c.x, c.z) + c.w * 1.6);
+  }
+  const ap = u.uApproach.value;
+  if (ap.z > 0.001) r = Math.max(r, ap.z * 1.15 + 0.25);
+  const te = u.uTerrain.value;
+  if (te.x > 0.001) r = Math.max(r, 1.35 * te.x + 0.5);
+  u.uReach.value = Math.min(BOUND_R, r);
+}
+
 const BOUND_R = 2.75;
 const DROPLETS = 12;
 
@@ -181,6 +223,8 @@ const FRAG = /* glsl */ `
 
   uniform float uTime, uBirth, uPolish, uTemp, uFlow, uGlow, uRadius, uFade, uTintAmt;
   uniform float uFlowSpeed, uBottom, uTop, uBoundR;
+  uniform float uReach;       // radius around the axis holding every active form
+  uniform float uColR;        // the column's widest possible radius this frame
   uniform vec4 uW;            // column, sphere, ring, panel
   uniform vec3 uAnchor, uTint;
   uniform vec3 uSwell[3];     // y, amount, width
@@ -227,6 +271,10 @@ const FRAG = /* glsl */ `
   // settles into a polished cylinder whose skin flows upward
   float fColumn(vec3 p){
     float y = p.y;
+    // far from the axis the skin's detail cannot matter: the distance to the
+    // column's widest possible radius is a safe step, and skips the noise
+    float far = length(p.xz) - uColR;
+    if (far > 0.12) return max(far, max(uBottom - y, y - uTop));
     float u = y - uTime * uFlowSpeed * uFlow;
     float r = 0.45 * uRadius;
     for (int i = 0; i < 3; i++){
@@ -477,10 +525,15 @@ const FRAG = /* glsl */ `
     float k0 = length(q / rad);
     float k1 = length(q / (rad * rad));
     float db = k0 * (k0 - 1.0) / max(k1, 1e-4);
-    db += 0.008 * vnoise(q * 3.0 + uTime * 0.3);
-    // the beaten face: it is strongest while the slab holds, gone in the melt
-    db += 0.032 * hammered(q + vec3(0.0, 0.0, uTime * 0.02)) * (1.0 - melt) * smoothstep(0.3, 1.0, uSlab);
+    // the surface detail only matters near the surface: far steps skip it
+    bool nearSlab = db < 0.3;
+    if (nearSlab){
+      db += 0.008 * vnoise(q * 3.0 + uTime * 0.3);
+      // the beaten face: it is strongest while the slab holds, gone in the melt
+      db += 0.032 * hammered(q + vec3(0.0, 0.0, uTime * 0.02)) * (1.0 - melt) * smoothstep(0.3, 1.0, uSlab);
+    }
     float d = mix(ds, db, smoothstep(0.0, 1.0, uSlab));
+    if (!nearSlab && d > 0.3) return d;
     // the letters are cut into the slab's front face
     float cw = smoothstep(0.6, 1.0, uSlab);
     if (cw > 0.001 && q.z > 0.0){
@@ -766,6 +819,23 @@ const FRAG = /* glsl */ `
     float tEnd = length(seg);
     vec3 rd = seg / tEnd;
     float t = max(enterBound(ro, rd), 0.0);
+    // empty pixels: a ray that never comes within reach of any active form
+    // is discarded before a single field evaluation; the rest march only
+    // across the reach cylinder
+    {
+      float a = dot(rd.xz, rd.xz);
+      if (a > 1e-5){
+        float b = dot(ro.xz, rd.xz);
+        float c = dot(ro.xz, ro.xz) - uReach * uReach;
+        float h = b * b - a * c;
+        if (h < 0.0) discard;
+        float sh = sqrt(h);
+        float t1 = (-b + sh) / a;
+        if (t1 < 0.0) discard;
+        t = max(t, (-b - sh) / a);
+        tEnd = min(tEnd, t1);
+      }
+    }
     bool hit = false;
     vec3 p = ro;
     for (int i = 0; i < 110; i++){
@@ -1020,6 +1090,8 @@ export function IchorSurface() {
           uBottom: { value: BODY.columnBottom },
           uTop: { value: BODY.columnTop },
           uBoundR: { value: BOUND_R },
+          uReach: { value: BOUND_R },
+          uColR: { value: 1 },
           uW: { value: new THREE.Vector4(1, 0, 0, 0) },
           uAnchor: { value: new THREE.Vector3() },
           uSwell: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] },
@@ -1187,6 +1259,7 @@ export function IchorSurface() {
       u.uDropTail.value[i].copy(_tail);
     }
     u.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    reach(u);
     if (mesh.current)
       mesh.current.visible =
         s.fade > 0.002 && (s.birth > 0.001 || m > 0.001 || rite.gather > 0.001);
