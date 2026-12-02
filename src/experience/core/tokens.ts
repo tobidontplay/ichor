@@ -42,8 +42,22 @@ export const MOLTEN_CORE: RGB = [1.0, 0.42, 0.08];
  * previous build's column. cream is the lit center, deep the shadowed flank.
  */
 export const VEIN = {
-  cream: [0.62, 0.36, 0.09] as RGB,
-  deep: [0.16, 0.06, 0.012] as RGB,
+  cream: [0.6, 0.31, 0.065] as RGB,
+  deep: [0.15, 0.052, 0.01] as RGB,
+} as const;
+
+/**
+ * The one gold look every Ichor form shares (column, sphere, slab, products,
+ * interface, terrain, Forge). saturation > 1 pushes the hue toward amber,
+ * sheen scales the mirror streaks and rig glints over the liquid body, and
+ * the soft shoulder (knee, shoulder) keeps crests rich instead of letting
+ * ACES bleach them to pale yellow.
+ */
+export const GOLD_LOOK = {
+  saturation: 1.18,
+  sheen: 1.0,
+  knee: 0.85,
+  shoulder: 0.9,
 } as const;
 
 /**

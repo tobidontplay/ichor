@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { NOISE } from "../gl/glsl";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
-import { BODY, GOLD_F0, GOLD_RAMP, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
+import { BODY, GOLD_F0, GOLD_RAMP, GOLD_LOOK, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
 import { getWordmarkMask } from "./wordmarkMask";
 import { surface } from "./surface";
 
@@ -80,6 +80,7 @@ const FRAG = /* glsl */ `
   uniform vec4 uW;            // column, sphere, ring, panel
   uniform vec3 uAnchor, uTint;
   uniform vec3 uSwell[3];     // y, amount, width
+  uniform vec4 uGoldLook;     // saturation, metal sheen, shoulder knee, shoulder strength
   uniform vec3 uF0, uPlat, uAmber, uHot, uMolten, uVeinCream, uVeinDeep;
   uniform vec4 uDrop[${DROPLETS}];  // xyz, radius (0 = absent)
   uniform vec3 uDropTail[${DROPLETS}]; // the point each bead trails back to
@@ -459,7 +460,7 @@ const FRAG = /* glsl */ `
       float sv = clamp(0.5 + b1 * 1.5 + b2 * 1.1 + b3 * 0.7, 0.0, 1.0);
       sv = smoothstep(0.12, 0.88, sv);
       // darker, richer amber in the troughs, brighter gold on the crests
-      vec3 live = mix(vec3(0.42, 0.24, 0.1), vec3(1.12, 0.98, 0.8), sv);
+      vec3 live = mix(vec3(0.4, 0.2, 0.07), vec3(1.1, 0.9, 0.64), sv);
       // the flanks fall away into deep amber, so the body has weight
       float flank = mix(1.0, 0.55 + 0.45 * smoothstep(0.1, 0.7, ndv), liveW);
       vein *= mix(vec3(1.0), live, liveW) * flank;
@@ -511,6 +512,25 @@ const FRAG = /* glsl */ `
         metal += vec3(1.0, 0.62, 0.2) * rim * 0.5 * smoothstep(0.6, 1.0, uSlab);
       }
       vein = mix(vein, metal, isB);
+    }
+    // ---- one gold for the whole site --------------------------------------
+    // The column shares the birth metal's language: a polished skin that
+    // throws the same studio streaks and rig glints over its liquid body, so
+    // the gold reads as metal everywhere instead of a flat painted fill.
+    {
+      float lw = 1.0 - isB;
+      vec3 rv = reflect(rd, n);
+      float frv = pow(1.0 - ndv, 3.0);
+      vein += birthProbe(rv) * vec3(0.9, 0.55, 0.22) * (0.35 + 0.5 * frv) * lw * uGoldLook.y;
+      vein += rigGlints(rv) * vec3(1.0, 0.7, 0.32) * 0.45 * lw * uGoldLook.y;
+    }
+    // Rich, never washed out: a soft shoulder holds the crests below the
+    // point where ACES bleaches them toward pale yellow, and the hue is pushed
+    // back toward saturated amber. Applied to every form of the body.
+    {
+      float lum = dot(vein, vec3(0.2126, 0.7152, 0.0722));
+      vein = mix(vec3(lum), vein, uGoldLook.x);
+      vein = vein / (1.0 + max(vein - uGoldLook.z, vec3(0.0)) * uGoldLook.w);
     }
     // the beads keep their own molten shading; elsewhere the vein takes over
     col = mix(vein, col, drop);
@@ -570,6 +590,14 @@ export function IchorSurface() {
           uSlab: { value: 0 },
           uShatter: { value: 0 },
           uGrain: { value: 0 },
+          uGoldLook: {
+            value: new THREE.Vector4(
+              GOLD_LOOK.saturation,
+              GOLD_LOOK.sheen,
+              GOLD_LOOK.knee,
+              GOLD_LOOK.shoulder,
+            ),
+          },
           uSkin: { value: new THREE.Vector2(0.16, 0.12) },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
