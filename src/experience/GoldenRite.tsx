@@ -10,6 +10,7 @@ import { OfferingStream } from "./gl/Thresholds";
 import { ChoiceLobes } from "./surface/ChoiceLobes";
 import { forgeActs, forgeBlend } from "./surface/forge";
 import { RES_SCALE } from "./gl/resolution";
+import { WarrantTrace } from "../warrant/WarrantTrace";
 import { RungProjector } from "./surface/RungProjector";
 import { RungTags } from "./ui/RungTags";
 import { Forge } from "./gl/Forge";
@@ -212,6 +213,7 @@ export default function GoldenRite() {
       <ThresholdStack />
       <AltitudeLadder />
       <RungTags />
+      <WarrantTrace />
       <RevealStack />
       <CTAStrip />
       <ForgePanel />

@@ -89,6 +89,13 @@ export const STRINGS = {
     },
   },
 
+  /** the Warrant trace: shown only when a real run log is configured */
+  warrant: {
+    label: "WARRANT RUN",
+    events: (n: number) => `${n} EVENTS FROM THE RUN LOG`,
+    rejected: (n: number) => `/ ${n} LINES REJECTED`,
+  },
+
   /** the Forge's product cycle, in the order the body carves them */
   forgeProducts: ["SNEAKER", "BOTTLE", "RING"],
 
