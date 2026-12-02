@@ -27,6 +27,7 @@ import { hurry, rite, selectPath, setPhase } from "./rite";
 import { enter, exitEngine, input, seek } from "./engine";
 import { frameWheel, framing } from "./gl/framing";
 import { pointer } from "./pointer";
+import { overRadarView } from "./engines/radarView";
 import { useShaftStep, wireFrameLoop } from "./useShaftStep";
 
 // The whole organism: one canvas, one clock, one bloodstream.
@@ -81,11 +82,16 @@ export default function GoldenRite() {
     };
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      // resident inside an interior, wheel-up first pulls the zoom back to
-      // the widest floor, then hands the plunge back so the visitor can
-      // always leave by scrolling; wheel-down zooms the camera in
+      // Resident inside the radar: scrolling ON the radar view keeps zooming
+      // (wheel-up first pulls the zoom back to the widest floor, then hands the
+      // plunge back; wheel-down zooms in). Scrolling in the surrounding frame
+      // (chassis, panels, margins) leaves the interior with no RETRACT click
+      // and carries on through the rite: up retracts and rises toward Act 0,
+      // down pushes on through.
       if (rite.insideEngine === 1) {
-        if (e.deltaY < 0) {
+        if (!overRadarView(e)) {
+          input(e.deltaY * 0.00042);
+        } else if (e.deltaY < 0) {
           if (framing.zoom > 1.02) frameWheel(-Math.abs(e.deltaY));
           else input(-Math.abs(e.deltaY) * 0.00042);
         } else {
