@@ -94,9 +94,11 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
     const P = { x: SCREEN.x, y, z: SCREEN.z };
     // the DOM covers the whole face, including the wall's swell, with a hair
     // of margin so no bare slab rim shows past it
-    const grow = (1 + 0.05 * s.wall) * 1.03;
-    const hw = SCREEN.halfW * grow;
-    const hh = SCREEN.halfH * grow;
+    // (measured against stills: the rounded slab reads taller than its box
+    // half height, so the DOM grows more in height than in width)
+    const grow = 1 + 0.05 * s.wall;
+    const hw = SCREEN.halfW * grow * 1.03;
+    const hh = SCREEN.halfH * grow * 1.14;
     const fz = P.z + 0.05;
     _c.set(P.x - hw, P.y + hh, fz).project(camera);
     const x0 = (_c.x + 1) * 0.5 * window.innerWidth;

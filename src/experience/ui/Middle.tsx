@@ -144,6 +144,8 @@ export function Middle() {
         shake = Math.max(0, shake - dt * 1.6);
         const jx = shake > 0 ? Math.sin(now * 0.06) * 6 * shake * shake : 0;
         scaler.current.style.transform = `scale(${s}) translateX(${jx}px)`;
+        // the design is laid out at W wide; its height follows the slab
+        scaler.current.style.height = `${Math.max(H, r.h / s)}px`;
         screen.current.style.transform = "none";
 
         // the brand: gold until the wall, then the brand the visitor picks
