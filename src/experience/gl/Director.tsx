@@ -59,7 +59,7 @@ export function Director() {
   const frames = useRef<number[]>([]);
   const camVel = useRef({ y: 0, z: 0, x: 0 });
   const shaftReady = useRef(false);
-  const bootMix = useRef(-1);
+  const bootOut = useRef(-1);
 
   useFrame((_, rawDt) => {
     // the timeline runs on wall time so a slow frame rate cannot slow the
@@ -200,13 +200,14 @@ export function Director() {
     const breath = Math.sin(rite.t * 0.55) * 0.06 + rite.flow * 0.5;
     rite.breath = breath;
 
-    // 1 while the boot framing holds, easing to 0 over about a second once the
-    // ascent begins, so the crane's target, its pitch and its roll glide from
-    // the boot frame to the climb frame instead of switching on one frame.
-    // The first frame adopts the current state (deep links and debug jumps).
-    if (bootMix.current < 0) bootMix.current = boot ? 1 : 0;
-    bootMix.current += ((boot ? 1 : 0) - bootMix.current) * (1 - Math.exp(-2.6 * phys));
-    const bm = bootMix.current;
+    // 1 while the boot framing holds, then a smooth ease (zero speed at both
+    // ends) to 0 over 1.4 seconds once the ascent begins, so the crane's
+    // target, its pitch and its roll glide from the boot frame to the climb
+    // frame instead of switching on one frame. The first frame adopts the
+    // current state (deep links and debug jumps).
+    if (bootOut.current < 0) bootOut.current = boot ? 0 : 99;
+    bootOut.current = boot ? 0 : bootOut.current + phys;
+    const bm = 1 - smooth(0, 1.4, bootOut.current);
 
     const targetY = lerp(rite.altitude * SHAFT_HEIGHT, BOOT_CAMERA.position[1], bm);
     // the camera closes in at each in-shaft reveal so the product and
