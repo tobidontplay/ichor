@@ -996,7 +996,10 @@ const FRAG = /* glsl */ `
     // the thread glows a little on each beat, eases, then glows again
     if (uThread.x > 0.001){
       float isT = smoothstep(0.012, 0.0, fThread(p)) * (1.0 - isM);
-      vein += mix(cream, uHot, 0.5) * isT * (0.22 + 0.85 * uThread.y);
+      // deep molten amber at rest, warming toward cream at the top of the beat
+      vec3 tg = mix(uMolten * 1.6, mix(cream, uHot, 0.35), 0.25 + 0.45 * uThread.y);
+      vein = mix(vein, vein * vec3(1.0, 0.78, 0.5), isT * 0.6);
+      vein += tg * isT * (0.18 + 0.8 * uThread.y);
     }
     vein *= mix(vec3(1.0), uTint * 1.15, uTintAmt);
     // Act 2: the lenses carry their own heat. The chosen one burns hot amber,
