@@ -101,12 +101,15 @@ export function Middle() {
         const lead = card.current.querySelector<HTMLElement>("[data-product-lead]");
         const connector = card.current.querySelector<HTMLElement>("[data-product-connector]");
         const name = card.current.querySelector<HTMLElement>("[data-product-name]");
+        const description = card.current.querySelector<HTMLElement>("[data-product-description]");
         if (lead) lead.textContent = product.lead;
         if (connector) connector.textContent = product.connector;
         if (name) name.textContent = product.name;
+        if (description) description.textContent = product.description;
         if (lead) lead.style.opacity = String(smooth(0.02, 0.044, rite.altitude));
         if (connector) connector.style.opacity = String(smooth(0.044, 0.075, rite.altitude));
         if (name) name.style.opacity = String(m.productPresence);
+        if (description) description.style.opacity = String(m.productPresence);
       }
 
       // ---- the rect the slab occupies ----------------------------------
@@ -235,6 +238,7 @@ export function Middle() {
       if (wallCard.current) {
         const on = m.wallHit * (1 - m.work);
         wallCard.current.style.opacity = String(on);
+        wallCard.current.style.visibility = on > 0.02 ? "visible" : "hidden";
         wallCard.current.style.pointerEvents = m.wallFlow > 0.5 && on > 0.5 ? "auto" : "none";
         const ops = [1, m.wallHit, smooth(0.2, 1, m.wallHit), m.wallFlow, m.wallFlow];
         wallLines.current.forEach((el, i) => {
@@ -282,6 +286,10 @@ export function Middle() {
         <div data-product-lead />
         <div data-product-connector className="mt-2 text-white/60" />
         <div data-product-name className="mt-2 text-[22px] text-white/95" />
+        <div
+          data-product-description
+          className="mt-3 max-w-[18rem] text-[13px] leading-relaxed text-white/65"
+        />
       </div>
 
       {LEGACY_SPREADSHEET_ENABLED && (
@@ -545,6 +553,9 @@ export function Middle() {
                 <div className="mt-4 max-w-[320px] text-[clamp(24px,4vw,42px)] font-light leading-[1.02] tracking-[-0.04em] text-white">
                   A system that makes the next move visible.
                 </div>
+                <div className="mt-5 max-w-[330px] text-[13px] leading-relaxed text-white/55">
+                  {M.screen.description}
+                </div>
               </div>
               <svg viewBox="0 0 460 150" className="mt-8 h-auto w-full max-w-[480px]">
                 {[35, 75, 115].map((y) => (
@@ -584,8 +595,15 @@ export function Middle() {
       <div
         ref={wallCard}
         data-owner="project-copy"
-        className="absolute left-6 hidden rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md lg:left-[clamp(260px,24vw,420px)]"
-        style={{ top: "50%", marginTop: -100, width: 260, opacity: 0, ...sans }}
+        className="absolute left-6 rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md lg:left-[clamp(260px,24vw,420px)]"
+        style={{
+          top: "50%",
+          marginTop: -100,
+          width: 260,
+          opacity: 0,
+          visibility: "hidden",
+          ...sans,
+        }}
       >
         {[M.wall.tag, M.wall.rule, M.wall.data, M.wall.adapted].map((t, i) => (
           <div

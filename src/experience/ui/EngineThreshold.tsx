@@ -52,8 +52,11 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
         <p className="mt-6 max-w-[25rem] text-[clamp(1rem,1.5vw,1.35rem)] leading-[1.35] tracking-[-.02em] text-white/78">
           {engine.read}
         </p>
+        <p className="mt-4 max-w-[25rem] text-[14px] leading-relaxed text-white/58">
+          {engine.brief}
+        </p>
         <p className="mt-5 text-[12px] leading-relaxed tracking-[.08em] text-white/42">
-          Useful for {engine.uses.join(", ")}.
+          Useful for: {engine.uses.join(", ")}.
         </p>
         <button
           type="button"

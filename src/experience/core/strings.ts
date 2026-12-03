@@ -57,12 +57,15 @@ export const STRINGS = {
 
   /** Act 2 */
   choice: {
-    founder: { label: "FOUNDER", note: "I COMMISSION ENVIRONMENTS" },
-    engineer: { label: "ENGINEER", note: "I BUILD WITH THE FRAMEWORK" },
+    founder: { label: "FOUNDER", note: "I need Apotheosis Labs to build a digital experience." },
+    engineer: {
+      label: "ENGINEER",
+      note: "I build digital systems and want to work with the material.",
+    },
     scrollHint: "SCROLL TO ASCEND",
     /** the quiet line under the two lenses before a pick */
     leanHint: "MOVE TOWARD THE ONE THAT IS YOU",
-    sealedHint: (lens: string) => `SCROLL TO ASCEND : ${lens} LENS SEALED`,
+    sealedHint: (lens: string) => `SCROLL TO CONTINUE : ${lens} PATH SELECTED`,
   },
 
   /**
@@ -101,9 +104,24 @@ export const STRINGS = {
       colors: ["Gold", "Brown", "Black"],
     },
     products: [
-      { lead: "Ichor can be products", connector: "like....", name: "a shoe" },
-      { lead: "Ichor can be products", connector: "like....", name: "a bottle" },
-      { lead: "Ichor can be products", connector: "like....", name: "a ring" },
+      {
+        lead: "Ichor can be products",
+        connector: "like",
+        name: "a shoe",
+        description: "A product that changes as the material moves.",
+      },
+      {
+        lead: "Ichor can be products",
+        connector: "like",
+        name: "a bottle",
+        description: "A physical object with its own behavior and identity.",
+      },
+      {
+        lead: "Ichor can be products",
+        connector: "like",
+        name: "a ring",
+        description: "A small object made memorable through form, color, and motion.",
+      },
     ],
     mess: {
       tag: "WHAT MOST TEAMS START WITH",
@@ -112,6 +130,7 @@ export const STRINGS = {
     screen: {
       title: "Operating system",
       live: "Live system",
+      description: "A digital experience turns incoming signals into a clear next move.",
       kpis: ["Signal", "Throughput", "Response"],
       chart: "System response",
       table: "Active signals",
@@ -127,7 +146,7 @@ export const STRINGS = {
       added: "System updated",
     },
     wall: {
-      tag: "THE SYSTEM",
+      tag: "A DIGITAL EXPERIENCE IN USE",
       rule: "The system meets the work as it arrives.",
       data: "Signals enter. Decisions become visible.",
       adapted: "The interface makes the next move clear.",

@@ -35,8 +35,9 @@ export function EngineOrientation({
         <h2 className="mt-4 text-[clamp(2rem,6vw,4.6rem)] font-normal leading-none tracking-[-.06em] text-white">
           {engine.read}
         </h2>
+        <p className="mt-5 max-w-md text-base leading-relaxed text-white/70">{engine.brief}</p>
         <p className="mt-5 max-w-md text-sm leading-relaxed text-white/55">
-          Useful for {engine.uses.join(", ")}.
+          Useful for: {engine.uses.join(", ")}.
         </p>
         <div className="mt-7 flex gap-6">
           <button
