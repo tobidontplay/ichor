@@ -122,9 +122,6 @@ export const STRINGS = {
     rejected: (n: number) => `/ ${n} LINES REJECTED`,
   },
 
-  /** the Forge's product cycle, in the order the body carves them */
-  forgeProducts: ["SHOE", "BOTTLE", "RING"],
-
   /** the altitude ladder's fixed rungs (engine rungs come from engines.ts) */
   ladder: {
     summit: { label: "THE FORGE", note: "SUMMIT PLAYGROUND" },

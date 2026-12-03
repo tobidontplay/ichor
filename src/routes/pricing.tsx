@@ -3,7 +3,7 @@ import { CommercialShell } from "../components/site/CommercialShell";
 
 const TITLE = "Pricing | Apotheosis Labs";
 const DESCRIPTION =
-  "Two capabilities, three paths: license the framework, commission an environment, or retain the authors. Each engagement begins inside the story.";
+  "Three paths: license the framework, commission an environment, or retain the authors. Each engagement begins inside the story.";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -23,12 +23,12 @@ const TIERS = [
   {
     key: "license",
     name: "LICENSE",
-    unit: "ICHOR + TOMOGRAPHY RADAR",
+    unit: "ICHOR",
     price: "FROM $40K",
     term: "PER ENGAGEMENT",
-    line: "Both capabilities, source and all: the substance and the scan engine, mounted for one team.",
+    line: "Ichor, source and all: the substance, mounted for one team.",
     includes: [
-      "ICHOR + TOMOGRAPHY RADAR, FULLY MOUNTED",
+      "ICHOR, FULLY MOUNTED",
       "PRODUCT / INTERFACE / TERRAIN MORPHS ENABLED",
       "THE PRODUCT SCAN LENS AND THE SPATIAL LENSES",
       "DOCUMENTATION OF THE PHYSICS",
@@ -42,10 +42,9 @@ const TIERS = [
     unit: "A BUILD FOR YOUR DOMAIN",
     price: "BY SCOPE",
     term: "QUOTED AFTER THE RITE",
-    line: "A complete environment shaped around your data: Ichor bodies for your product, radar lenses named for your field, one shaft from void to afterimage.",
+    line: "A complete environment shaped around your data: Ichor bodies for your product, one shaft from void to afterimage.",
     includes: [
       "CAPABILITIES REAUTHORED FOR YOUR DATA",
-      "NEW RADAR LENSES NAMED FOR YOUR DOMAIN",
       "THE SHADERS TUNED TO YOUR FIELD",
       "A FULL RITE FROM VOID TO AFTERIMAGE",
       "ONGOING RESKIN AS THE DOMAIN MOVES",
@@ -73,7 +72,7 @@ function Pricing() {
   return (
     <CommercialShell
       title="THREE PATHS"
-      lede="The organism is the same for everyone: one shaft, two capabilities, one brief. The paths differ in how much of it becomes yours."
+      lede="The organism is the same for everyone: one shaft, one material, one brief. The paths differ in how much of it becomes yours."
     >
       <div className="grid gap-5 lg:grid-cols-3">
         {TIERS.map((t, i) => (

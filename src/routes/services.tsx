@@ -4,7 +4,7 @@ import { ENGINES } from "../experience/engines";
 
 const TITLE = "Services | Apotheosis Labs";
 const DESCRIPTION =
-  "Two capabilities: Ichor, a material that starts as liquid gold and adopts any form, and Tomography Radar, a scan engine that slices any subject at any depth. Commissioned environments for high stakes systems.";
+  "Ichor, a material that starts as liquid gold and adopts any form. Commissioned environments for high stakes systems.";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -20,22 +20,23 @@ export const Route = createFileRoute("/services")({
   component: Services,
 });
 
-/** one grounded case per capability, the same context the reveals carry */
+/** the grounded case, the same context the reveals carry */
 const CASES: Record<string, string> = {
   ichor:
-    "CASE / FOOTWEAR. A brand showed an unreleased sole construction before a single prototype was cut. The silhouette is Ichor; the layers inside are the radar's read.",
-  radar:
-    "CASE / LUXURY OBJECTS. A house mapped the internals of a sealed case without opening it. Outer material, stitching, hardware, all on the scan plane.",
+    "CASE / FOOTWEAR. A brand showed an unreleased sole construction before a single prototype was cut. The silhouette is Ichor.",
 };
+
+/** the climb carries Ichor only; the radar is off the path, so it is not offered here */
+const OFFERED = ENGINES.filter((e) => e.id === "ichor");
 
 function Services() {
   return (
     <CommercialShell
-      title="THE TWO CAPABILITIES"
-      lede="One material, one instrument. Ichor starts as liquid gold and changes color and form to fit the job. Tomography Radar slices any subject at any depth. The environments are not dashboards; they are physics."
+      title="THE CAPABILITY"
+      lede="One material. Ichor starts as liquid gold and changes color and form to fit the job. The environments are not dashboards; they are physics."
     >
-      <div className="grid gap-5 md:grid-cols-2">
-        {ENGINES.map((e) => (
+      <div className="grid max-w-2xl gap-5">
+        {OFFERED.map((e) => (
           <article
             key={e.id}
             className="relative flex flex-col border border-[color-mix(in_oklab,var(--ichor)_22%,transparent)] bg-[color-mix(in_oklab,var(--void)_72%,transparent)] p-6 backdrop-blur-md transition-colors hover:border-[color-mix(in_oklab,var(--ichor)_55%,transparent)]"
@@ -71,22 +72,10 @@ function Services() {
         ))}
       </div>
 
-      <div className="mt-10 border border-[color-mix(in_oklab,var(--ichor)_35%,transparent)] bg-[color-mix(in_oklab,var(--ichor)_4%,transparent)] p-6">
-        <div className="text-[9px] tracking-[0.3em] text-cyan-300/70">THE PAIR</div>
-        <h2 className="ichor-text mt-3 text-lg font-light tracking-[0.08em]">
-          PAIR ICHOR WITH TOMOGRAPHY RADAR FOR LAYERED PRODUCT INSPECTION.
-        </h2>
-        <p className="mt-3 max-w-2xl text-[11px] leading-relaxed tracking-[0.18em] text-instrument/70">
-          Book a build and the two arrive as one environment: the body you commission, and the
-          instrument that reads it. Product, interface and terrain morphs on one side; product scan
-          and spatial analysis on the other.
-        </p>
-      </div>
-
       <div className="mt-12 flex flex-col items-start gap-4">
         <p className="max-w-xl text-[11px] leading-relaxed tracking-[0.18em] text-instrument/70">
           Every engagement begins inside the story. You walk the shaft, pass the reveals, and play
-          with both capabilities in the Forge before you submit the brief. Nothing is described to
+          with Ichor in the Forge before you submit the brief. Nothing is described to
           you; it is built and shown.
         </p>
         <div className="flex flex-wrap gap-3">

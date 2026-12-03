@@ -1,13 +1,13 @@
 // The Forge control deck: the summit playground's DOM face. Preset chips
-// (PRODUCT / INTERFACE / TERRAIN) drive the sphere's morphs, a cycle button
-// hands one silhouette to the next, a slider morphs the UI panel between
+// (PRODUCT / INTERFACE / TERRAIN) drive the sphere's morphs (PRODUCT shows
+// the one shoe from the climb; there is no product cycle), a slider morphs
+// the UI panel between
 // button, card and input, and a vertical scan slider drives the miniature
 // radar plane. Below, the cold cyan question and the gold FORGE MY BRIEF
 // button that opens the brief terminal. Instrumentation cyan only; the gold
 // belongs to the body and the button.
 import { useEffect, useState } from "react";
 import { onPhase, rite, type Phase } from "../rite";
-import { PRODUCTS } from "../ichor/products";
 import { BriefTerminal } from "./BriefTerminal";
 
 const UI_LABELS = ["BUTTON", "CARD", "INPUT"];
@@ -18,7 +18,6 @@ const CHIP =
 export function ForgePanel() {
   const [phase, setPhase] = useState<Phase>(rite.phase);
   const [preset, setPreset] = useState(0);
-  const [cycle, setCycle] = useState(0);
   const [ui, setUi] = useState(0);
   const [briefOpen, setBriefOpen] = useState(false);
 
@@ -37,11 +36,9 @@ export function ForgePanel() {
 
   const pickPreset = (i: number) => {
     rite.forge = i;
+    // the product preset always carves the shoe (no cycle to other products)
+    rite.forgeCycle = 0;
     setPreset(i);
-  };
-  const nextCycle = () => {
-    rite.forgeCycle = (rite.forgeCycle + 1) % PRODUCTS.length;
-    setCycle(rite.forgeCycle);
   };
   const pickUi = (v: number) => {
     rite.forgeUi = v;
@@ -82,20 +79,6 @@ export function ForgePanel() {
 
       {/* context controls, right */}
       <div className="absolute right-6 top-1/2 flex -translate-y-1/2 flex-col items-end gap-5 md:right-10">
-        {preset === 0 && (
-          <div className="pointer-events-auto flex items-center gap-3">
-            <span className="text-[9px] tracking-[0.3em] text-instrument/60">
-              SILHOUETTE / {PRODUCTS[cycle]!.name}
-            </span>
-            <button
-              type="button"
-              onClick={nextCycle}
-              className="border border-instrument/30 px-3 py-2 text-[9px] tracking-[0.3em] text-instrument/85 transition-colors hover:border-instrument hover:text-instrument-bright"
-            >
-              CYCLE
-            </button>
-          </div>
-        )}
         {preset === 1 && (
           <div className="pointer-events-auto w-52">
             <div className="flex items-center justify-between text-[9px] tracking-[0.3em] text-instrument/60">
