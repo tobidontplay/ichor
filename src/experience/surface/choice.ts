@@ -32,8 +32,11 @@ export type LensState = {
 /** The lens geometry and heat for index 0 (founder) or 1 (engineer). */
 export function lensState(i: 0 | 1): LensState {
   const lens = LENSES[i]!;
-  const inChoice = rite.phase === "choice";
-  const rev = inChoice ? smooth(0, 1, rite.choiceReveal) : 0;
+  // the lenses belong to the choice, and stay drawn after a path is picked
+  // (through the phase change into the ascent) so they can finish pouring
+  // back into the column instead of being cut at the hand-off
+  const present = rite.phase === "choice" || rite.path !== null;
+  const rev = present ? smooth(0, 1, rite.choiceReveal) : 0;
   const chosen = rite.path === lens.id;
   const other = rite.path !== null && !chosen;
   const flare = chosen ? rite.choiceFlare : 0;
@@ -44,13 +47,15 @@ export function lensState(i: 0 | 1): LensState {
   const spread = bud * (1 - absorb);
   const bloom = rite.discBloom[i];
   const scale = (1 + bloom * 0.14) * (1 + flare * 0.1) * (1 - plat * 0.18);
-  const radius = LENS.radius * smooth(0.1, 0.7, rev) * (1 - absorb * 0.9) * scale;
+  // the last of the lens melts away on a ramp, never a hard zero
+  const melt = 1 - smooth(0.93, 1, absorb);
+  const radius = LENS.radius * smooth(0.1, 0.7, rev) * (1 - absorb * 0.9) * scale * melt;
   return {
     x: lens.side * LENS.reach * spread,
     y: LENS.y,
     // a hovered lens leans toward the visitor
     z: LENS.z * spread + bloom * 0.25 * (1 - absorb),
-    radius: absorb > 0.97 ? 0 : radius,
+    radius,
     heat: flare * 0.3 + bloom * 0.22 - plat * 0.55,
     glow: bloom * 0.45 + flare * 0.55,
     presence: clamp(rev * (1 - absorb)),

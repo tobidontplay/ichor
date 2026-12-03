@@ -39,7 +39,9 @@ export function driveBody() {
   s.tint = [1, 1, 1];
   s.tintAmount = 0;
   if (rite.path) {
-    const k = rite.phase === "choice" ? smooth(0, 1, rite.sealLock) : 1;
+    // the mark eases in with the seal and keeps easing through the hand-off
+    // into the ascent (the Director carries sealLock on to 1)
+    const k = smooth(0, 1, rite.sealLock);
     const mark = PATH_MARK[rite.path];
     s.temp = clamp(s.temp + mark.temp * k);
     s.tint = [mark.tint[0], mark.tint[1], mark.tint[2]];
@@ -97,14 +99,22 @@ export function driveBody() {
     l.radius = ls.radius;
     l.heat = ls.heat;
     l.glow = ls.glow;
-    tether = Math.max(tether, ls.radius > 0 ? 0.05 + (1 - Math.abs(ls.x) / LENS.reach) * 0.18 : 0);
+    // the tether lets go as its lens melts, on the lens radius, not a cut
+    tether = Math.max(
+      tether,
+      (0.05 + (1 - Math.abs(ls.x) / LENS.reach) * 0.18) * smooth(0, 0.03, ls.radius),
+    );
   }
   s.tether = tether;
   // the seal ring flares from the chosen lens and closes over the column
   // exactly as the seal locks, then dissolves
   const flare = smooth(0, 0.35, rite.sealLock);
-  const sealOn = rite.phase === "choice" && rite.path !== null && flare > 0.001;
-  s.seal.amount = sealOn ? 1 - smooth(0.45, 1.0, rite.sealLock) * 0.8 : 0;
+  // it is born from the lens (ramping in, not appearing), and thins out into
+  // the column after the hand-off instead of vanishing with the phase
+  const sealOn = rite.path !== null && flare > 0.001;
+  const sealBorn = smooth(0, 0.06, rite.sealLock);
+  const sealFade = 1 - smooth(0.9, 0.995, rite.sealLock);
+  s.seal.amount = sealOn ? (1 - smooth(0.45, 1.0, rite.sealLock) * 0.8) * sealBorn * sealFade : 0;
   s.seal.x = (rite.path === "founder" ? -LENS.reach : LENS.reach) * (1 - flare);
   s.seal.y = LENS.y;
   s.seal.radius = 0.55 * (0.2 + 1.25 * flare);

@@ -391,7 +391,9 @@ const FRAG = /* glsl */ `
   float fSeal(vec3 p){
     vec3 q = p - vec3(uSeal.x, uSeal.y, 0.06);
     vec2 t = vec2(length(q.xy) - uSeal.z, q.z);
-    return length(t) - max(0.035 * uSeal.z / 0.55, 0.012);
+    // the tube thins to nothing as the ring dissolves (amount stays above
+    // 0.12 for the whole seal, so only the dissolve and the birth change it)
+    return length(t) - max(0.035 * uSeal.z / 0.55, 0.012) * smoothstep(0.0, 0.12, uSeal.w);
   }
 
   // Act 3: a gate pool, the column spreading into a thin reservoir disc

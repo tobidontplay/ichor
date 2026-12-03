@@ -37,8 +37,11 @@ function LensHit({ index }: { index: 0 | 1 }) {
     const dy = _p.y - rite.py;
     const hovered = rite.hovered === hoverIndex && rite.path === null;
     const prox = clamp(smooth(0.45, 0.06, Math.hypot(dx, dy)) + (hovered ? 0.45 : 0));
-    const target = rite.phase === "choice" ? prox * s.presence : 0;
-    rite.discBloom[index] += (target - rite.discBloom[index]) * (1 - Math.exp(-8 * dt));
+    // after a pick the hover lets go gently (the lens is pouring back into the
+    // column), so the bloom eases out along with it
+    const target = rite.phase === "choice" || rite.path !== null ? prox * s.presence : 0;
+    const rate = rite.path !== null ? 4 : 8;
+    rite.discBloom[index] += (target - rite.discBloom[index]) * (1 - Math.exp(-rate * dt));
 
     // the DOM label sits just under the lens rim, in CSS pixels
     _p.set(s.x, s.y - Math.max(s.radius, 0.2) - 0.22, s.z).project(cam);

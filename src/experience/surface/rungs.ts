@@ -10,7 +10,9 @@ export function ascentPresence(): number {
     case "summit":
     case "offering":
     case "afterimage":
-      return 1;
+      // after a live seal the climb features keep rising on the same ramp
+      // the choice began, so the hand-off is not a step
+      return rite.path ? smooth(0.3, 1, rite.sealLock) : 1;
     case "choice":
       return rite.path ? smooth(0.3, 1, rite.sealLock) : 0;
     default:

@@ -13,6 +13,9 @@ export function CursorProbe() {
   const probe = useRef<HTMLDivElement>(null);
   const trail = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
+  // the hover boost lets go on an ease, so the probe never drops when the
+  // lens it rested on is sealed and the hover clears
+  const hov = useRef(0);
 
   useFrame(() => {
     const tx = rite.px * window.innerWidth * 0.5 + window.innerWidth * 0.5;
@@ -24,7 +27,9 @@ export function CursorProbe() {
     // the probe only answers a hand: until the visitor moves the pointer the
     // void stays unmarked (no gold dot waiting at the frame center)
     const hidden = HIDDEN_PHASES.has(rite.phase) || !pointer.hasMoved;
-    const opacity = hidden ? 0 : 0.6 + rite.nearSeal * 0.9 + rite.hovered * 0.6;
+    const h = hov.current;
+    hov.current = rite.hovered > h ? rite.hovered : h + (rite.hovered - h) * 0.12;
+    const opacity = hidden ? 0 : 0.6 + rite.nearSeal * 0.9 + hov.current * 0.6;
 
     // Inside the Tomography Radar the gold dot is lost over the gold terrain
     // and gold UI, so there (and only there) the probe becomes a cyan ring

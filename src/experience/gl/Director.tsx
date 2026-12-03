@@ -9,6 +9,8 @@ import { driveBody } from "../surface/drive";
 import { coalesceAt, scaleT } from "../surface/act1";
 import { RES_SCALE } from "./resolution";
 
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
 // The director owns the clock, the timeline, the crane, and the shaft.
 // Every other component only reads the store.
 export function Director() {
@@ -57,6 +59,7 @@ export function Director() {
   const frames = useRef<number[]>([]);
   const camVel = useRef({ y: 0, z: 0, x: 0 });
   const shaftReady = useRef(false);
+  const bootMix = useRef(-1);
 
   useFrame((_, rawDt) => {
     // the timeline runs on wall time so a slow frame rate cannot slow the
@@ -126,6 +129,20 @@ export function Director() {
       }
     }
 
+    // a live pick keeps pouring after the hand-off into the ascent: the seal
+    // and the flare carry on to 1 on their own curves, so the lenses, the
+    // ring and the path mark finish melting into the column rather than
+    // freezing (and then cutting) at the phase change
+    if (
+      rite.path &&
+      rite.phase !== "choice" &&
+      rite.phase !== "void" &&
+      rite.phase !== "coalesce"
+    ) {
+      rite.sealLock = expo(rite.sealLock, 1, 1.6, tl);
+      rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, tl);
+    }
+
     // ---- ascent physics: stepped on the shared DOM clock so the shaft and the
     // membrane keep easing even while this canvas is paused inside an engine ---
     rite.flow = expo(rite.flow, clamp(Math.abs(shaft.velocity) * 2.4), 6, tl);
@@ -183,7 +200,15 @@ export function Director() {
     const breath = Math.sin(rite.t * 0.55) * 0.06 + rite.flow * 0.5;
     rite.breath = breath;
 
-    const targetY = boot ? BOOT_CAMERA.position[1] : rite.altitude * SHAFT_HEIGHT;
+    // 1 while the boot framing holds, easing to 0 over about a second once the
+    // ascent begins, so the crane's target, its pitch and its roll glide from
+    // the boot frame to the climb frame instead of switching on one frame.
+    // The first frame adopts the current state (deep links and debug jumps).
+    if (bootMix.current < 0) bootMix.current = boot ? 1 : 0;
+    bootMix.current += ((boot ? 1 : 0) - bootMix.current) * (1 - Math.exp(-2.6 * phys));
+    const bm = bootMix.current;
+
+    const targetY = lerp(rite.altitude * SHAFT_HEIGHT, BOOT_CAMERA.position[1], bm);
     // the camera closes in at each in-shaft reveal so the product and
     // interface morphs fill the frame; the reveal bodies ride the crane, so
     // the camera holds close and stays level across each whole reveal window
@@ -192,19 +217,18 @@ export function Director() {
     const reveal = Math.max(prodGate, ifaceGate);
     const revealPush = reveal * 1.4;
     const revealLook = reveal;
-    const targetZ = boot
-      ? BOOT_CAMERA.position[2]
-      : Math.max(
-          2.4,
-          5.0 -
-            rite.flow * 0.85 -
-            rite.membrane * 2.1 +
-            rite.spiral * 0.6 -
-            rite.offering * 1.0 -
-            revealPush,
-        );
+    const ascentZ = Math.max(
+      2.4,
+      5.0 -
+        rite.flow * 0.85 -
+        rite.membrane * 2.1 +
+        rite.spiral * 0.6 -
+        rite.offering * 1.0 -
+        revealPush,
+    );
+    const targetZ = lerp(ascentZ, BOOT_CAMERA.position[2], bm);
     // Acts 0 to 2 hold the camera still: no pointer parallax during the birth
-    const targetX = boot ? 0 : rite.px * 0.34;
+    const targetX = rite.px * 0.34 * (1 - bm);
 
     const [cy, cvy] = spring(camera.position.y, camVel.current.y, targetY, 55, 12, phys);
     const [cz, cvz] = spring(camera.position.z, camVel.current.z, targetZ, 26, 9, phys);
@@ -221,15 +245,15 @@ export function Director() {
 
     // the reveal bodies bloom at the camera's own level, so the look target
     // drops out of its upward pitch while they are present, framing the form
-    const look = new THREE.Vector3(
-      rite.px * 0.25,
-      boot
-        ? BOOT_CAMERA.lookAt[1]
-        : camera.position.y + 1.6 + rite.spiral * 1.2 + rite.offering * 1.4 - revealLook * 1.3,
-      0,
-    );
+    const ascentLookY =
+      camera.position.y + 1.6 + rite.spiral * 1.2 + rite.offering * 1.4 - revealLook * 1.3;
+    const look = new THREE.Vector3(rite.px * 0.25, lerp(ascentLookY, BOOT_CAMERA.lookAt[1], bm), 0);
     camera.lookAt(look);
-    if (!boot) camera.rotation.z = -rite.px * 0.02 + Math.sin(rite.t * 0.21) * 0.004;
+    camera.rotation.z = lerp(
+      -rite.px * 0.02 + Math.sin(rite.t * 0.21) * 0.004,
+      camera.rotation.z,
+      bm,
+    );
     if ("fov" in camera) {
       const cam = camera as THREE.PerspectiveCamera;
       const fov = 42 + rite.flow * 5 + rite.membrane * 6 - rite.spiral * 2 + rite.offering * 8;

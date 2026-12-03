@@ -12,6 +12,7 @@ const SEGS = 6;
 
 export function Tendrils() {
   const group = useRef<THREE.Group>(null);
+  const nearEase = useRef(-1);
 
   const geometry = useMemo(() => {
     const pos = new Float32Array(TENDRILS * (SEGS + 1) * 3);
@@ -96,7 +97,12 @@ export function Tendrils() {
     const summitFade = 1 - rite.spiral * 0.92;
     const born = rite.bootDone > 0.4 ? 1 : 0;
     const near = rite.phase === "ascent" || rite.phase === "summit" ? 1 : 0;
-    u.uAlpha.value = born * near * summitFade;
+    // rise out of the column with the climb instead of switching on at the
+    // hand-off from the choice (the first frame adopts the current state, so
+    // a deep link or a debug jump is not delayed)
+    if (nearEase.current < 0) nearEase.current = near;
+    nearEase.current += (near - nearEase.current) * (1 - Math.exp(-1.4 * rite.dt));
+    u.uAlpha.value = born * nearEase.current * summitFade;
     if (g) g.visible = u.uAlpha.value > 0.001;
   });
 

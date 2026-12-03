@@ -22,6 +22,9 @@ export function Instrument() {
   const sealOut = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLDivElement>(null);
+  const hintText = useRef("");
+  const hintOp = useRef(0);
+  const hintAt = useRef(0);
   const prompt = useRef<HTMLDivElement>(null);
   const lensOut = useRef<HTMLSpanElement>(null);
   const lensName = useRef<HTMLSpanElement>(null);
@@ -72,6 +75,10 @@ export function Instrument() {
       if (lensOut.current) {
         const on = rite.path !== null && (rite.phase !== "choice" || rite.sealLock > 0.5);
         lensOut.current.style.display = on ? "inline" : "none";
+        // the readout fades in as the seal takes hold rather than appearing
+        lensOut.current.style.opacity = String(
+          rite.phase === "choice" ? smooth(0.5, 0.85, rite.sealLock) : 1,
+        );
         if (on && lensName.current && rite.path)
           lensName.current.textContent = LENS_LABEL[rite.path];
       }
@@ -112,15 +119,40 @@ export function Instrument() {
       if (prompt.current) prompt.current.style.opacity = String(1 - rite.hudIn);
 
       if (hint.current) {
+        // the hint's words never change; when they must swap (the sealed line
+        // hands over to the plain scroll line) the old text fades out, the
+        // text swaps while it is invisible, and the new text fades in
+        let want: string;
+        let wantOp: number;
         if (rite.phase === "choice" && rite.path) {
-          hint.current.textContent = STRINGS.choice.sealedHint(LENS_LABEL[rite.path]);
-          hint.current.style.opacity = String(clamp(rite.sealLock * 1.5));
+          want = STRINGS.choice.sealedHint(LENS_LABEL[rite.path]);
+          wantOp = clamp(rite.sealLock * 1.5);
         } else {
-          hint.current.textContent = STRINGS.choice.scrollHint;
-          hint.current.style.opacity = String(
-            rite.phase === "ascent" && rite.altitude < 0.04 ? clamp(rite.bootDone * 1.2) : 0,
-          );
+          want = STRINGS.choice.scrollHint;
+          wantOp = rite.phase === "ascent" && rite.altitude < 0.04 ? clamp(rite.bootDone * 1.2) : 0;
         }
+        const now = performance.now();
+        const dtMs = Math.min(100, now - hintAt.current);
+        hintAt.current = now;
+        const k = 1 - Math.exp(-dtMs / 140);
+        if (hintText.current !== want && hintText.current !== "") {
+          hintOp.current += (0 - hintOp.current) * k;
+          if (hintOp.current < 0.03) {
+            hintText.current = want;
+            hint.current.textContent = want;
+            hintOp.current = 0;
+          }
+        } else {
+          if (hintText.current === "") {
+            hintText.current = want;
+            hint.current.textContent = want;
+          }
+          // a hint that is up follows its target on a short ease; a hint
+          // coming from nothing simply tracks the target
+          hintOp.current += (wantOp - hintOp.current) * k;
+          if (Math.abs(wantOp - hintOp.current) < 0.002) hintOp.current = wantOp;
+        }
+        hint.current.style.opacity = String(hintOp.current);
       }
     };
     raf = requestAnimationFrame(tick);
