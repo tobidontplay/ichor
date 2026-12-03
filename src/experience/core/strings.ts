@@ -11,11 +11,11 @@ export const STRINGS = {
       "A cinematic WebGL demonstration. Watch Ichor take the shape of products, interfaces and terrain, scan a subject layer by layer, and forge your brief at the summit.",
   },
 
-  /** Act 0: the only glyphs the void ever shows */
   /** Act 1: the word carved into the slab, one letter at a time */
   wordmark: "APOTHEOSIS",
 
-  voidPrompt: "CLICK TO QUICKEN THE RITE",
+  /** Act 0: the few words under the beating thread, after a beat */
+  voidPrompt: "SCROLL TO GATHER",
 
   /** Act 1: the system lines the gold etches, left to right, in order */
   systemLines: [
