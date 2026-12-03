@@ -197,7 +197,10 @@ const MINI_SCAN = /* glsl */ `
     // frame ticks
     float tick = step(0.85, mod(p.x * 14.0 + 0.5, 1.0));
     col += vec3(0.3, 0.85, 0.95) * tick * edge * 0.12;
-    gl_FragColor = vec4(col * uFade, 1.0);
+    // outside the oval the plane is clear, not a dark card: the scan band
+    // still reads faintly past the rim so the slice keeps its instrument
+    float a = max(edge, (band + line) * 0.6 * smoothstep(0.62, 0.5, abs(p.x)));
+    gl_FragColor = vec4(col * uFade, a * uFade);
   }
 `;
 
@@ -206,6 +209,8 @@ function MiniScan() {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
         uniforms: {
           uTime: { value: 0 },
           uSlice: { value: 0.5 },

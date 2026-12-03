@@ -112,8 +112,8 @@ export function Middle() {
       const place = (el: HTMLElement) => {
         el.style.left = `${r.x}px`;
         el.style.top = `${r.y}px`;
-        el.style.width = `${W}px`;
-        el.style.height = `${H}px`;
+        el.style.width = `${Math.max(1, r.w)}px`;
+        el.style.height = `${Math.max(1, r.h)}px`;
         el.style.transformOrigin = "0 0";
       };
 
@@ -124,6 +124,8 @@ export function Middle() {
         // it is drawn in toward the column (the slab's left edge), squeezed
         // and warmed to gold as it goes
         mess.current.style.opacity = String(m.mess);
+        mess.current.style.width = `${W}px`;
+        mess.current.style.height = `${H}px`;
         mess.current.style.transform = `scale(${s}) translate(${-sw * 60}px, ${sw * 40}px) rotate(${-2.2 * (1 - sw)}deg) scale(${1 - sw * 0.75}, ${1 - sw * 0.45})`;
         mess.current.style.filter = `sepia(${sw}) saturate(${1 + sw * 2}) blur(${sw * 3}px)`;
       }
@@ -132,7 +134,7 @@ export function Middle() {
       if (screen.current && scaler.current) {
         place(screen.current);
         // it pours out of the body from its left edge
-        const pour = smooth(0.15, 1, m.clean);
+        const pour = smooth(0.05, 0.8, m.clean);
         const shown = m.screen * smooth(0, 0.25, m.clean);
         screen.current.style.opacity = String(shown);
         screen.current.style.clipPath = `inset(-40px ${(1 - pour) * 100}% -40px 0 round 14px)`;
@@ -250,7 +252,7 @@ export function Middle() {
   return (
     <div
       ref={root}
-      className="pointer-events-none fixed inset-0 z-[9] select-none"
+      className="pointer-events-none fixed inset-0 z-[12] select-none"
       style={{ display: "none" }}
     >
       {/* the product page beside the shoe */}

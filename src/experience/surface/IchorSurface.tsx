@@ -1005,7 +1005,8 @@ const FRAG = /* glsl */ `
     vein *= 0.82 + 0.3 * surge;
     // broad darker amber pools drift up through the cream, as in a poured melt
     float pool = smoothstep(0.15, 0.75, 0.5 + 0.5 * vnoise(vec3(ang * 4.5, u * 0.55, 8.0)));
-    vein = mix(vein, vein * vec3(0.78, 0.6, 0.42), pool * 0.6 * thick);
+    // (softened: at full strength these pools read as dark wood grain)
+    vein = mix(vein, vein * vec3(0.84, 0.7, 0.52), pool * 0.35 * thick);
     // the molten core fills the middle, so the column reads thick, not hollow
     vein += uMolten * (0.08 + 0.12 * surge) * pow(ndv, 1.4);
     // one broad soft sheen in place of the narrow mirror strips
@@ -1022,11 +1023,13 @@ const FRAG = /* glsl */ `
       vec2 wq = qc + 0.3 * vec2(vnoise(vec3(qc * 2.6, u * 0.35)), vnoise(vec3(qc * 2.6 + 9.0, u * 0.35)));
       float b1 = vnoise(vec3(wq * 2.2, u * 0.3 + 3.0));
       float b2 = vnoise(vec3(wq * 5.5, (u + uTime * 0.13) * 0.55));
-      float b3 = vnoise(vec3(wq * 15.0, (u - uTime * 0.06) * 1.1 + 5.0));
+      // the fine layer is kept short along the flow, so it reads as molten
+      // flecks rather than long dark grain lines
+      float b3 = vnoise(vec3(wq * 11.0, (u - uTime * 0.06) * 2.6 + 5.0));
       float sv = clamp(0.5 + b1 * 1.5 + b2 * 1.1 + b3 * 0.7, 0.0, 1.0);
       sv = smoothstep(0.12, 0.88, sv);
       // darker, richer amber in the troughs, brighter gold on the crests
-      vec3 live = mix(vec3(0.4, 0.2, 0.07), vec3(1.1, 0.9, 0.64), sv);
+      vec3 live = mix(vec3(0.6, 0.36, 0.14), vec3(1.08, 0.9, 0.64), sv);
       // the flanks fall away into deep amber, so the body has weight
       float flank = mix(1.0, 0.55 + 0.45 * smoothstep(0.1, 0.7, ndv), liveW);
       vein *= mix(vec3(1.0), live, liveW) * flank;
