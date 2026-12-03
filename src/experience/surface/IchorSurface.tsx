@@ -1,5 +1,6 @@
 // The Ichor body renderer. One proxy cylinder, one raymarched SDF, one
 // material. See surface.ts for the architecture and the form fields.
+import { MARCH_RELAX } from "../gl/march";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -224,6 +225,7 @@ const FRAG = /* glsl */ `
   uniform float uTime, uBirth, uPolish, uTemp, uFlow, uGlow, uRadius, uFade, uTintAmt;
   uniform float uFlowSpeed, uBottom, uTop, uBoundR;
   uniform float uReach;       // radius around the axis holding every active form
+  uniform float uRelax;       // 1: near-full steps far from every surface (opt-in)
   uniform float uColR;        // the column's widest possible radius this frame
   uniform vec4 uW;            // column, sphere, ring, panel
   uniform vec3 uAnchor, uTint;
@@ -847,7 +849,7 @@ const FRAG = /* glsl */ `
       p = ro + rd * t;
       float d = map(p);
       if (d < 0.0008 * t){ hit = true; break; }
-      t += d * 0.7;
+      t += d * (uRelax > 0.5 && d > 0.3 ? 0.95 : 0.7);
       if (t > tEnd) break;
     }
     if (!hit) discard;
@@ -1096,6 +1098,7 @@ export function IchorSurface() {
           uTop: { value: BODY.columnTop },
           uBoundR: { value: BOUND_R },
           uReach: { value: BOUND_R },
+          uRelax: { value: MARCH_RELAX },
           uColR: { value: 1 },
           uW: { value: new THREE.Vector4(1, 0, 0, 0) },
           uAnchor: { value: new THREE.Vector3() },
