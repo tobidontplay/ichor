@@ -292,7 +292,13 @@ export function Instrument() {
       </div>
 
       {(phase === "ascent" || phase === "choice") && (
-        <div ref={hint} className="absolute inset-x-0 bottom-24 text-center opacity-0">
+        <div
+          ref={hint}
+          className="absolute inset-x-0 bottom-24 text-center text-[#d62f3d] opacity-0"
+          style={{
+            textShadow: "0 2px 0 #000, 0 0 12px rgba(0,0,0,.95), 0 0 24px rgba(214,47,61,.28)",
+          }}
+        >
           {STRINGS.choice.scrollHint}
         </div>
       )}

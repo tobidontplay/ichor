@@ -102,6 +102,9 @@ export function Middle() {
         if (lead) lead.textContent = product.lead;
         if (connector) connector.textContent = product.connector;
         if (name) name.textContent = product.name;
+        if (lead) lead.style.opacity = String(smooth(0.02, 0.044, rite.altitude));
+        if (connector) connector.style.opacity = String(smooth(0.044, 0.075, rite.altitude));
+        if (name) name.style.opacity = String(m.productPresence);
       }
 
       // ---- the rect the slab occupies ----------------------------------

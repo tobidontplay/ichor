@@ -2,9 +2,10 @@
 
 Proof that features work. One row per verification event.
 
-| Date | Feature | Tests | Manual | Opinion | Verified By | Notes |
-|------|---------|-------|--------|---------|-------------|-------|
-| 2026-12-03 | Product vein cycle, summit surface, automated shader cache key | blocked: `bun` is not installed | pending: browser scroll capture still needed | pending | Codex | `tsc`, targeted ESLint, and production build pass. Product windows now cover shoe, bottle, and ring with scroll-driven separation and color walks. |
+| Date       | Feature                                                        | Tests                           | Manual                                                                    | Opinion | Verified By | Notes                                                                                                                                                        |
+| ---------- | -------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-03 | Product vein cycle, summit surface, automated shader cache key | blocked: `bun` is not installed | pending: browser scroll capture still needed                              | pending | Codex       | `tsc`, targeted ESLint, and production build pass. Product windows now cover shoe, bottle, and ring with scroll-driven separation and color walks.           |
+| 2026-12-03 | Cinematic summit offer and checkout handoff                    | blocked: `bun` is not installed | pending: local server/browser unavailable; production checkout URLs unset | pending | Codex       | TypeScript, targeted ESLint, and production build pass. Summit now has explicit license, commission, and retain paths; provider URLs are environment-backed. |
 
 Rules:
 
