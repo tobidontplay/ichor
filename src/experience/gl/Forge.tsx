@@ -110,10 +110,15 @@ function ForgeDisk() {
             float heat = 0.6 + uHeat * 0.5 + uOffering * 1.1;
             vec3 body = ichor(0.52, 0.28) * (0.4 + streaks * 0.6) * heat;
             // the inner edge burns white-hot only at the taking
-            float inner = smoothstep(ri + 0.12, ri, r);
+            float inner = smoothstep(ri + 0.12, ri, r) * smoothstep(ri - 0.15, ri, r);
             body = mix(body, vec3(1.0, 0.95, 0.8), inner * uOffering * (0.6 + uHeat * 0.4));
             float outer = smoothstep(1.0, 0.7, r);
             body *= outer;
+            // inside the ring the light falls off softly to a dim warm floor
+            // instead of stopping at a hard edge, so the hole never reads as
+            // a black disc (or a black wedge) cut out of the halo
+            float hole = smoothstep(ri - 0.3, ri + 0.04, r);
+            body *= mix(0.3, 1.0, hole);
             gl_FragColor = vec4(body, 1.0);
           }
         `,
@@ -161,7 +166,7 @@ function ForgeDisk() {
       visible={false}
     >
       <mesh material={mat} frustumCulled={false}>
-        <ringGeometry args={[DISK_INNER, DISK_OUTER, 180, 4]} />
+        <ringGeometry args={[0.02, DISK_OUTER, 180, 8]} />
       </mesh>
     </group>
   );
