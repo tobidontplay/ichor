@@ -1013,20 +1013,16 @@ const FRAG = /* glsl */ `
     u = mix(u, p.x - uTime * 0.25, isB);
     // a slow current of light travelling up inside the gold
     float surge = 0.5 + 0.5 * sin(u * 1.1 + 0.9 * vnoise(vec3(ang * 0.5, u * 0.3, 1.0)));
-    // fine streaming fibres along the flow, like the previous build's vein
-    float fib = 0.5 + 0.5 * vnoise(vec3(ang * 13.0, u * 0.35, 2.0));
-    float fib2 = 0.5 + 0.5 * vnoise(vec3(ang * 34.0, u * 0.9, 5.0));
-    float tex = mix(0.55, 1.2, smoothstep(0.2, 0.8, fib * 0.6 + fib2 * 0.4));
-    // the birth body is a smooth melt, not a grained plank
-    tex = mix(tex, 1.0, 0.55 * isB);
+    // no streaming fibres: long dark fibre lines along the flow read as
+    // wood grain, so the gold carries an even body here and its life comes
+    // from the surge above and the living blotches and flecks below
+    float tex = 1.0;
     float thick = smoothstep(0.0, 0.8, ndv);
     vec3 cream = mix(uVeinCream, uHot, smoothstep(0.55, 1.0, uTemp) * 0.6);
     vec3 vein = mix(uVeinDeep, cream, thick) * (0.55 + 0.45 * thick) * tex;
     vein *= 0.82 + 0.3 * surge;
-    // broad darker amber pools drift up through the cream, as in a poured melt
-    float pool = smoothstep(0.15, 0.75, 0.5 + 0.5 * vnoise(vec3(ang * 4.5, u * 0.55, 8.0)));
-    // (softened: at full strength these pools read as dark wood grain)
-    vein = mix(vein, vein * vec3(0.84, 0.7, 0.52), pool * 0.35 * thick);
+    // (the darker amber pools that drifted up the cream are gone: even
+    // softened they read as wood grain on the column and at the Forge)
     // the molten core fills the middle, so the column reads thick, not hollow
     vein += uMolten * (0.08 + 0.12 * surge) * pow(ndv, 1.4);
     // one broad soft sheen in place of the narrow mirror strips

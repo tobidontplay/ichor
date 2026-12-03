@@ -44,7 +44,9 @@ function ForgePool() {
   // (a black wedge cut out of the gold halo); it fades in as the camera
   // rises to its rim instead
   const camY = useRef(-1e9);
-  const fade = useCallback(() => smooth(-0.9, 0.5, camY.current - (FORGE_Y - 2.4)), []);
+  // (it now waits until the camera is level with the rim: a half-faded pool
+  // seen from just below still drew a dark flat face across the seed bulb)
+  const fade = useCallback(() => smooth(-0.1, 0.7, camY.current - (FORGE_Y - 2.4)), []);
 
   useFrame((state) => {
     camY.current = state.camera.position.y;
@@ -106,7 +108,12 @@ function ForgeDisk() {
             float r = clamp(length(vPos.xy) / uOuterR, 0.0, 1.0);
             float ri = ${DISK_INNER} / uOuterR;
             float spin = uTime * (0.3 + uHeat * 0.6 + uOffering * 2.4);
-            float streaks = 0.6 + 0.4 * sin(spin * 2.0 + vPos.x * 18.0 + vPos.y * 14.0);
+            // the light swirls in curved arms around the singularity; the old
+            // straight parallel bands read as wooden slats behind the shoe
+            float ang = atan(vPos.y, vPos.x);
+            float rr = length(vPos.xy);
+            float arm = sin(ang * 5.0 - spin * 2.0 + rr * 4.5 + 1.6 * sin(ang * 2.0 + rr * 2.2 - spin * 0.7));
+            float streaks = 0.72 + 0.28 * arm;
             float heat = 0.6 + uHeat * 0.5 + uOffering * 1.1;
             vec3 body = ichor(0.52, 0.28) * (0.4 + streaks * 0.6) * heat;
             // the inner edge burns white-hot only at the taking
