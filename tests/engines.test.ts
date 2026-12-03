@@ -12,8 +12,8 @@ import {
 import { THRESHOLDS } from "../src/experience/rite";
 
 describe("engine registry", () => {
-  test("the four engines have a stable order and reachable altitudes", () => {
-    expect(ENGINES.map((e) => e.id)).toEqual(["prism", "mercury", "radar", "vault"]);
+  test("the three engines have a stable order and reachable altitudes", () => {
+    expect(ENGINES.map((e) => e.id)).toEqual(["mercury", "radar", "vault"]);
     expect(ENGINES).toHaveLength(4);
     expect(ENGINES.every((e) => e.onPath && e.hasInterior)).toBe(true);
     expect(ENGINES.map((e) => e.altitude)).toEqual([0.18, 0.36, 0.54, 0.72]);

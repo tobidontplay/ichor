@@ -23,16 +23,12 @@ import { EngineOrientation } from "./ui/EngineOrientation";
 const Radar = lazy(() =>
   import("@/experience/engines/radar/terminal").then((m) => ({ default: m.Terminal })),
 );
-const Prism = lazy(() =>
-  import("@/experience/engines/prism/PrismStage").then((m) => ({ default: m.PrismStage })),
-);
 const Mercury = lazy(() => import("@/experience/engines/mercury/MercuryMount"));
 const Vault = lazy(() =>
   import("@/experience/engines/vault/VaultStage").then((m) => ({ default: m.VaultStage })),
 );
 
 const MOUNTS: Record<string, React.LazyExoticComponent<() => ReactNode>> = {
-  prism: Prism,
   mercury: Mercury,
   radar: Radar,
   vault: Vault,
@@ -121,7 +117,7 @@ export function EngineInterior() {
     // subject, and crossing SPATIAL_PLUNGE hands the lens to the terrain acts.
     // When the visitor is parked (no plunge motion) the instrument's own
     // depth slider stays in control.
-    if (i === 2) {
+    if (i === 1) {
       const s = useApotheosis.getState();
       // every fresh entry opens with the scan plane at a lit depth, so the
       // lattice reads gold instead of a dormant black, until the plunge moves it
@@ -144,7 +140,7 @@ export function EngineInterior() {
     }
 
     // the engine content only resolves once the membrane is fully stretched
-    const inInterior = rite.insideEngine === 1 || rite.plunge > 0.6;
+    const inInterior = rite.insideEngine >= 0 || rite.plunge > 0.6;
     const shouldResolve = resolvedRef.current ? p > 0.02 : inInterior || p > 0.6;
     resolvedRef.current = shouldResolve;
     if (shouldResolve !== resolved) setResolved(shouldResolve);
@@ -217,13 +213,11 @@ export function EngineInterior() {
         className="absolute inset-0"
         style={{
           background:
-            engine?.id === "prism"
-              ? "radial-gradient(110% 90% at 50% 45%, rgba(16,34,46,0.98), rgba(8,12,17,0.98) 65%, rgba(2,2,4,1))"
-              : engine?.id === "mercury"
-                ? "radial-gradient(120% 90% at 50% 50%, rgba(255,176,84,0.96), rgba(199,123,34,0.6) 50%, rgba(120,70,20,0.55) 82%)"
-                : engine?.id === "radar"
-                  ? "radial-gradient(110% 90% at 50% 50%, rgba(12,25,20,0.98), rgba(5,10,9,0.98) 68%, rgba(2,2,4,1))"
-                  : "radial-gradient(110% 90% at 50% 50%, rgba(32,16,13,0.98), rgba(8,5,5,0.98) 64%, rgba(2,2,4,1))",
+            engine?.id === "mercury"
+              ? "radial-gradient(120% 90% at 50% 50%, rgba(255,176,84,0.96), rgba(199,123,34,0.6) 50%, rgba(120,70,20,0.55) 82%)"
+              : engine?.id === "radar"
+                ? "radial-gradient(110% 90% at 50% 50%, rgba(12,25,20,0.98), rgba(5,10,9,0.98) 68%, rgba(2,2,4,1))"
+                : "radial-gradient(110% 90% at 50% 50%, rgba(32,16,13,0.98), rgba(8,5,5,0.98) 64%, rgba(2,2,4,1))",
         }}
       />
       {engine && live && resolved && (

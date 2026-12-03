@@ -34,6 +34,10 @@ export function SummitCommerce() {
   const artwork = useRef<HTMLDivElement>(null);
   const vein = useRef<SVGPathElement>(null);
   const wordmark = useRef<SVGGElement>(null);
+  const branches = useRef<SVGGElement>(null);
+  const flash = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const action = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<View>("art");
   const [selected, setSelected] = useState<CommercialPath>("commission");
   const [busy, setBusy] = useState(false);
@@ -50,12 +54,31 @@ export function SummitCommerce() {
       root.current.style.pointerEvents = arrival > 0.8 ? "auto" : "none";
       if (artwork.current)
         artwork.current.style.transform = `translate3d(${rite.px * 2}px, ${rite.py * 1.5}px, 0)`;
+      const launch = smooth(0.02, 0.28, arrival);
+      const settle = smooth(0.28, 0.72, arrival);
+      const rupture = smooth(0.08, 0.22, arrival) * (1 - smooth(0.22, 0.42, arrival));
       if (vein.current)
-        vein.current.style.transform = `translate(${rite.px * 3}px, ${rite.py * 2}px)`;
+        vein.current.style.transform = `translate(${rite.px * 3}px, ${rite.py * 2}px) scaleX(${1 + rupture * 0.9})`;
+      if (branches.current) {
+        branches.current.style.opacity = String(rupture * 1.2 + settle * 0.22);
+        branches.current.style.transform = `translateY(${(1 - launch) * 42}px) scale(${0.72 + launch * 0.28})`;
+      }
+      if (flash.current) {
+        flash.current.style.opacity = String(Math.max(0, Math.min(1, rupture * 0.9)));
+        flash.current.style.transform = `scale(${1 + rupture * 1.8})`;
+      }
       if (wordmark.current) {
         const pulse = 1 + Math.sin(performance.now() * 0.0018) * 0.012;
-        wordmark.current.style.transform = `scale(${pulse})`;
+        const reveal = smooth(0.2, 0.58, arrival);
+        wordmark.current.style.opacity = String(reveal);
+        wordmark.current.style.transform = `scale(${(0.84 + reveal * 0.16) * pulse})`;
         wordmark.current.style.transformOrigin = "600px 322px";
+      }
+      if (copy.current) copy.current.style.opacity = String(settle);
+      if (action.current) {
+        action.current.style.opacity = String(settle);
+        action.current.style.transform = `translateY(${(1 - settle) * 16}px)`;
+        action.current.style.pointerEvents = settle > 0.75 ? "auto" : "none";
       }
     };
     raf = requestAnimationFrame(tick);
@@ -151,6 +174,20 @@ export function SummitCommerce() {
               strokeWidth="4"
               strokeLinecap="round"
             />
+            <g ref={branches} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path
+                d="M600 320 C548 264 466 224 362 210 C278 200 192 214 104 168"
+                stroke="#e0a758"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M600 320 C646 258 720 220 824 208 C930 196 1024 214 1116 166"
+                stroke="#bd392b"
+                strokeWidth="2.2"
+              />
+              <path d="M600 320 C600 248 574 190 526 126" stroke="#f0bd75" strokeWidth="2" />
+              <path d="M600 320 C600 244 626 188 678 120" stroke="#f0bd75" strokeWidth="2" />
+            </g>
             <path
               d="M600 320 C600 302 600 286 600 268"
               fill="none"
@@ -208,13 +245,28 @@ export function SummitCommerce() {
               </text>
             </g>
           </svg>
-          <div className="absolute left-1/2 top-[calc(50%+190px)] w-[min(1080px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center">
+          <div
+            ref={flash}
+            className="pointer-events-none absolute left-1/2 top-1/2 size-[18vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff1cf] blur-3xl"
+            style={{ opacity: 0, mixBlendMode: "screen" }}
+          />
+          <div
+            ref={copy}
+            className="absolute left-1/2 top-[calc(50%+184px)] w-[min(760px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center"
+            style={{ opacity: 0 }}
+          >
+            <p className="font-sans text-[clamp(14px,1.25vw,19px)] leading-relaxed tracking-[0.02em] text-white/70">
+              Apotheosis Labs designs and builds digital experiences, interfaces, and systems.
+            </p>
+          </div>
+          <div className="absolute left-1/2 top-[calc(50%+252px)] w-[min(1080px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center">
             <button
+              ref={action}
               type="button"
               onClick={() => choose("commission")}
               className="group mt-9 inline-flex items-center gap-4 border-b border-[#e4aa61]/70 pb-3 font-sans text-[10px] tracking-[0.34em] text-[#f0c27d] transition-colors hover:border-[#f0c27d] hover:text-white"
             >
-              COMMISSION A BUILD{" "}
+              COMMISSION A DIGITAL EXPERIENCE — FROM $15,000{" "}
               <span className="text-base transition-transform duration-500 group-hover:translate-x-1">
                 →
               </span>
@@ -237,7 +289,7 @@ export function SummitCommerce() {
                 APOTHEOSIS LABS / COMMISSION
               </div>
               <h3 className="mt-4 font-serif text-4xl text-[#f5eee2] md:text-6xl">
-                Begin a world.
+                Commission a digital experience.
               </h3>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-white/55">
                 {current.description}

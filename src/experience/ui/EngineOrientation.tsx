@@ -32,7 +32,7 @@ export function EngineOrientation({
       >
         <div className="flex items-baseline justify-between font-mono text-[10px] tracking-[0.3em] text-eng-cyan">
           <span>
-            {engine.index} / CAPABILITY {i + 1} OF 4
+            {engine.index} / ENGINE {i + 1} OF 3
           </span>
           <span>{engine.matter}</span>
         </div>

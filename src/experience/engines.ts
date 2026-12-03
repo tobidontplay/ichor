@@ -1,8 +1,8 @@
-// The four capability organs of Apotheosis Labs. This is the single source of
+// The three capability organs of Apotheosis Labs. This is the single source of
 // truth for order, altitude, copy, and whether a visitor can enter an engine.
 import { ALT } from "./core/altitude";
 
-export type EngineId = "prism" | "mercury" | "radar" | "vault";
+export type EngineId = "mercury" | "radar" | "vault";
 
 export interface EngineDef {
   id: EngineId;
@@ -24,28 +24,11 @@ export interface EngineDef {
 
 export const ENGINES: EngineDef[] = [
   {
-    id: "prism",
-    index: "01 / 04",
-    name: "PRISM",
-    matter: "REFRACTIVE FIELD",
-    altitude: 0.18,
-    brief: "Make a complex system visible before you ask people to act on it.",
-    interior: "ENTER THE PRISM",
-    domain: "SEE / SEPARATE / UNDERSTAND",
-    read: "A refractive field separates one difficult subject into readable layers.",
-    founder: "See the hidden structure in a product, organization, or audience.",
-    engineer: "Render complex state as a responsive field with inspectable layers.",
-    uses: ["product intelligence", "research tools", "trust and proof systems"],
-    lenses: ["PRODUCT INTELLIGENCE", "TRUST / PROOF", "RESEARCH FIELD"],
-    hasInterior: true,
-    onPath: true,
-  },
-  {
     id: "mercury",
-    index: "02 / 04",
+    index: "01 / 03",
     name: "MERCURY",
     matter: "LIQUID DECISION FIELD",
-    altitude: 0.36,
+    altitude: 0.62,
     brief: "Let a system respond when pressure, priorities, and inputs change.",
     interior: "ENTER MERCURY",
     domain: "FLOW / SOLVE / ADAPT",
@@ -59,10 +42,10 @@ export const ENGINES: EngineDef[] = [
   },
   {
     id: "radar",
-    index: "03 / 04",
+    index: "02 / 03",
     name: "RADAR",
     matter: "VOXEL LATTICE",
-    altitude: 0.54,
+    altitude: 0.74,
     brief: "Inspect what is buried inside a place, product, or system.",
     interior: "ENTER RADAR",
     domain: "SCAN / SLICE / REVEAL",
@@ -76,10 +59,10 @@ export const ENGINES: EngineDef[] = [
   },
   {
     id: "vault",
-    index: "04 / 04",
+    index: "03 / 03",
     name: "VAULT",
     matter: "CONVERGENCE FIELD",
-    altitude: 0.72,
+    altitude: 0.86,
     brief: "See where value, attention, and competing forces are concentrating.",
     interior: "ENTER THE VAULT",
     domain: "CONCENTRATE / MODEL / COMMIT",

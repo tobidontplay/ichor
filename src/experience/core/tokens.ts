@@ -196,15 +196,15 @@ export const TIMING = {
   intro: {
     start: 9.4,
     /** was 1.5: each line gets a longer etch and the second waits for the first */
-    lineStagger: 2.2,
+    lineStagger: 1.15,
     /** was 0.9 */
-    lineDur: 1.1,
+    lineDur: 0.8,
     /** the act clock may run no faster than this while the lines read (was
      *  1.5: it is now real time, so no scroll can hurry the reading) */
-    vmax: 1.0,
+    vmax: 1.45,
     /** the choice begins (was 13.2: the last line now holds fully etched
      *  for about 4.3 s before the lenses reach out, it was 1.4 s) */
-    end: 17.0,
+    end: 13.4,
   },
 
   /**

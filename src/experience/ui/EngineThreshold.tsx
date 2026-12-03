@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { CornerDownRight, Crosshair } from "lucide-react";
 import { ENGINES, SUMMIT_START, type EngineDef } from "../engines";
 import { enter, shaft } from "../engine";
 import { onPhase, rite, smooth, type PathChoice } from "../rite";
@@ -7,8 +6,8 @@ import { useFrame } from "../useFrame";
 
 /**
  * An orbital threshold. The engine hangs in the vertical void; approaching its
- * altitude locks the ascent and offers the plunge inward. Three-state readout:
- * APPROACH VECTOR / AXIS FREE, PIERCING HORIZON / NNN%, INTERIOR RESIDENT.
+ * altitude locks the ascent and offers the plunge inward. The copy is an
+ * editorial continuation of the product story, not a technical modal.
  */
 function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
   const [track, setTrack] = useState<PathChoice | null>(rite.path);
@@ -95,7 +94,7 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
           }}
         />
 
-        <div className="armored-glass relative z-10 w-full max-w-3xl px-8 py-10">
+        <div className="relative z-10 w-full max-w-3xl px-8 py-10">
           <div className="flex items-baseline justify-between font-mono text-[10px] tracking-[0.34em] text-eng-cyan">
             <span>{engine.index}</span>
             <span>{engine.matter}</span>
@@ -113,22 +112,22 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
                 : engine.brief}
           </p>
 
-          <div className="mt-8 grid gap-3 border-t border-eng-hairline pt-5 font-mono text-[10px] tracking-[0.26em] text-eng-ink-faint md:grid-cols-2">
+          <p className="mt-3 max-w-2xl font-mono text-[15px] leading-relaxed tracking-[0.02em] text-eng-ink-dim">
+            {engine.read} This can become {engine.uses.slice(0, 2).join(" or ")} for a team that
+            needs a clearer next move.
+          </p>
+
+          <div className="mt-8 grid gap-3 border-t border-eng-hairline pt-5 font-mono text-[10px] tracking-[0.2em] text-eng-ink-faint md:grid-cols-2">
             <span>USE / {engine.uses.join(" · ")}</span>
-            <span className="md:text-right">
-              CAPABILITY {i + 1} OF {ENGINES.length}
-            </span>
+            <span className="md:text-right">SCROLL FOR THE ENGINE / SCROLL BACK TO RETURN</span>
           </div>
 
           <button
             onClick={() => enter(i)}
             className="group mt-8 flex w-full items-center justify-between border border-[#B8520E]/50 bg-eng-surface/85 px-6 py-4 font-mono text-[11px] tracking-[0.3em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/15"
           >
-            <span className="flex items-center gap-3">
-              {engine.hasInterior ? <Crosshair className="size-4" /> : null}
-              {engine.interior}
-            </span>
-            <CornerDownRight className="size-4 transition-transform group-hover:translate-x-1" />
+            <span>{engine.interior}</span>
+            <span>→</span>
           </button>
 
           <div className="mt-4 h-px w-full bg-eng-hairline">
@@ -151,7 +150,7 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
 }
 
 /**
- * The four gates stacked in the ascent. Each card owns its own fade, driven by
+ * The three gates stacked after the project sequence. Each caption owns its own fade, driven by
  * altitude proximity; the stack itself only lives while the shaft is live.
  */
 export function ThresholdStack() {

@@ -105,7 +105,9 @@ describe("middle windows, dwells, and leather", () => {
   });
 
   test("the shaft dwells sit inside the middle beats, in climb order", () => {
-    expect(MID_DWELLS).toEqual([0.05, 0.107, 0.135, 0.202, 0.23, 0.297, 0.325, 0.42, 0.49, 0.585, 0.63, 0.71]);
+    expect(MID_DWELLS).toEqual([
+      0.05, 0.107, 0.135, 0.202, 0.23, 0.297, 0.325, 0.42, 0.49, 0.585, 0.63, 0.71,
+    ]);
     expect(MID_DWELLS).toEqual([...MID_DWELLS].sort((a, b) => a - b));
     expect(MID_DWELLS[1]).toBeGreaterThanOrEqual(MID.shoe[0]);
     expect(MID_DWELLS[1]).toBeGreaterThanOrEqual(MID.detach[0]);

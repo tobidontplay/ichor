@@ -22,7 +22,6 @@ export const Route = createFileRoute("/services")({
 
 /** the grounded case, the same context the reveals carry */
 const CASES: Record<string, string> = {
-  prism: "USE / product intelligence, research, and proof made easier to understand.",
   mercury: "USE / operations and decisions that need to adapt under pressure.",
   radar: "USE / spatial planning, infrastructure, and hidden risk.",
   vault: "USE / portfolio strategy, allocation, and prioritization.",
