@@ -4,9 +4,13 @@
 //
 //  - the product page beside the shoe: Color, Gold / Brown / Black (the
 //    visitor can pick; the shoe follows on the same law)
-//  - the messy sheet waiting where the screen will grow, then swallowed
-//  - the clean screen poured out of the column's flank, its left edge inside
-//    the body, a real little orders app
+//  - the messy sheet waiting where the screen will grow; then it is taken in:
+//    a faint cut of its whole grid, a soft gold front that crosses the grid
+//    from the column's side, the values Ichor can read lifted into the column
+//    as gold glyphs, the broken cells left behind
+//  - the screen poured from the joined edge the way the letters fill: a faint
+//    cut of the whole interface, a soft front, the carried values settling
+//    into their rows behind it. One object from here on: the orders tool
 //  - the wall: the brand is not gold and there are more rows than room; the
 //    screen takes the brand color and re-flows its table without breaking
 //  - the quiet after it, then the screen works: numbers tick, the form fills
@@ -25,6 +29,8 @@ const ROWS = 14; // the data the wall brings
 const ROOM = 6; // the rows the screen has room for
 const GOLD: [number, number, number] = [214, 165, 70];
 const SWATCH = ["#d6a546", "#6b3a1c", "#141312"];
+/** the molten front's hot gold (material, not the screen's accent) */
+const HOT = "255, 208, 132";
 
 const hexRgb = (h: string): [number, number, number] => [
   parseInt(h.slice(1, 3), 16),
@@ -34,25 +40,106 @@ const hexRgb = (h: string): [number, number, number] => [
 const BRAND_RGB = BRANDS.map((b) => hexRgb(b.css));
 const rgb = (c: readonly number[], a = 1) =>
   `rgba(${Math.round(c[0]!)}, ${Math.round(c[1]!)}, ${Math.round(c[2]!)}, ${a})`;
+const ease = (k: number) => k * k * (3 - 2 * k);
 
-// sample rows for the demo screen: generic, clearly sample data
-const SAMPLE = Array.from({ length: ROWS }, (_, i) => ({
-  id: `#${String(1040 - i).padStart(4, "0")}`,
-  who: `Customer ${String(i + 1).padStart(2, "0")}`,
-  amt: 40 + ((i * 37) % 160),
-  st: i % 4 === 1 ? "Pending" : "Paid",
-}));
+// ---- the sheet: a generic mess, clearly a placeholder ----------------------
+const SHEET_COLS = "28px 1.1fr 1fr 0.8fr 1fr 1.2fr";
+const SHEET_HEAD = ["", "A", "B", "C", "D", "E"];
+const SHEET: string[][] = [
+  ["1", "item", "date", "qty", "TOTAL??", "notes"],
+  ["2", "Item A", "3/4", "2", "80", "ask again"],
+  ["3", "item a ", "04-03", "two", "#VALUE!", ""],
+  ["4", "Item B", "March 5", "1", "120", "dup? see row 9"],
+  ["5", "", "", "", "", ""],
+  ["6", "ITEM C", "5/3/2026", "3", "=D4*3", "!!!"],
+  ["7", "Item B", "?", "1", "120", "old"],
+  ["8", "see other tab", "", "", "", ""],
+  ["9", "Item B", "3/5", "1", "#REF!", "dup"],
+  ["10", "", "", "", "", ""],
+  ["11", "total", "", "9?", "#REF!", "fix later"],
+];
+/** every cell of the grid, the column letters first */
+const CELLS = [SHEET_HEAD, ...SHEET].flatMap((r, gi) => r.map((t, c) => ({ t, gi, r: gi - 1, c })));
+
+type Field = "date" | "item" | "qty" | "amt";
+/** The values Ichor can read, and where each one lands. Only what the sheet
+ *  says: names, readable dates, quantities and amounts that survived. The
+ *  duplicates (row 3, 7, 9), the errors, the formula over a broken total and
+ *  the notes are left behind. Nothing is recalculated. */
+const KEEP: { r: number; c: number; row: number; f: Field; v: string }[] = [
+  { r: 1, c: 1, row: 2, f: "item", v: "Item A" },
+  { r: 1, c: 2, row: 2, f: "date", v: "Mar 4" },
+  { r: 1, c: 3, row: 2, f: "qty", v: "2" },
+  { r: 1, c: 4, row: 2, f: "amt", v: "$80" },
+  { r: 3, c: 1, row: 1, f: "item", v: "Item B" },
+  { r: 3, c: 2, row: 1, f: "date", v: "Mar 5" },
+  { r: 3, c: 3, row: 1, f: "qty", v: "1" },
+  { r: 3, c: 4, row: 1, f: "amt", v: "$120" },
+  { r: 5, c: 1, row: 0, f: "item", v: "Item C" },
+  { r: 5, c: 2, row: 0, f: "date", v: "May 3" },
+  { r: 5, c: 3, row: 0, f: "qty", v: "3" },
+];
+const KEEP_AT = new Map(KEEP.map((k, i) => [`${k.r}-${k.c}`, i]));
+const keptIn = (row: number, f: Field) => KEEP.findIndex((k) => k.row === row && k.f === f);
+
+// ---- the screen's orders: the carried rows, then clearly sample rows -------
+type Order = { date: string; who: string; item: string; qty: string; amt: string; st: 0 | 1 | 2 };
+const field = (row: number, f: Field) => KEEP[keptIn(row, f)]?.v ?? "";
+const SAMPLE_DATES = [
+  "Mar 3",
+  "Mar 2",
+  "Mar 1",
+  "Feb 28",
+  "Feb 27",
+  "Feb 26",
+  "Feb 25",
+  "Feb 24",
+  "Feb 23",
+  "Feb 22",
+  "Feb 21",
+];
+const TABLE: Order[] = [
+  ...[0, 1, 2].map((row) => ({
+    date: field(row, "date"),
+    who: "",
+    item: field(row, "item"),
+    qty: field(row, "qty"),
+    amt: field(row, "amt"),
+    st: 2 as const,
+  })),
+  ...Array.from({ length: ROWS - 3 }, (_, i) => ({
+    date: SAMPLE_DATES[i]!,
+    who: `Customer ${String(i + 1).padStart(2, "0")}`,
+    item: ["Item A", "Item B", "Item C"][i % 3]!,
+    qty: String(1 + ((i * 2) % 3)),
+    amt: `$${40 + ((i * 37) % 160)}`,
+    st: (i % 4 === 1 ? 1 : 0) as 0 | 1,
+  })),
+];
+const TABLE_COLS = "40px 1fr 44px 24px 46px 58px";
 // the chart's 14 days
 const SERIES = [32, 35, 31, 38, 42, 40, 47, 45, 51, 49, 56, 60, 58, 66];
 const FILL = ["Sample customer", "Dress shoe", "2"];
+/** where the carried glyphs hold on the body, in design px left of the slab */
+const HOLD_X = -30;
 
 export function Middle() {
   const root = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const swatches = useRef<(HTMLButtonElement | null)[]>([]);
-  const mess = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const tag = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const sheetBody = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const cutGrid = useRef<HTMLDivElement>(null);
+  const cutCells = useRef<(HTMLDivElement | null)[]>([]);
+  const eatFront = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
-  const scaler = useRef<HTMLDivElement>(null);
+  const pourFront = useRef<HTMLDivElement>(null);
+  const seam = useRef<HTMLDivElement>(null);
+  const glyphs = useRef<(HTMLSpanElement | null)[]>([]);
+  const targets = useRef<(HTMLSpanElement | null)[]>([]);
   const wallCard = useRef<HTMLDivElement>(null);
   const wallLines = useRef<(HTMLDivElement | null)[]>([]);
   const brandBtns = useRef<(HTMLButtonElement | null)[]>([]);
@@ -61,7 +148,8 @@ export function Middle() {
   const more = useRef<HTMLDivElement>(null);
   const over = useRef<HTMLDivElement>(null);
   const kpi = useRef<(HTMLSpanElement | null)[]>([]);
-  const live = useRef<HTMLSpanElement>(null);
+  const live = useRef<HTMLDivElement>(null);
+  const liveDot = useRef<HTMLSpanElement>(null);
   const line = useRef<SVGPolylineElement>(null);
   const dot = useRef<SVGCircleElement>(null);
   const fields = useRef<(HTMLSpanElement | null)[]>([]);
@@ -81,13 +169,31 @@ export function Middle() {
     let shake = 0;
     let lastHit = 0;
     const lineLen = 1000;
+    // the sheet's cell centers in its own design px, read once from layout
+    let cells: { x: number; y: number }[] | null = null;
+    const hold = KEEP.map((_, i) => ({
+      x: HOLD_X + (((i * 7) % 5) - 2) * 5,
+      y: 64 + i * 22,
+    }));
+    const cut = (el: HTMLElement | null, v: string) => {
+      if (!el) return;
+      el.style.maskImage = v;
+      el.style.setProperty("-webkit-mask-image", v);
+    };
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const m = midAt(rite.altitude);
-      const any = Math.max(m.card, m.mess, m.screen, m.after, m.wallHit * (1 - m.out));
+      const any = Math.max(
+        m.card,
+        m.mess,
+        m.swallow * (1 - m.out),
+        m.screen,
+        m.after,
+        m.wallHit * (1 - m.out),
+      );
       if (root.current) root.current.style.display = any > 0.002 ? "block" : "none";
       revealPresence.v = Math.max(m.card, m.wallHit * (1 - m.work), m.after);
       if (any <= 0.002) return;
@@ -106,57 +212,190 @@ export function Middle() {
         });
       }
 
-      // ---- the rect the slab occupies ----------------------------------
+      // ---- the stage: the rect the slab occupies -------------------------
+      // the sheet and the screen share one stage laid out at W wide, so the
+      // values the front lifts and the rows they land in are in one space
       const r = mid.rect;
       const s = Math.max(0.05, r.w / W);
-      const place = (el: HTMLElement) => {
-        el.style.left = `${r.x}px`;
-        el.style.top = `${r.y}px`;
-        el.style.width = `${Math.max(1, r.w)}px`;
-        el.style.height = `${Math.max(1, r.h)}px`;
-        el.style.transformOrigin = "0 0";
-      };
+      const HS = Math.max(H, r.h / s);
+      const st = stage.current;
+      if (!st || !screen.current || !sheet.current) return;
+      st.style.left = `${r.x}px`;
+      st.style.top = `${r.y}px`;
+      st.style.width = `${W}px`;
+      st.style.height = `${HS}px`;
+      st.style.transform = `scale(${s})`;
+      const reduced = rite.reduced;
 
-      // ---- the mess, then the swallow ----------------------------------
-      if (mess.current) {
-        place(mess.current);
-        const sw = smooth(0, 1, m.swallow);
-        // it is drawn in toward the column (the slab's left edge), squeezed
-        // and warmed to gold as it goes
-        mess.current.style.opacity = String(m.mess);
-        mess.current.style.width = `${W}px`;
-        mess.current.style.height = `${H}px`;
-        mess.current.style.transform = `scale(${s}) translate(${-sw * 60}px, ${sw * 40}px) rotate(${-2.2 * (1 - sw)}deg) scale(${1 - sw * 0.75}, ${1 - sw * 0.45})`;
-        mess.current.style.filter = `sepia(${sw}) saturate(${1 + sw * 2}) blur(${sw * 3}px)`;
+      // ---- the sheet is taken in ----------------------------------------
+      // u runs 0..1 over the whole swallow; the faint cut of the grid comes
+      // first, then the front crosses the grid from the column's side
+      const u = m.swallow;
+      if (!cells && grid.current && cutGrid.current && grid.current.offsetWidth > 0) {
+        const g = grid.current;
+        cutGrid.current.style.left = `${g.offsetLeft}px`;
+        cutGrid.current.style.top = `${g.offsetTop}px`;
+        cutGrid.current.style.width = `${g.offsetWidth}px`;
+        cells = cutCells.current.map((el) =>
+          el
+            ? {
+                x: g.offsetLeft + el.offsetLeft + el.offsetWidth / 2,
+                y: g.offsetTop + el.offsetTop + el.offsetHeight / 2,
+              }
+            : { x: 0, y: 0 },
+        );
+      }
+      const settle = smooth(0, 0.12, u);
+      const cutIn = smooth(0.02, 0.15, u);
+      const fu = clamp((u - 0.15) / 0.47);
+      const F = -40 + (W + 80) * fu;
+      const sheetOn = m.mess > 0.002 && fu < 1;
+      sheet.current.style.display = sheetOn ? "block" : "none";
+      if (sheetOn) {
+        sheet.current.style.opacity = String(
+          reduced ? m.mess * (1 - smooth(0.15, 0.6, u)) : m.mess,
+        );
+        sheet.current.style.transform = `rotate(${-2.2 * (1 - settle)}deg)`;
+        // what the front has passed is gone from the sheet: taken, not faded
+        cut(
+          sheetBody.current,
+          !reduced && fu > 0
+            ? `linear-gradient(90deg, transparent ${F - 10}px, #000 ${F + 14}px)`
+            : "none",
+        );
+        if (tag.current) tag.current.style.opacity = String(1 - smooth(0.04, 0.2, u));
+        // the faint cut: the whole grid outlined in gold before anything
+        // moves; each line brightens as the front reaches it and dissolves
+        // into the gold behind it. Broken cells slough off at the front.
+        cutCells.current.forEach((el, i) => {
+          if (!el) return;
+          const p = cells?.[i];
+          const d = reduced || !p ? -999 : F - p.x;
+          const glow = Math.exp(-((d / 20) ** 2));
+          const base = 0.3 * cutIn * (d > 0 ? 1 - clamp(d / 36) : 1);
+          const a = Math.min(1, base + 0.85 * glow * (fu > 0 ? 1 : 0));
+          el.style.borderColor = `rgba(${HOT}, ${a.toFixed(3)})`;
+          const cell = CELLS[i]!;
+          if (!cell.t || KEEP_AT.has(`${cell.r}-${cell.c}`)) return;
+          if (d <= 0) {
+            el.style.color = "transparent";
+            el.style.transform = "none";
+          } else {
+            const q = clamp(d / 80);
+            el.style.color = `rgba(120, 104, 92, ${(0.9 * (1 - q)).toFixed(3)})`;
+            el.style.transform = `translate(${-q * 4}px, ${q * q * 16}px)`;
+          }
+        });
+        if (cutGrid.current)
+          cutGrid.current.style.opacity = String(reduced ? cutIn * (1 - smooth(0.15, 0.6, u)) : 1);
+      }
+      if (eatFront.current) {
+        const on = !reduced && fu > 0 && fu < 1 ? Math.min(1, fu * 12, (1 - fu) * 12) : 0;
+        eatFront.current.style.opacity = String(on * m.mess);
+        eatFront.current.style.transform = `translateX(${F}px)`;
       }
 
-      // ---- the clean screen --------------------------------------------
-      if (screen.current && scaler.current) {
-        place(screen.current);
-        // it pours out of the body from its left edge
-        const pour = smooth(0.05, 0.8, m.clean);
-        const shown = m.screen * smooth(0, 0.25, m.clean);
-        screen.current.style.opacity = String(shown);
-        screen.current.style.clipPath = `inset(-40px ${(1 - pour) * 100}% -40px 0 round 14px)`;
+      // ---- the screen: poured from the joined edge, then the orders tool --
+      // c runs 0..1 over the pour; the faint cut of the whole interface comes
+      // with the slab, then a soft front fills it from the column outward
+      const sc = screen.current;
+      const c = m.clean;
+      const ghost = 0.16 * m.cut;
+      const P = -40 + (W + 80) * clamp(c / 0.9);
+      const shown = m.cut > 0.001 && m.screen > 0.001;
+      sc.style.display = shown ? "block" : "none";
+      sc.style.height = `${HS}px`;
+      if (shown) {
+        const fade = 1 - m.out;
+        if (reduced) {
+          // no travelling front: the faint cut, then the whole screen fills in
+          // place, the carried values already in their rows
+          cut(sc, "none");
+          sc.style.opacity = String((ghost + (1 - ghost) * smooth(0, 0.9, c)) * fade);
+        } else if (c < 0.999) {
+          const G = 60 + W * m.cut;
+          cut(
+            sc,
+            `linear-gradient(90deg, #000 ${P - 26}px, rgba(0,0,0,${ghost.toFixed(3)}) ${P + 26}px, rgba(0,0,0,${ghost.toFixed(3)}) ${G}px, transparent ${G + 60}px)`,
+          );
+          sc.style.opacity = String(fade);
+        } else {
+          cut(sc, "none");
+          sc.style.opacity = String(fade);
+        }
+      }
+      if (pourFront.current) {
+        const on =
+          !reduced && shown && c > 0 && c < 0.92 ? Math.min(1, c * 14, (0.92 - c) * 10) : 0;
+        pourFront.current.style.opacity = String(on);
+        pourFront.current.style.height = `${HS}px`;
+        pourFront.current.style.transform = `translateX(${P}px)`;
+      }
+      // the seam where the screen stays joined to the column: a thin line of
+      // the living material, never a pasted window edge
+      if (seam.current) {
+        seam.current.style.backgroundPosition = `0 ${((now * 0.018) % 240).toFixed(1)}px`;
+      }
+
+      // ---- the carried values ------------------------------------------
+      // each lifts as the front passes its cell, travels into the column and
+      // holds on the body; in the pour it rides the new front into its row
+      const stRect = shown && c < 0.999 ? st.getBoundingClientRect() : null;
+      KEEP.forEach((k, i) => {
+        const gl = glyphs.current[i];
+        const tg = targets.current[i];
+        const p = cells?.[CELLS.findIndex((x) => x.r === k.r && x.c === k.c)];
+        let landed = c > 0.3;
+        if (!reduced && gl && p) {
+          const lift = 0.15 + 0.47 * ((p.x + 40) / (W + 80));
+          const g = ease(clamp((u - lift) / 0.26));
+          const h = hold[i]!;
+          let x = p.x + (h.x - p.x) * g;
+          let y = p.y + (h.y - p.y) * g - 22 * Math.sin(Math.PI * g);
+          let sz = 1 - 0.2 * g;
+          let vis = u >= lift ? 1 : 0;
+          landed = false;
+          if (shown && c >= 0.999) landed = true;
+          else if (tg && shown && stRect) {
+            const tr = tg.getBoundingClientRect();
+            const tx = (tr.left - stRect.left) / s + tr.width / s / 2;
+            const ty = (tr.top - stRect.top) / s + tr.height / s / 2;
+            const g2 = ease(clamp((P - (tx - 120)) / 120));
+            if (g2 > 0) {
+              x = h.x + (tx - h.x) * g2;
+              y = h.y + (ty - h.y) * g2 - 16 * Math.sin(Math.PI * g2);
+              sz = 0.8 + 0.2 * g2;
+            }
+            landed = g2 >= 1;
+          }
+          // a held glyph breathes on the body like a landed speck
+          if (g >= 1 && !landed) y += Math.sin(now * 0.002 + i * 1.3) * 1.5;
+          if (landed) vis = 0;
+          gl.style.opacity = String(vis * (1 - m.out));
+          gl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${sz.toFixed(3)})`;
+        } else if (gl) gl.style.opacity = "0";
+        if (tg) tg.style.visibility = landed || !shown ? "visible" : "hidden";
+      });
+
+      // ---- the orders tool ----------------------------------------------
+      {
         // the wall: a hard knock as the limit is hit, then it settles
-        if (!rite.reduced && m.wallHit > 0.05 && lastHit < 0.05) shake = 1;
+        if (!reduced && m.wallHit > 0.05 && lastHit < 0.05) shake = 1;
         lastHit = m.wallHit;
         shake = Math.max(0, shake - dt * 1.6);
         const jx = shake > 0 ? Math.sin(now * 0.06) * 6 * shake * shake : 0;
-        scaler.current.style.transform = `scale(${s}) translateX(${jx}px)`;
-        // the design is laid out at W wide; its height follows the slab
-        scaler.current.style.height = `${Math.max(H, r.h / s)}px`;
-        screen.current.style.transform = "none";
+        sc.style.transform = `translateX(${jx}px)`;
 
-        // the brand: gold until the wall, then the brand the visitor picks
+        // the one accent: gold, as it was just poured, until the wall; then
+        // the brand the visitor picks
         const want = m.wallFlow > 0.001 ? BRAND_RGB[mid.brand]! : GOLD;
         const k = 1 - Math.exp(-3 * dt);
         const target = [0, 1, 2].map((i) => GOLD[i]! + (want[i]! - GOLD[i]!) * m.wallFlow);
         for (let i = 0; i < 3; i++) accent[i]! += (target[i]! - accent[i]!) * k;
-        scaler.current.style.setProperty("--accent", rgb(accent));
-        scaler.current.style.setProperty("--accent-soft", rgb(accent, 0.16));
+        sc.style.setProperty("--accent", rgb(accent));
+        sc.style.setProperty("--accent-soft", rgb(accent, 0.14));
         const loud = m.wallLoud * (1 - m.wallFlow);
-        scaler.current.style.boxShadow = `0 0 0 ${1 + loud * 2}px ${rgb(loud > 0.05 ? [240, 90, 90] : accent, 0.35 + loud * 0.5)}, 0 30px 80px rgba(0,0,0,0.55), 0 0 ${60 * m.wallLoud}px ${rgb(accent, 0.35 * m.wallLoud)}`;
+        sc.style.boxShadow = `0 0 0 ${1 + loud * 2}px ${loud > 0.05 ? rgb([240, 90, 90], 0.35 + loud * 0.5) : "rgba(255,255,255,0.07)"}, 0 0 ${60 * m.wallLoud}px ${rgb(accent, 0.35 * m.wallLoud)}`;
 
         // the data limit: 14 rows arrive; before the material adapts they
         // spill out of the screen; then the table re-flows to the room it has
@@ -188,10 +427,10 @@ export function Middle() {
         if (kpi.current[1]) kpi.current[1].textContent = String(orders + extra);
         if (kpi.current[2])
           kpi.current[2].textContent = `$${(revenue / (orders + extra)).toFixed(2)}`;
-        if (live.current)
-          live.current.style.opacity = String(
-            0.35 + 0.65 * w * (0.6 + 0.4 * Math.sin(now * 0.004)),
-          );
+        // Live is only true while the screen works
+        if (live.current) live.current.style.opacity = String(smooth(0.02, 0.4, w));
+        if (liveDot.current)
+          liveDot.current.style.opacity = String(0.55 + 0.45 * Math.sin(now * 0.004));
         // the chart draws its own line over the first stretch of work
         const draw = clamp(workT / 3.2);
         if (line.current) line.current.style.strokeDashoffset = String(lineLen * (1 - draw));
@@ -248,8 +487,26 @@ export function Middle() {
   const sans = {
     fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
   };
-  const pts = SERIES.map((v, i) => `${8 + i * (296 / (SERIES.length - 1))},${92 - v}`).join(" ");
+  // the chart sits on a real baseline: y = 0 is the bottom of the plot
+  const pts = SERIES.map((v, i) => `${6 + i * (300 / (SERIES.length - 1))},${84 - v}`).join(" ");
   const lastPt = pts.split(" ").at(-1)!.split(",");
+  const target = (row: number, f: Field) => {
+    const i = row < 3 ? keptIn(row, f) : -1;
+    return i < 0
+      ? undefined
+      : (el: HTMLSpanElement | null) => {
+          targets.current[i] = el;
+        };
+  };
+  const status = (st: 0 | 1 | 2) =>
+    st === 0 ? M.screen.paid : st === 1 ? M.screen.pending : M.screen.fromSheet;
+  const front = (w: number) => ({
+    width: w,
+    marginLeft: -w / 2,
+    background: `linear-gradient(90deg, rgba(${HOT},0) 0%, rgba(${HOT},0.16) 30%, rgba(${HOT},0.9) 50%, rgba(${HOT},0.22) 62%, rgba(${HOT},0) 100%)`,
+    mixBlendMode: "screen" as const,
+    filter: "blur(3px)",
+  });
 
   return (
     <div
@@ -296,199 +553,276 @@ export function Middle() {
         </div>
       </div>
 
-      {/* the mess that waits where the screen will grow: a generic sheet */}
-      <div ref={mess} className="absolute" style={{ opacity: 0 }}>
+      {/* one stage on the slab: the sheet that is taken in, and the screen
+          poured from the same edge */}
+      <div
+        ref={stage}
+        className="absolute left-0 top-0"
+        style={{ width: W, height: H, transformOrigin: "0 0" }}
+      >
+        {/* the mess that waits where the screen will grow: a generic sheet */}
         <div
-          className="h-full w-full overflow-hidden rounded-sm border border-neutral-400 bg-[#f4f4f1] text-[#222] shadow-2xl"
-          style={{ fontFamily: "Calibri, Arial, sans-serif" }}
+          ref={sheet}
+          className="absolute left-0 top-0"
+          style={{ width: W, height: H, transformOrigin: "0 50%", display: "none" }}
         >
-          <div className="flex items-center gap-2 bg-[#2f6e3b] px-2 py-1 text-[11px] text-white">
-            <span>▦</span>
-            <span>{M.mess.file}</span>
-          </div>
-          <div className="border-b border-neutral-300 bg-[#e6e6e2] px-2 py-1 font-mono text-[10px] text-neutral-500">
-            fx =SUM(D2:D9)+#REF!
+          <div
+            ref={tag}
+            className="text-instrument absolute bottom-full left-0 mb-2 whitespace-nowrap"
+            style={mono}
+          >
+            {M.mess.tag}
           </div>
           <div
-            className="grid text-[10.5px]"
-            style={{ gridTemplateColumns: "28px 1.1fr 1fr 0.8fr 1fr 1.2fr" }}
+            ref={sheetBody}
+            className="h-full w-full overflow-hidden rounded-sm border border-neutral-400 bg-[#f4f4f1] text-[#222] shadow-2xl"
+            style={{ fontFamily: "Calibri, Arial, sans-serif" }}
           >
-            {["", "A", "B", "C", "D", "E"].map((h, i) => (
+            <div className="flex items-center gap-2 bg-[#2f6e3b] px-2 py-1 text-[11px] text-white">
+              <span>▦</span>
+              <span>{M.mess.file}</span>
+            </div>
+            <div className="border-b border-neutral-300 bg-[#e6e6e2] px-2 py-1 font-mono text-[10px] text-neutral-500">
+              fx =SUM(D2:D9)+#REF!
+            </div>
+            <div
+              ref={grid}
+              className="grid text-[10.5px]"
+              style={{ gridTemplateColumns: SHEET_COLS }}
+            >
+              {CELLS.map(({ t, gi, r, c }) =>
+                gi === 0 ? (
+                  <div
+                    key={`h${c}`}
+                    className="border-b border-r border-neutral-300 bg-[#e6e6e2] px-1 text-center text-neutral-500"
+                  >
+                    {t}
+                  </div>
+                ) : (
+                  <div
+                    key={`${r}-${c}`}
+                    className="truncate border-b border-r border-neutral-300 px-1"
+                    style={{
+                      height: 22,
+                      lineHeight: "22px",
+                      background:
+                        c === 0
+                          ? "#e6e6e2"
+                          : r === 3 || r === 6
+                            ? "#fff59d"
+                            : r === 2 && c === 4
+                              ? "#ffcdd2"
+                              : undefined,
+                      color: c === 0 ? "#888" : t.startsWith("#") ? "#c62828" : undefined,
+                      fontWeight: r === 0 && c ? 700 : 400,
+                      textAlign: c === 0 ? "center" : undefined,
+                    }}
+                  >
+                    {t}
+                  </div>
+                ),
+              )}
+            </div>
+            <div className="mt-1 flex gap-1 px-2 text-[10px] text-neutral-500">
+              <span className="border border-neutral-300 bg-white px-2">Sheet1</span>
+              <span className="px-2">Sheet1 (2)</span>
+              <span className="px-2">old</span>
+            </div>
+          </div>
+          {/* the faint cut of the whole grid, laid over the same cells; the
+              broken values slough off from here as the front passes */}
+          <div
+            ref={cutGrid}
+            className="absolute grid text-[10.5px]"
+            style={{ gridTemplateColumns: SHEET_COLS, fontFamily: "Calibri, Arial, sans-serif" }}
+          >
+            {CELLS.map(({ t, gi, r, c }, i) => (
               <div
-                key={`h${i}`}
-                className="border-b border-r border-neutral-300 bg-[#e6e6e2] px-1 text-center text-neutral-500"
+                key={`c${gi}-${c}`}
+                ref={(el) => {
+                  cutCells.current[i] = el;
+                }}
+                className="truncate border-b border-r px-1"
+                style={{
+                  height: gi === 0 ? undefined : 22,
+                  lineHeight: gi === 0 ? undefined : "22px",
+                  borderColor: "transparent",
+                  color: "transparent",
+                  fontWeight: r === 0 && c ? 700 : 400,
+                  textAlign: c === 0 || gi === 0 ? "center" : undefined,
+                }}
               >
-                {h}
+                {t || "\u00a0"}
               </div>
             ))}
-            {[
-              ["1", "item", "date", "qty", "TOTAL??", "notes"],
-              ["2", "Item A", "3/4", "2", "80", "ask again"],
-              ["3", "item a ", "04-03", "two", "#VALUE!", ""],
-              ["4", "Item B", "March 5", "1", "120", "dup? see row 9"],
-              ["5", "", "", "", "", ""],
-              ["6", "ITEM C", "5/3/2026", "3", "=D4*3", "!!!"],
-              ["7", "Item B", "?", "1", "120", "old"],
-              ["8", "see other tab", "", "", "", ""],
-              ["9", "Item B", "3/5", "1", "#REF!", "dup"],
-              ["10", "", "", "", "", ""],
-              ["11", "total", "", "9?", "#REF!", "fix later"],
-            ].map((r, ri) =>
-              r.map((c, ci) => (
-                <div
-                  key={`${ri}-${ci}`}
-                  className="truncate border-b border-r border-neutral-300 px-1"
-                  style={{
-                    height: 22,
-                    lineHeight: "22px",
-                    background:
-                      ci === 0
-                        ? "#e6e6e2"
-                        : ri === 3 || ri === 6
-                          ? "#fff59d"
-                          : ri === 2 && ci === 4
-                            ? "#ffcdd2"
-                            : undefined,
-                    color: ci === 0 ? "#888" : c.startsWith("#") ? "#c62828" : undefined,
-                    fontWeight: ri === 0 && ci ? 700 : 400,
-                    textAlign: ci === 0 ? "center" : undefined,
-                  }}
-                >
-                  {c}
-                </div>
-              )),
-            )}
           </div>
-          <div className="mt-1 flex gap-1 px-2 text-[10px] text-neutral-500">
-            <span className="border border-neutral-300 bg-white px-2">Sheet1</span>
-            <span className="px-2">Sheet1 (2)</span>
-            <span className="px-2">old</span>
-          </div>
+          {/* the soft molten front that takes the grid in */}
+          <div
+            ref={eatFront}
+            className="absolute left-0 top-0 h-full"
+            style={{ ...front(64), opacity: 0 }}
+          />
         </div>
-      </div>
 
-      {/* the clean screen, a real little app on the slab */}
-      <div ref={screen} className="absolute" style={{ opacity: 0 }}>
+        {/* the screen: the orders tool, poured from the joined edge */}
         <div
-          ref={scaler}
-          className="absolute left-0 top-0 overflow-hidden rounded-[14px] bg-[#0d1117]/95 text-white"
+          ref={screen}
+          className="absolute left-0 top-0 overflow-hidden rounded-[14px] bg-[#0a0a0b]/[0.96] text-white"
           style={{
             width: W,
             height: H,
-            transformOrigin: "0 0",
+            display: "none",
             ...sans,
             ["--accent" as string]: rgb(GOLD),
           }}
         >
-          {/* top bar */}
-          <div className="flex h-9 items-center justify-between border-b border-white/[0.07] px-4">
-            <div className="flex items-center gap-2 text-[13px] font-semibold">
-              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: "var(--accent)" }} />
+          {/* the seam: the material it was poured from, still joined */}
+          <div
+            ref={seam}
+            className="absolute inset-y-0 left-0 w-[3px]"
+            style={{
+              background: `linear-gradient(180deg, ${rgb(GOLD, 0.35)}, rgba(${HOT},0.95) 30%, ${rgb(GOLD, 0.55)} 55%, rgba(${HOT},0.9) 80%, ${rgb(GOLD, 0.35)})`,
+              backgroundSize: "100% 240px",
+              boxShadow: `0 0 8px rgba(${HOT},0.35)`,
+            }}
+          />
+          {/* the tool's name, and Live only while it works */}
+          <div className="flex h-11 items-end justify-between px-6 pb-1">
+            <div className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.01em] text-white/95">
+              <span className="h-2 w-2 rounded-[2px]" style={{ background: "var(--accent)" }} />
               {M.screen.title}
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-white/60">
+            <div
+              ref={live}
+              className="flex items-center gap-1.5 pb-0.5 text-[9.5px] text-white/55"
+              style={{ opacity: 0 }}
+            >
               <span
-                ref={live}
+                ref={liveDot}
                 className="h-1.5 w-1.5 rounded-full"
-                style={{ background: "var(--accent)", opacity: 0.35 }}
+                style={{ background: "var(--accent)" }}
               />
               {M.screen.live}
             </div>
           </div>
-          {/* KPIs */}
-          <div className="grid grid-cols-3 gap-2 px-4 pt-3">
+          {/* the figures */}
+          <div className="grid grid-cols-3 gap-6 px-6 pt-3">
             {M.screen.kpis.map((k, i) => (
-              <div
-                key={k}
-                className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2"
-              >
-                <div className="text-[9.5px] text-white/50">{k}</div>
+              <div key={k}>
+                <div className="text-[9.5px] text-white/45">{k}</div>
                 <span
                   ref={(el) => {
                     kpi.current[i] = el;
                   }}
-                  className="mt-0.5 block text-[16px] font-semibold tabular-nums"
+                  className="mt-0.5 block text-[19px] font-semibold tabular-nums tracking-[-0.01em] text-white/95"
                 >
                   {["$12,480", "86", "$145.12"][i]}
                 </span>
               </div>
             ))}
           </div>
-          <div className="grid gap-3 px-4 pt-3" style={{ gridTemplateColumns: "1.55fr 1fr" }}>
+          <div className="grid gap-6 px-6 pt-3" style={{ gridTemplateColumns: "1.75fr 1fr" }}>
             <div>
-              {/* chart */}
-              <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-2 pb-1 pt-1.5">
-                <div className="px-1 text-[9.5px] text-white/50">{M.screen.chart}</div>
-                <svg viewBox="0 0 312 96" className="block h-[64px] w-full">
-                  {[24, 48, 72].map((y) => (
-                    <line key={y} x1="0" x2="312" y1={y} y2={y} stroke="rgba(255,255,255,0.06)" />
-                  ))}
-                  <polyline
-                    ref={line}
-                    points={pts}
-                    fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth="2.2"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    pathLength={1000}
-                    style={{ strokeDasharray: 1000, strokeDashoffset: 1000 }}
-                  />
-                  <circle
-                    ref={dot}
-                    cx={lastPt[0]}
-                    cy={lastPt[1]}
-                    r="3.5"
-                    fill="var(--accent)"
-                    style={{ opacity: 0 }}
-                  />
-                </svg>
-              </div>
-              {/* table */}
-              <div className="relative mt-2">
-                <div className="px-1 text-[9.5px] text-white/50">{M.screen.table}</div>
-                <div className="mt-1 text-[10.5px]">
-                  {SAMPLE.map((r, i) => (
+              {/* the chart: one series on a real baseline */}
+              <div className="text-[9.5px] text-white/45">{M.screen.chart}</div>
+              <svg
+                viewBox="0 0 312 88"
+                className="mt-1 block h-[50px] w-full"
+                preserveAspectRatio="none"
+              >
+                <line x1="0" x2="312" y1="84" y2="84" stroke="rgba(255,255,255,0.14)" />
+                <polyline
+                  ref={line}
+                  points={pts}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  pathLength={1000}
+                  style={{ strokeDasharray: 1000, strokeDashoffset: 1000 }}
+                />
+                <circle
+                  ref={dot}
+                  cx={lastPt[0]}
+                  cy={lastPt[1]}
+                  r="3"
+                  fill="var(--accent)"
+                  style={{ opacity: 0 }}
+                />
+              </svg>
+              {/* the orders */}
+              <div className="relative mt-3">
+                <div className="text-[9.5px] text-white/45">{M.screen.table}</div>
+                <div className="mt-1 text-[10px]">
+                  <div
+                    className="grid border-b border-white/[0.08] pb-0.5 text-[8.5px] uppercase tracking-[0.08em] text-white/35"
+                    style={{ gridTemplateColumns: TABLE_COLS }}
+                  >
+                    {M.screen.cols.map((h, i) => (
+                      <span key={h} className={i >= 3 ? "text-right" : undefined}>
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+                  {TABLE.map((o, i) => (
                     <div
-                      key={r.id}
+                      key={i}
                       ref={(el) => {
                         rows.current[i] = el;
                       }}
-                      className="grid items-center overflow-hidden border-b border-white/[0.05] px-1"
+                      className="grid items-center overflow-hidden border-b border-white/[0.05]"
                       style={{
-                        gridTemplateColumns: "48px 1fr 52px 54px",
+                        gridTemplateColumns: TABLE_COLS,
                         height: 18,
                         display: i >= ROOM ? "none" : "grid",
                       }}
                     >
-                      <span className="text-white/40 tabular-nums">{r.id}</span>
-                      <span className="truncate text-white/80">{r.who}</span>
-                      <span className="text-right tabular-nums text-white/80">${r.amt}</span>
+                      <span ref={target(i, "date")} className="tabular-nums text-white/45">
+                        {o.date}
+                      </span>
+                      <span className="truncate text-white/80">
+                        {o.who || <span className="text-white/25">·</span>}
+                      </span>
+                      <span ref={target(i, "item")} className="truncate text-white/80">
+                        {o.item}
+                      </span>
                       <span
-                        className="pl-2 text-right"
-                        style={{
-                          color: r.st === "Paid" ? "var(--accent)" : "rgba(255,255,255,0.45)",
-                        }}
+                        ref={target(i, "qty")}
+                        className="text-right tabular-nums text-white/80"
                       >
-                        {r.st}
+                        {o.qty}
+                      </span>
+                      <span
+                        ref={target(i, "amt")}
+                        className="text-right tabular-nums text-white/80"
+                      >
+                        {o.amt || <span className="text-white/25">·</span>}
+                      </span>
+                      <span
+                        className="text-right"
+                        style={{ color: o.st === 0 ? "var(--accent)" : "rgba(255,255,255,0.45)" }}
+                      >
+                        {status(o.st)}
                       </span>
                     </div>
                   ))}
                   <div
                     ref={more}
-                    className="px-1 pt-1 text-[9.5px] text-white/45"
+                    className="pt-1 text-[9.5px] text-white/45"
                     style={{ opacity: 0 }}
                   />
                 </div>
               </div>
             </div>
-            {/* the form */}
-            <div className="relative rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
-              <div className="text-[11.5px] font-semibold">{M.screen.form}</div>
+            {/* add one: the form, inside the screen */}
+            <div className="relative border-l border-white/[0.08] pl-5">
+              <div className="text-[11.5px] font-semibold text-white/90">{M.screen.form}</div>
               {M.screen.fields.map((f, i) => (
                 <div key={f} className="mt-2.5">
-                  <div className="text-[9.5px] text-white/50">{f}</div>
-                  <div className="mt-1 flex h-7 items-center rounded-md border border-white/10 bg-black/30 px-2 text-[11px] text-white/90">
+                  <div className="text-[9.5px] text-white/45">{f}</div>
+                  <div className="mt-1 flex h-7 items-center rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-[11px] text-white/90">
                     <span
                       ref={(el) => {
                         fields.current[i] = el;
@@ -507,7 +841,7 @@ export function Middle() {
               </div>
               <div
                 ref={toast}
-                className="absolute inset-x-3 bottom-2 rounded-md border px-2 py-1 text-center text-[10px]"
+                className="mt-2 rounded-md border px-2 py-1 text-center text-[10px]"
                 style={{
                   borderColor: "var(--accent)",
                   background: "var(--accent-soft)",
@@ -522,12 +856,37 @@ export function Middle() {
           {/* the limit, before it adapts */}
           <div
             ref={over}
-            className="absolute bottom-2 left-4 rounded border border-red-400/60 bg-red-500/15 px-2 py-0.5 text-[10px] text-red-200"
+            className="absolute bottom-2 left-6 rounded-md border border-red-400/60 bg-red-500/15 px-2 py-0.5 text-[10px] text-red-200"
             style={{ opacity: 0 }}
           >
             {M.wall.overflow}
           </div>
         </div>
+        {/* the pour's soft front, over the screen */}
+        <div
+          ref={pourFront}
+          className="absolute left-0 top-0"
+          style={{ ...front(56), height: H, opacity: 0 }}
+        />
+
+        {/* the values carried from the sheet: gold glyphs */}
+        {KEEP.map((k, i) => (
+          <span
+            key={`g${i}`}
+            ref={(el) => {
+              glyphs.current[i] = el;
+            }}
+            className="absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold"
+            style={{
+              ...sans,
+              opacity: 0,
+              color: `rgb(${HOT})`,
+              textShadow: `0 0 6px rgba(${HOT},0.75), 0 0 1px rgba(60,30,0,0.9)`,
+            }}
+          >
+            {SHEET[k.r]![k.c]}
+          </span>
+        ))}
       </div>
 
       {/* the wall's words, on the left where the product page was */}

@@ -96,6 +96,11 @@ export const STRINGS = {
       kpis: ["Revenue today", "Orders", "Avg. order"],
       chart: "Revenue, last 14 days",
       table: "Recent orders",
+      cols: ["Date", "Customer", "Item", "Qty", "Amount", "Status"],
+      paid: "Paid",
+      pending: "Pending",
+      /** a row whose values were carried in from the sheet */
+      fromSheet: "From sheet",
       more: (n: number) => `+ ${n} more in the full table`,
       form: "New order",
       fields: ["Customer", "Product", "Quantity"],

@@ -6,8 +6,9 @@
 //  4  the shoe takes shape, slowly            quiet build
 //  5  gold to brown to black on the same shoe  quiet payoff (first color)
 //  6  a messy sheet sits beside the material  quiet build
-//  7  the material swallows it, pours a screen loud
-//  8  the clean screen just sits              quiet
+//  7  the material takes the sheet in, then    loud
+//     pours the screen from the same edge
+//  8  the finished screen just sits           quiet
 //  9  the wall: the brand is not gold          the loudest beat
 // 10  it adapted; now what can it do?         quiet, short
 // 11  the screen works                         payoff of that quiet
@@ -19,8 +20,14 @@ export const MID = {
   color: [0.2, 0.31] as const,
   shoeOut: [0.33, 0.37] as const,
   mess: [0.37, 0.41] as const,
-  swallow: [0.435, 0.485] as const,
-  clean: [0.47, 0.51] as const,
+  /** the sheet is taken in: a faint cut of its grid, a gold front across
+   *  it from the column's side, its readable values carried into the body */
+  swallow: [0.425, 0.458] as const,
+  /** the slab leaves the column's flank with a faint cut of the screen */
+  cut: [0.452, 0.463] as const,
+  /** the pour: a soft front from the joined edge fills the screen, the
+   *  carried values settling into their rows behind it */
+  clean: [0.463, 0.488] as const,
   wallHit: [0.545, 0.57] as const,
   wallFlow: [0.56, 0.61] as const,
   work: [0.645, 0.685] as const,
@@ -31,6 +38,9 @@ export const MID = {
 export const MID_DWELLS: readonly number[] = [0.14, 0.255, 0.42, 0.49, 0.585, 0.63, 0.71];
 
 const on = (w: readonly [number, number], a: number) => smooth(w[0], w[1], a);
+/** linear progress through a window, for the fronts that cross the sheet and
+ *  the screen at the visitor's own pace */
+const run = (w: readonly [number, number], a: number) => clamp((a - w[0]) / (w[1] - w[0]));
 
 /** The leather the shoe can turn: 0 gold, 1 brown, 2 black (linear rgb). */
 export const LEATHER: readonly [number, number, number][] = [
@@ -72,10 +82,13 @@ export function midAt(a: number) {
   // the auto leather walk: gold, then brown, then black
   const colorAuto = smooth(0.2, 0.255, a) + smooth(0.255, 0.31, a);
   const mess = on(MID.mess, a) * k;
-  const swallow = on(MID.swallow, a) * k;
-  const clean = on(MID.clean, a) * k;
+  const swallow = run(MID.swallow, a) * k;
+  const cut = on(MID.cut, a) * k;
+  const clean = run(MID.clean, a) * k;
   const out = on(MID.screenOut, a);
-  const screen = swallow * (1 - out);
+  // the slab out of the body: it leaves the flank with the screen's faint
+  // cut and stays out, one object, until it eases back at screenOut
+  const screen = cut * (1 - out);
   const wallHit = on(MID.wallHit, a) * k;
   const wallFlow = on(MID.wallFlow, a) * k;
   // the loud part of the wall: it rises as the limit is hit and eases once
@@ -87,10 +100,18 @@ export function midAt(a: number) {
     /** the product page grows a little behind the shoe */
     card: smooth(0.1, 0.2, a) * (1 - on(MID.shoeOut, a)) * k,
     colorAuto,
-    mess: mess * (1 - smooth(0.0, 1.0, swallow)),
+    /** the sheet is there until its last column has been taken */
+    mess: mess * (1 - smooth(0.6, 0.66, swallow)),
+    /** linear 0..1 through the swallow (Middle runs the front on it) */
     swallow,
-    clean: clean * (1 - out),
+    /** the screen's faint cut, 0..1 */
+    cut,
+    /** linear 0..1 through the pour (Middle runs the front on it) */
+    clean,
     screen,
+    /** the crane's hold on the sheet and then the screen: one object from
+     *  the sheet's arrival until the screen eases back */
+    frame: mess * (1 - out),
     wallHit,
     wallFlow,
     wallLoud,
