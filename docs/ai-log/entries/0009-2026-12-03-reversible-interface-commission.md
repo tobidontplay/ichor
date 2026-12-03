@@ -61,6 +61,8 @@ The plan combines a reversible film state machine, a single interface morph, a s
 
 The implementation now keeps the boot clock reversible, rewinds the product/interface and summit phases, replaces the visible dashboard/menu language with one authored interface surface, and presents commissioning as a single $15,000-starting handoff. Stripe remains intentionally unconfigured until the owner decides whether the amount is a deposit or a minimum project price and creates the hosted checkout link.
 
+Follow-up fix: the ascent reset guard now requires actual negative shaft velocity. This prevents the newly entered ascent from immediately snapping back to the founder/engineer choice while still allowing a deliberate reverse scroll to return there.
+
 ## Follow-ups / Open Questions
 
 - [ ] Confirm whether $15,000 is a deposit or minimum project price.

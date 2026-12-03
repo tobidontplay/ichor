@@ -49,6 +49,7 @@ export function useShaftStep() {
     stepShaft(dt);
     if (
       (rite.phase === "ascent" || rite.phase === "summit") &&
+      shaft.velocity < -0.001 &&
       shaft.target <= 0.0001 &&
       shaft.altitude <= 0.01
     ) {
