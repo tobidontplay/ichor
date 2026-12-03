@@ -269,8 +269,9 @@ export function Middle() {
         <div data-product-name className="mt-2 text-[22px] text-white/95" />
       </div>
 
-      {/* the mess that waits where the screen will grow: a generic sheet */}
-      <div ref={mess} className="absolute" style={{ opacity: 0 }}>
+      {/* The old spreadsheet remains timeline-compatible but is no longer a
+          visible claim in the story. */}
+      <div ref={mess} className="hidden" style={{ opacity: 0 }}>
         <div
           className="h-full w-full overflow-hidden rounded-sm border border-neutral-400 bg-[#f4f4f1] text-[#222] shadow-2xl"
           style={{ fontFamily: "Calibri, Arial, sans-serif" }}
@@ -503,10 +504,10 @@ export function Middle() {
         </div>
       </div>
 
-      {/* the wall's words, on the left where the product page was */}
+      {/* The explanation now lives in the narrative text, not a jargon card. */}
       <div
         ref={wallCard}
-        className="absolute rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md"
+        className="hidden absolute rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md"
         style={{ left: inset, top: "50%", marginTop: -100, width: 260, opacity: 0, ...sans }}
       >
         {[M.wall.tag, M.wall.rule, M.wall.data, M.wall.adapted].map((t, i) => (

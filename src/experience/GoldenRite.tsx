@@ -12,12 +12,10 @@ import { forgeActs, forgeBlend } from "./surface/forge";
 import { RES_SCALE } from "./gl/resolution";
 import { WarrantTrace } from "../warrant/WarrantTrace";
 import { RungProjector } from "./surface/RungProjector";
-import { RungTags } from "./ui/RungTags";
 import { Forge } from "./gl/Forge";
 import { Post } from "./gl/Post";
 import { Instrument } from "./ui/Instrument";
 import { ThresholdStack } from "./ui/EngineThreshold";
-import { AltitudeLadder } from "./ui/AltitudeLadder";
 import { CursorProbe } from "./ui/CursorProbe";
 import { EngineInterior } from "./EngineInterior";
 import { IchorMembrane } from "./gl/IchorMembrane";
@@ -225,8 +223,6 @@ export default function GoldenRite() {
       <Instrument />
       <IchorMembrane />
       <ThresholdStack />
-      <AltitudeLadder />
-      <RungTags />
       <WarrantTrace />
       <RevealStack />
       <Middle />

@@ -46,7 +46,6 @@ export function SummitCommerce() {
   const root = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>("offer");
   const [selected, setSelected] = useState<CommercialPath>("commission");
-  const [hovered, setHovered] = useState<CommercialPath | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [form, setForm] = useState({ name: "", domain: "", channel: "", desire: "" });
@@ -145,55 +144,27 @@ export function SummitCommerce() {
       </div>
 
       {view === "offer" && (
-        <div className="absolute inset-x-0 bottom-[12vh] mx-auto w-[min(1020px,calc(100vw-64px))]">
-          <div className="grid border-y border-white/15 md:grid-cols-3">
-            {PATHS.map((path) => {
-              const active = hovered === path.id || (hovered === null && selected === path.id);
-              return (
-                <button
-                  key={path.id}
-                  type="button"
-                  onMouseEnter={() => setHovered(path.id)}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(path.id)}
-                  onBlur={() => setHovered(null)}
-                  onClick={() => choose(path.id)}
-                  className={`group relative min-h-[190px] border-white/15 p-6 text-left transition duration-700 md:p-8 ${path.id !== "retainer" ? "border-b md:border-b-0 md:border-r" : ""} ${active ? "bg-white/[0.07]" : "bg-transparent"}`}
-                >
-                  <span
-                    className={`absolute left-0 top-0 h-px bg-[#e63847] transition-all duration-700 ${active ? "w-full" : "w-0"}`}
-                  />
-                  <div className="flex items-start justify-between">
-                    <span
-                      className={`text-[10px] tracking-[0.3em] transition-colors ${active ? "text-[#e63847]" : "text-white/35"}`}
-                    >
-                      {path.index}
-                    </span>
-                    <span className="text-[9px] tracking-[0.28em] text-white/35">{path.sub}</span>
-                  </div>
-                  <div
-                    className={`mt-8 text-xl tracking-[0.18em] transition-transform duration-700 md:text-2xl ${active ? "translate-x-2 text-white" : "text-white/75"}`}
-                  >
-                    {path.title}
-                  </div>
-                  <div
-                    className={`mt-4 max-w-[210px] text-[10px] uppercase leading-[1.7] tracking-[0.16em] transition-colors ${active ? "text-white/70" : "text-white/35"}`}
-                  >
-                    {path.description}
-                  </div>
-                  <div
-                    className={`absolute bottom-6 text-[10px] tracking-[0.3em] transition-colors md:bottom-8 ${active ? "text-[#e63847]" : "text-white/45"}`}
-                  >
-                    {path.price}
-                  </div>
-                </button>
-              );
-            })}
+        <div className="absolute inset-x-0 bottom-[9vh] mx-auto flex w-[min(760px,calc(100vw-64px))] flex-col items-center text-center">
+          <div className="relative grid size-[min(42vw,320px)] place-items-center rounded-full border border-[#e63847]/35 bg-[radial-gradient(circle,rgba(230,56,71,.15),transparent_62%)] shadow-[0_0_90px_rgba(230,56,71,.12)]">
+            <div className="absolute size-[72%] rounded-full border border-white/15" />
+            <div className="absolute size-[44%] rounded-full border border-white/20" />
+            <div className="absolute h-px w-full bg-gradient-to-r from-transparent via-[#e63847]/70 to-transparent" />
+            <div className="absolute h-full w-px bg-gradient-to-b from-transparent via-white/35 to-transparent" />
+            <div className="absolute size-2 rounded-full bg-[#e63847] shadow-[0_0_24px_8px_rgba(230,56,71,.5)]" />
+            <div className="relative text-[9px] tracking-[0.45em] text-white/65">
+              TOMOGRAPHY / READY
+            </div>
           </div>
-          <div className="mt-5 flex items-center justify-between text-[9px] uppercase tracking-[0.25em] text-white/30">
-            <span>SCROLL TO RETURN</span>
-            <span>SELECT AN EDITION</span>
+          <div className="mt-7 text-[10px] uppercase tracking-[0.34em] text-white/45">
+            Scroll through the depth of a system
           </div>
+          <button
+            type="button"
+            onClick={() => choose("commission")}
+            className="mt-6 border border-[#e63847] px-7 py-4 text-[10px] tracking-[0.34em] text-[#e63847] transition-all hover:bg-[#e63847] hover:text-black"
+          >
+            ENTER THE COMMISSIONING ROOM
+          </button>
         </div>
       )}
 

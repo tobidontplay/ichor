@@ -165,7 +165,9 @@ export const rite: Rite = {
   flash: 0,
   afterimage: 0,
   diskScreen: [0, 0],
-  forge: 0,
+  // the summit opens on the interface expression; the product cycle belongs
+  // to the ascent, not the commissioning room
+  forge: 1,
   forgeCycle: 0,
   forgeUi: 0,
   forgeSlice: 0.5,

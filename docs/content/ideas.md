@@ -13,6 +13,7 @@ a senior-signal moment. One row per idea. Keep it raw. You will mine this later.
 | 2026-12-03 | [0005](../ai-log/entries/0005-2026-12-03-build-cinematic-commerce.md)  | win      | the summit now distinguishes a brief from a payment                   | A conversion surface can stay cinematic while still exposing a real provider-backed handoff.                                                                 |
 | 2026-12-03 | [0006](../ai-log/entries/0006-2026-12-03-launch-setup-handoff.md)      | teaching | deployment is a chain of verified handoffs                            | A beautiful site is not launch-ready until mail, money, domain, legal, and production proof each have an owner.                                              |
 | 2026-12-03 | [0007](../ai-log/entries/0007-2026-12-03-cinematic-summit-rebuild.md)  | win      | the summit became a title sequence with a commercial handoff          | Remove the dashboard, give the final frame room, and let the offer carry the business weight.                                                                |
+| 2026-12-03 | [0008](../ai-log/entries/0008-2026-12-03-unified-narrative-rewrite.md) | decision | remove the map so the story can breathe                               | The cleanest UI improvement was deleting the UI that explained the UI.                                                                                       |
 
 ## How the AI should fill this
 

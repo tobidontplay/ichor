@@ -82,13 +82,10 @@ export const STRINGS = {
   morph: {
     /** after the choice, before the shoe */
     shoe: ["The same material does not stay a column.", "Next it becomes a product."],
-    /** before the sheet is taken in and the screen poured */
-    take: ["Ichor can take this in.", "What comes out is an interface, still joined to the body."],
+    /** after the products, before the interface resolves */
+    take: ["Ichor can become an interface.", "The work becomes clear."],
     /** on the approach, before the three summit switches */
-    summit: [
-      "You can try the material here.",
-      "The same Ichor can be a product, an interface, or a place.",
-    ],
+    summit: ["This is the commissioning room.", "Show us what the system should become."],
   },
 
   /** The middle of the climb (surface/middle.ts), in visit order */
@@ -113,33 +110,33 @@ export const STRINGS = {
       file: "Example spreadsheet (placeholder)",
     },
     screen: {
-      title: "Orders",
-      live: "Live",
-      kpis: ["Revenue today", "Orders", "Avg. order"],
-      chart: "Revenue, last 14 days",
-      table: "Recent orders",
+      title: "Operating system",
+      live: "Live system",
+      kpis: ["Signal", "Throughput", "Response"],
+      chart: "System response",
+      table: "Active signals",
       cols: ["Date", "Customer", "Item", "Qty", "Amount", "Status"],
       paid: "Paid",
       pending: "Pending",
       /** a row whose values were carried in from the sheet */
       fromSheet: "From sheet",
       more: (n: number) => `+ ${n} more in the full table`,
-      form: "New order",
-      fields: ["Customer", "Product", "Quantity"],
-      submit: "Create order",
-      added: "Order added",
+      form: "Next action",
+      fields: ["Subject", "Intent", "Priority"],
+      submit: "Resolve",
+      added: "System updated",
     },
     wall: {
-      tag: "THE WALL",
-      rule: "Brand rule: the primary color is not gold.",
-      data: "And 14 rows of orders, with room for 6.",
-      adapted: "Adapted. The brand color holds, and every order still fits.",
-      nudge: "Try another brand color",
-      overflow: "14 rows. Room for 6.",
+      tag: "THE SYSTEM",
+      rule: "The system meets the work as it arrives.",
+      data: "Signals enter. Decisions become visible.",
+      adapted: "The interface makes the next move clear.",
+      nudge: "Choose a signal colour",
+      overflow: "Signal volume exceeds the first frame.",
       brands: ["Cobalt", "Emerald", "Crimson"],
     },
     /** the quiet right after the wall */
-    after: "It adapted. Now what can it do?",
+    after: "The interface is the material, made useful.",
   },
 
   /** the Warrant trace: shown only when a real run log is configured */
