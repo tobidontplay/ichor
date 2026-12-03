@@ -56,7 +56,7 @@ export function Instrument() {
           el.style.opacity = local > 0 ? String(0.35 + local * 0.65) : "0";
         });
         lines.current.style.opacity = String(
-          (rite.phase === "ascent" || rite.phase === "summit" ? 0.35 : 1) * (1 - rite.afterimage),
+          (rite.phase === "ascent" || rite.phase === "summit" ? 0.55 : 1) * (1 - rite.afterimage),
         );
       }
 
@@ -155,7 +155,7 @@ export function Instrument() {
           wantOp = clamp(rite.sealLock * 1.5);
         } else if (rite.phase === "choice") {
           want = STRINGS.choice.leanHint;
-          wantOp = smooth(0.85, 1, rite.choiceReveal) * 0.8;
+          wantOp = smooth(0.85, 1, rite.choiceReveal) * 0.95;
         } else if (rite.path && rite.phase === "ascent") {
           // the sealed line carries straight on into the climb and fades with
           // the first scroll: no swap back to the plain line at the hand-off
@@ -196,7 +196,7 @@ export function Instrument() {
   const inset = HUD.inset;
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-10 select-none font-mono text-instrument"
+      className="rite-legible pointer-events-none fixed inset-0 z-10 select-none font-mono text-instrument"
       style={{
         fontSize: TYPE.hudPx,
         letterSpacing: `${TYPE.trackingEm}em`,
@@ -215,13 +215,25 @@ export function Instrument() {
       {/* what this is: the quiet beat between the shape and the choice */}
       <div
         ref={intro}
-        className="absolute space-y-2 text-right"
-        style={{ right: "calc(50% + 17vh)", top: "50%", transform: "translateY(-50%)", maxWidth: "30vw" }}
+        className="absolute space-y-3 text-right"
+        style={{
+          right: "calc(50% + 17vh)",
+          top: "50%",
+          transform: "translateY(-50%)",
+          maxWidth: "38vw",
+          fontSize: TYPE.readPx,
+          letterSpacing: `${TYPE.readTrackingEm}em`,
+          lineHeight: 1.5,
+        }}
       >
         {/* the gap scales with the column (it is sized by the viewport
             height), so the lines clear the body's swell at any window */}
         {STRINGS.intro.map((l) => (
-          <div key={l} className="text-instrument" style={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}>
+          <div
+            key={l}
+            className="text-instrument-bright"
+            style={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}
+          >
             {l}
           </div>
         ))}
@@ -290,7 +302,7 @@ export function Instrument() {
             <div className="tracking-[0.3em] text-instrument-bright">
               {STRINGS.choice.founder.label}
             </div>
-            <div className="mx-auto mt-1 max-w-[190px] leading-relaxed text-instrument/60">
+            <div className="mx-auto mt-1.5 max-w-[300px] leading-relaxed text-instrument/90">
               {STRINGS.choice.founder.note}
             </div>
           </div>
@@ -301,7 +313,7 @@ export function Instrument() {
             <div className="tracking-[0.3em] text-instrument-bright">
               {STRINGS.choice.engineer.label}
             </div>
-            <div className="mx-auto mt-1 max-w-[190px] leading-relaxed text-instrument/60">
+            <div className="mx-auto mt-1.5 max-w-[300px] leading-relaxed text-instrument/90">
               {STRINGS.choice.engineer.note}
             </div>
           </div>
@@ -311,8 +323,11 @@ export function Instrument() {
       {phase === "afterimage" && (
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
           <div className="ichor-line">{STRINGS.afterimage.taken}</div>
-          <div className="mt-3 text-instrument/50">{STRINGS.afterimage.signature}</div>
-          <div className="mx-auto mt-6 max-w-[360px] leading-relaxed text-instrument/60">
+          <div className="mt-3 text-instrument/85">{STRINGS.afterimage.signature}</div>
+          <div
+            className="mx-auto mt-6 max-w-[560px] leading-relaxed text-instrument/90"
+            style={{ fontSize: TYPE.readPx, letterSpacing: `${TYPE.readTrackingEm}em` }}
+          >
             {STRINGS.afterimage.coda}
           </div>
         </div>

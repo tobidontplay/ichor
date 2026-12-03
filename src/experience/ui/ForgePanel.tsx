@@ -13,7 +13,7 @@ import { BriefTerminal } from "./BriefTerminal";
 const UI_LABELS = ["BUTTON", "CARD", "INPUT"];
 
 const CHIP =
-  "pointer-events-auto border px-3.5 py-2 font-mono text-[9px] tracking-[0.3em] transition-colors duration-200";
+  "pointer-events-auto border px-3.5 py-2 font-mono text-[12px] tracking-[0.26em] transition-colors duration-200";
 
 export function ForgePanel() {
   const [phase, setPhase] = useState<Phase>(rite.phase);
@@ -55,7 +55,7 @@ export function ForgePanel() {
     >
       {/* preset column, left */}
       <div className="absolute left-6 top-1/2 flex -translate-y-1/2 flex-col gap-2 md:left-10">
-        <div className="mb-2 text-[9px] tracking-[0.34em] text-instrument/50">
+        <div className="mb-2 text-[12px] tracking-[0.3em] text-instrument/85">
           THE FORGE / PRESET
         </div>
         {["PRODUCT", "INTERFACE", "TERRAIN"].map((label, i) => (
@@ -66,8 +66,8 @@ export function ForgePanel() {
             onClick={() => pickPreset(i)}
             className={CHIP}
             style={{
-              borderColor: preset === i ? "var(--instrument)" : "rgba(94,234,212,0.18)",
-              color: preset === i ? "var(--instrument-bright)" : "rgba(148,220,210,0.55)",
+              borderColor: preset === i ? "var(--instrument)" : "rgba(94,234,212,0.4)",
+              color: preset === i ? "var(--instrument-bright)" : "rgba(148,220,210,0.88)",
               background: preset === i ? "rgba(94,234,212,0.08)" : "transparent",
               boxShadow: preset === i ? "0 0 18px -6px var(--instrument)" : "none",
             }}
@@ -81,7 +81,7 @@ export function ForgePanel() {
       <div className="absolute right-6 top-1/2 flex -translate-y-1/2 flex-col items-end gap-5 md:right-10">
         {preset === 1 && (
           <div className="pointer-events-auto w-52">
-            <div className="flex items-center justify-between text-[9px] tracking-[0.3em] text-instrument/60">
+            <div className="flex items-center justify-between text-[12px] tracking-[0.26em] text-instrument/85">
               <span>MORPH /</span>
               <span className="text-instrument-bright">{UI_LABELS[ui]}</span>
             </div>
@@ -98,14 +98,14 @@ export function ForgePanel() {
           </div>
         )}
         {preset === 2 && (
-          <div className="text-right text-[9px] tracking-[0.3em] text-instrument/60">
+          <div className="text-right text-[12px] tracking-[0.26em] text-instrument/85">
             RELIEF / DRAG THE SPHERE
           </div>
         )}
 
         {/* vertical scan slider */}
         <div className="flex items-center gap-3">
-          <span className="text-[9px] tracking-[0.3em] text-instrument/60">SCAN / DEPTH</span>
+          <span className="text-[12px] tracking-[0.26em] text-instrument/85">SCAN / DEPTH</span>
           <input
             type="range"
             min={0}
@@ -122,13 +122,13 @@ export function ForgePanel() {
 
       {/* the question and the gold button */}
       <div className="absolute inset-x-0 bottom-28 flex flex-col items-center gap-4">
-        <div className="text-[10px] tracking-[0.42em] text-instrument">
+        <div className="text-[13px] tracking-[0.36em] text-instrument-bright">
           WHAT WOULD YOU BUILD WITH THIS?
         </div>
         <button
           type="button"
           onClick={() => setBriefOpen(true)}
-          className="pointer-events-auto border border-[#B8520E]/70 bg-[#B8520E]/10 px-6 py-3 text-[10px] tracking-[0.3em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/20"
+          className="pointer-events-auto border border-[#B8520E]/70 bg-[#B8520E]/10 px-6 py-3 text-[13px] tracking-[0.26em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/20"
         >
           FORGE MY BRIEF
         </button>

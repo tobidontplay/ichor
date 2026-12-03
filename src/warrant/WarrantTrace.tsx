@@ -36,7 +36,7 @@ export function WarrantTrace() {
       className="pointer-events-none fixed bottom-24 right-8 z-10 w-72 select-none font-mono text-instrument"
       aria-label={W.label}
     >
-      <div className="text-[9px] tracking-[0.3em] text-instrument/80">
+      <div className="text-[11px] tracking-[0.26em] text-instrument">
         {W.label} / {runId}
       </div>
       <svg className="mt-2 w-full" viewBox={`0 0 280 ${h}`} height={h} role="img">
@@ -50,7 +50,7 @@ export function WarrantTrace() {
               stroke="currentColor"
               strokeOpacity={0.2}
             />
-            <text x={0} y={i * laneH + 11} fontSize={8} fill="currentColor" fillOpacity={0.6}>
+            <text x={0} y={i * laneH + 11} fontSize={10} fill="currentColor" fillOpacity={0.85}>
               {lane.slice(0, 10).toUpperCase()}
             </text>
           </g>
@@ -67,7 +67,7 @@ export function WarrantTrace() {
           </circle>
         ))}
       </svg>
-      <div className="mt-1 text-[9px] tracking-[0.2em] text-instrument/50">
+      <div className="mt-1 text-[11px] tracking-[0.18em] text-instrument/80">
         {W.events(layout.marks.length)}
         {errors > 0 ? ` ${W.rejected(errors)}` : ""}
       </div>

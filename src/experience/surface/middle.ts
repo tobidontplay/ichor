@@ -115,8 +115,12 @@ export function midAt(a: number) {
     wallHit,
     wallFlow,
     wallLoud,
-    /** the quiet after the wall: "now what can it do?" */
-    after: smooth(0.615, 0.635, a) * (1 - work) * k * (1 - out),
+    /** the quiet after the wall: "now what can it do?" It used to rise over
+     *  0.615 to 0.635 and fade with the work (0.645 to 0.685), so it was fully
+     *  readable over about 0.02 of altitude. It now rises over 0.612 to 0.632,
+     *  holds clear of the work's fade, and leaves over 0.668 to 0.69, fully
+     *  readable over about 0.036 of altitude (the dwell at 0.63 is unchanged) */
+    after: smooth(0.612, 0.632, a) * (1 - smooth(0.668, 0.69, a)) * k * (1 - out),
     work,
     out,
   };

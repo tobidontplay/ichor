@@ -193,9 +193,23 @@ html.rite * {
 .ichor-line,
 .ichor-label {
   color: color-mix(in oklab, var(--ichor) 82%, var(--ichor-hot));
+  /* the same gold glow as before, over a tight void-dark core so the etched
+     lines keep their edge against the gold body and its bloom */
   text-shadow:
+    0 0 2px rgb(2 2 4 / 0.9),
     0 0 10px color-mix(in oklab, var(--ichor) 42%, transparent),
     0 0 28px color-mix(in oklab, var(--ember) 20%, transparent);
+}
+
+/* readability of the cold instrument text and the sentences the rite speaks:
+   a void-dark halo (the ground color, never a new hue) lifts the glyphs off
+   the gold body and its bloom without drawing a box or changing the look */
+.rite-legible {
+  text-shadow:
+    0 0 1px rgb(2 2 4 / 0.95),
+    0 0 5px rgb(2 2 4 / 0.9),
+    0 0 14px rgb(2 2 4 / 0.8),
+    0 0 30px rgb(2 2 4 / 0.55);
 }
 
 .vertebra {

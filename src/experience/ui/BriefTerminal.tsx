@@ -250,20 +250,20 @@ export function BriefTerminal() {
 
       <button
         onClick={abort}
-        className="absolute right-6 top-6 z-10 flex items-center gap-2 border border-eng-hairline px-4 py-2 font-mono text-[10px] tracking-[0.3em] text-eng-ink-dim transition-colors hover:border-eng-amber hover:text-eng-gold"
+        className="absolute right-6 top-6 z-10 flex items-center gap-2 border border-eng-hairline px-4 py-2 font-mono text-[13px] tracking-[0.3em] text-eng-ink-dim transition-colors hover:border-eng-amber hover:text-eng-gold"
       >
         <X className="size-3" /> ABORT / ESC
       </button>
 
-      <div className="absolute left-6 top-6 z-10 max-w-xs font-mono text-[10px] leading-relaxed tracking-[0.28em] text-eng-ink-faint">
+      <div className="absolute left-6 top-6 z-10 max-w-xs font-mono text-[13px] leading-relaxed tracking-[0.28em] text-eng-ink-dim">
         APX GOLDEN BRIEF / THE FORGE
-        <p className="mt-3 tracking-[0.14em] text-eng-ink-faint/80">
+        <p className="mt-3 tracking-[0.14em] text-eng-ink-dim">
           Four fields, one brief. The words feed the Ichor at the summit.
         </p>
       </div>
 
       {/* offering telemetry: the disk heats with every field */}
-      <div className="absolute left-6 top-32 z-10 font-mono text-[9px] leading-loose tracking-[0.28em] text-eng-ink-faint">
+      <div className="absolute left-6 top-48 z-10 font-mono text-[12px] leading-loose tracking-[0.28em] text-eng-ink-dim">
         <div>
           OFFERING WEIGHT{" "}
           <span className="text-eng-gold">{String(step + 1).padStart(3, "0")} / 004</span>
@@ -326,9 +326,9 @@ export function BriefTerminal() {
             </svg>
           )}
 
-          <div className="flex items-baseline justify-between font-mono text-[10px] tracking-[0.3em] uppercase">
+          <div className="flex items-baseline justify-between font-mono text-[13px] tracking-[0.3em] uppercase">
             <span className="text-eng-gold">{field.label}</span>
-            <span className="text-eng-ink-faint">
+            <span className="text-eng-ink-dim">
               {step + 1} / {FIELDS.length}
             </span>
           </div>
@@ -347,7 +347,7 @@ export function BriefTerminal() {
                   onChange={(e) => set(e.target.value)}
                   rows={3}
                   placeholder={field.placeholder}
-                  className="w-full resize-none border-b border-eng-hairline bg-transparent pb-2 font-mono text-sm leading-relaxed tracking-[0.08em] text-eng-ink outline-none placeholder:text-[11px] placeholder:tracking-[0.28em] placeholder:text-eng-ink-faint focus:border-[#B8520E]"
+                  className="w-full resize-none border-b border-eng-hairline bg-transparent pb-2 font-mono text-base leading-relaxed tracking-[0.08em] text-eng-ink outline-none placeholder:text-[14px] placeholder:tracking-[0.28em] placeholder:text-eng-ink-dim focus:border-[#B8520E]"
                 />
               ) : (
                 <input
@@ -358,7 +358,7 @@ export function BriefTerminal() {
                   onChange={(e) => set(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && advance()}
                   placeholder={field.placeholder}
-                  className="w-full border-b border-eng-hairline bg-transparent pb-3 font-mono text-2xl font-light tracking-[0.08em] text-eng-ink outline-none placeholder:text-[11px] placeholder:tracking-[0.28em] placeholder:text-eng-ink-faint focus:border-[#B8520E] md:text-3xl"
+                  className="w-full border-b border-eng-hairline bg-transparent pb-3 font-mono text-2xl font-light tracking-[0.08em] text-eng-ink outline-none placeholder:text-[14px] placeholder:tracking-[0.28em] placeholder:text-eng-ink-dim focus:border-[#B8520E] md:text-3xl"
                 />
               )}
               {/* field 04: the receiver ring locks as the address validates */}
@@ -366,18 +366,18 @@ export function BriefTerminal() {
             </div>
           </label>
 
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-eng-ink-faint">
+          <p className="mt-3 font-mono text-[13px] uppercase tracking-[0.14em] text-eng-ink-dim">
             {field.hint}
           </p>
           {error && (
-            <p role="alert" className="mt-3 font-mono text-[11px] tracking-[0.14em] text-eng-ember">
+            <p role="alert" className="mt-3 font-mono text-[14px] tracking-[0.14em] text-eng-ember">
               {error}
             </p>
           )}
           {!leadConfigured && notice !== "not-configured" && last && (
             <p
               data-brief-status="unconfigured"
-              className="mt-3 border border-eng-ember/50 px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-eng-ember"
+              className="mt-3 border border-eng-ember/50 px-3 py-2 font-mono text-[13px] tracking-[0.2em] text-eng-ember"
             >
               {STRINGS.brief.notConfigured}
             </p>
@@ -386,7 +386,7 @@ export function BriefTerminal() {
             <p
               role="alert"
               data-brief-status="not-sent"
-              className="mt-3 border border-eng-ember px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-eng-ember"
+              className="mt-3 border border-eng-ember px-3 py-2 font-mono text-[13px] tracking-[0.2em] text-eng-ember"
             >
               {STRINGS.brief.notConfiguredAfter}
             </p>
@@ -395,7 +395,7 @@ export function BriefTerminal() {
             <p
               role="status"
               data-brief-status="sent"
-              className="mt-3 border border-[#B8520E] px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-[#FFC533]"
+              className="mt-3 border border-[#B8520E] px-3 py-2 font-mono text-[13px] tracking-[0.2em] text-[#FFC533]"
             >
               {STRINGS.brief.sent(payloadEmail(values.channel))}
             </p>
@@ -405,7 +405,7 @@ export function BriefTerminal() {
             {step > 0 && (
               <button
                 onClick={() => setStep(step - 1)}
-                className="border border-eng-hairline px-5 py-4 font-mono text-[10px] tracking-[0.28em] text-eng-ink-dim transition-colors hover:border-eng-amber hover:text-eng-gold"
+                className="border border-eng-hairline px-5 py-4 font-mono text-[13px] tracking-[0.28em] text-eng-ink-dim transition-colors hover:border-eng-amber hover:text-eng-gold"
               >
                 {STRINGS.brief.back}
               </button>
@@ -414,7 +414,7 @@ export function BriefTerminal() {
               onClick={advance}
               disabled={submitting}
               data-offering="brief-submit"
-              className="flex flex-1 items-center justify-center gap-3 border border-[#B8520E] bg-[#B8520E]/10 px-6 py-4 font-mono text-[11px] tracking-[0.28em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/20 disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-3 border border-[#B8520E] bg-[#B8520E]/10 px-6 py-4 font-mono text-[14px] tracking-[0.28em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/20 disabled:opacity-50"
             >
               {submitting ? (
                 STRINGS.brief.sending

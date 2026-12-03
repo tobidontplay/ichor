@@ -65,7 +65,7 @@ export function AltitudeLadder() {
       const d = clamp(1 - Math.abs(alt - r.altitude) / 0.07);
       const swell = smooth(0.02, 0.05, d);
       el.style.color = swell > 0.5 ? "var(--eng-gold)" : "";
-      el.style.opacity = `${0.45 + 0.55 * swell}`;
+      el.style.opacity = `${0.72 + 0.28 * swell}`;
     });
 
     const on = alt > 0.965;
@@ -79,7 +79,7 @@ export function AltitudeLadder() {
   return (
     <aside
       ref={root}
-      className="pointer-events-none fixed left-6 top-1/2 z-[140] hidden lg:block"
+      className="rite-legible pointer-events-none fixed left-6 top-1/2 z-[140] hidden lg:block"
       style={{ transform: "translate3d(0,-50%,0)", transition: "opacity 320ms linear" }}
     >
       <div className="relative flex gap-4">
@@ -117,10 +117,10 @@ export function AltitudeLadder() {
                   else seek(def.altitude);
                 } else seek(r.altitude);
               }}
-              className="text-left font-mono text-[11px] leading-tight tracking-[0.22em] text-eng-ink-faint transition-colors hover:text-eng-gold"
+              className="text-left font-mono text-[13px] leading-tight tracking-[0.2em] text-eng-ink-dim transition-colors hover:text-eng-gold"
             >
               <span className="block">{r.label}</span>
-              <span className="block text-[10px] text-eng-ink-faint/60">{r.note}</span>
+              <span className="mt-0.5 block text-[11.5px] text-eng-ink-dim/80">{r.note}</span>
             </button>
           ))}
         </div>
@@ -135,7 +135,7 @@ export function AltitudeLadder() {
         <span className="h-px w-6 bg-eng-gold/60" />
         <button
           onClick={() => seek(1)}
-          className="border border-eng-gold/35 px-3 py-1 font-mono text-[10px] tracking-[0.26em] text-eng-gold/80 transition-colors hover:border-eng-gold hover:text-eng-gold"
+          className="border border-eng-gold/50 px-3 py-1 font-mono text-[12px] tracking-[0.24em] text-eng-gold transition-colors hover:border-eng-gold hover:text-eng-gold"
         >
           SUMMIT
         </button>
@@ -143,7 +143,7 @@ export function AltitudeLadder() {
 
       <span
         ref={readout}
-        className="mt-6 block font-mono text-[10px] tracking-[0.3em] text-eng-gold/80"
+        className="mt-6 block font-mono text-[12px] tracking-[0.28em] text-eng-gold"
       >
         0.0 %
       </span>

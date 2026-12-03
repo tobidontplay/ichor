@@ -28,7 +28,7 @@ export function CTAStrip() {
   }, []);
 
   const cta =
-    "border border-instrument/25 bg-void/70 px-4 py-2.5 text-[9px] tracking-[0.3em] text-instrument/85 backdrop-blur-sm transition-colors hover:border-ichor hover:text-ichor";
+    "border border-instrument/45 bg-void/85 px-4 py-2.5 text-[12px] tracking-[0.26em] text-instrument-bright backdrop-blur-sm transition-colors hover:border-ichor hover:text-ichor";
 
   return (
     <div

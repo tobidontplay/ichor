@@ -1,4 +1,4 @@
-// Act 3: a 9px cyan tag beside each Ichor collar as the climb passes it,
+// Act 3: a cyan tag (the instrument size, see TYPE.hudPx) beside each Ichor collar as the climb passes it,
 // reading the rung's name and its real altitude in meters.
 import { useRef } from "react";
 import { RUNGS, altitudeMeters } from "../core/altitude";
@@ -22,7 +22,7 @@ export function RungTags() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-10 select-none font-mono text-instrument"
+      className="rite-legible pointer-events-none fixed inset-0 z-10 select-none font-mono text-instrument"
       style={{ fontSize: TYPE.hudPx, letterSpacing: `${TYPE.trackingEm}em` }}
       aria-hidden
     >
@@ -37,7 +37,7 @@ export function RungTags() {
         >
           <span className="h-px w-8 bg-instrument/50" />
           <span className="text-instrument-bright">{STRINGS.rungs[r.id]}</span>
-          <span className="text-instrument/60">{STRINGS.rungs.meters(altitudeMeters(r.at))}</span>
+          <span className="text-instrument/85">{STRINGS.rungs.meters(altitudeMeters(r.at))}</span>
         </div>
       ))}
     </div>

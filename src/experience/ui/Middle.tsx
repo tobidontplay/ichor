@@ -27,6 +27,7 @@ const W = 560; // the screen's design size; it is scaled onto the slab
 const H = 353;
 const ROWS = 14; // the data the wall brings
 const ROOM = 6; // the rows the screen has room for
+const ROW_H = 21; // one table row in design px (was 18, with the type raised)
 const GOLD: [number, number, number] = [214, 165, 70];
 const SWATCH = ["#d6a546", "#6b3a1c", "#141312"];
 /** the molten front's hot gold (material, not the screen's accent) */
@@ -116,7 +117,7 @@ const TABLE: Order[] = [
     st: (i % 4 === 1 ? 1 : 0) as 0 | 1,
   })),
 ];
-const TABLE_COLS = "40px 1fr 44px 24px 46px 58px";
+const TABLE_COLS = "46px 1fr 48px 26px 50px 56px";
 // the chart's 14 days
 const SERIES = [32, 35, 31, 38, 42, 40, 47, 45, 51, 49, 56, 60, 58, 66];
 const FILL = ["Sample customer", "Dress shoe", "2"];
@@ -207,8 +208,8 @@ export function Middle() {
         swatches.current.forEach((b, i) => {
           if (!b) return;
           b.setAttribute("aria-pressed", String(i === at));
-          b.style.borderColor = i === at ? "rgba(140,230,255,0.9)" : "rgba(255,255,255,0.14)";
-          b.style.color = i === at ? "#fff" : "rgba(255,255,255,0.6)";
+          b.style.borderColor = i === at ? "rgba(140,230,255,0.9)" : "rgba(255,255,255,0.3)";
+          b.style.color = i === at ? "#fff" : "rgba(255,255,255,0.82)";
         });
       }
 
@@ -407,7 +408,7 @@ export function Middle() {
           row.style.display = m.wallHit > 0.01 ? "grid" : "none";
           row.style.opacity = String(m.wallHit * (1 - m.wallFlow));
           row.style.color = spill > 0.1 ? "rgb(255,140,140)" : "";
-          row.style.height = `${18 * (1 - m.wallFlow)}px`;
+          row.style.height = `${ROW_H * (1 - m.wallFlow)}px`;
         });
         if (over.current) over.current.style.opacity = String(spill);
         if (more.current) {
@@ -469,7 +470,7 @@ export function Middle() {
         brandBtns.current.forEach((b, i) => {
           if (!b) return;
           b.setAttribute("aria-pressed", String(i === mid.brand));
-          b.style.borderColor = i === mid.brand ? BRANDS[i]!.css : "rgba(255,255,255,0.14)";
+          b.style.borderColor = i === mid.brand ? BRANDS[i]!.css : "rgba(255,255,255,0.3)";
         });
       }
       if (after.current) after.current.style.opacity = String(m.after);
@@ -517,16 +518,16 @@ export function Middle() {
       {/* the product page beside the shoe */}
       <div
         ref={card}
-        className="absolute rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md"
-        style={{ left: inset, top: "50%", marginTop: -110, width: 248, opacity: 0, ...sans }}
+        className="rite-legible absolute rounded-xl border border-white/20 bg-black/72 p-5 backdrop-blur-md"
+        style={{ left: inset, top: "50%", marginTop: -130, width: 304, opacity: 0, ...sans }}
       >
         <div className="text-instrument" style={mono}>
           {M.product.tag}
         </div>
-        <div className="mt-3 text-[22px] font-medium text-white/95">{M.product.name}</div>
-        <div className="mt-1 text-[12px] text-white/55">{M.product.line}</div>
-        {M.product.price && <div className="mt-3 text-[15px] text-white/90">{M.product.price}</div>}
-        <div className="mt-5 text-[11px] uppercase tracking-[0.14em] text-white/50">
+        <div className="mt-3 text-[28px] font-medium text-white">{M.product.name}</div>
+        <div className="mt-1.5 text-[16px] leading-snug text-white/85">{M.product.line}</div>
+        {M.product.price && <div className="mt-3 text-[18px] text-white">{M.product.price}</div>}
+        <div className="mt-5 text-[13px] uppercase tracking-[0.14em] text-white/80">
           {M.product.colorLabel}
         </div>
         <div className="mt-2 flex gap-2" role="group" aria-label={M.product.colorLabel}>
@@ -540,8 +541,8 @@ export function Middle() {
               onClick={() => {
                 mid.pick = i as 0 | 1 | 2;
               }}
-              className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] transition-colors"
-              style={{ borderColor: "rgba(255,255,255,0.14)" }}
+              className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-[15px] transition-colors"
+              style={{ borderColor: "rgba(255,255,255,0.3)" }}
             >
               <span
                 className="h-3 w-3 rounded-full border border-white/25"
@@ -578,23 +579,23 @@ export function Middle() {
             className="h-full w-full overflow-hidden rounded-sm border border-neutral-400 bg-[#f4f4f1] text-[#222] shadow-2xl"
             style={{ fontFamily: "Calibri, Arial, sans-serif" }}
           >
-            <div className="flex items-center gap-2 bg-[#2f6e3b] px-2 py-1 text-[11px] text-white">
+            <div className="flex items-center gap-2 bg-[#2f6e3b] px-2 py-1 text-[12.5px] text-white">
               <span>▦</span>
               <span>{M.mess.file}</span>
             </div>
-            <div className="border-b border-neutral-300 bg-[#e6e6e2] px-2 py-1 font-mono text-[10px] text-neutral-500">
+            <div className="border-b border-neutral-300 bg-[#e6e6e2] px-2 py-1 font-mono text-[11.5px] text-neutral-600">
               fx =SUM(D2:D9)+#REF!
             </div>
             <div
               ref={grid}
-              className="grid text-[10.5px]"
+              className="grid text-[12px]"
               style={{ gridTemplateColumns: SHEET_COLS }}
             >
               {CELLS.map(({ t, gi, r, c }) =>
                 gi === 0 ? (
                   <div
                     key={`h${c}`}
-                    className="border-b border-r border-neutral-300 bg-[#e6e6e2] px-1 text-center text-neutral-500"
+                    className="border-b border-r border-neutral-300 bg-[#e6e6e2] px-1 text-center text-neutral-600"
                   >
                     {t}
                   </div>
@@ -623,7 +624,7 @@ export function Middle() {
                 ),
               )}
             </div>
-            <div className="mt-1 flex gap-1 px-2 text-[10px] text-neutral-500">
+            <div className="mt-1 flex gap-1 px-2 text-[11.5px] text-neutral-600">
               <span className="border border-neutral-300 bg-white px-2">Sheet1</span>
               <span className="px-2">Sheet1 (2)</span>
               <span className="px-2">old</span>
@@ -633,7 +634,7 @@ export function Middle() {
               broken values slough off from here as the front passes */}
           <div
             ref={cutGrid}
-            className="absolute grid text-[10.5px]"
+            className="absolute grid text-[12px]"
             style={{ gridTemplateColumns: SHEET_COLS, fontFamily: "Calibri, Arial, sans-serif" }}
           >
             {CELLS.map(({ t, gi, r, c }, i) => (
@@ -688,13 +689,13 @@ export function Middle() {
           />
           {/* the tool's name, and Live only while it works */}
           <div className="flex h-11 items-end justify-between px-6 pb-1">
-            <div className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.01em] text-white/95">
+            <div className="flex items-center gap-2 text-[18px] font-semibold tracking-[-0.01em] text-white">
               <span className="h-2 w-2 rounded-[2px]" style={{ background: "var(--accent)" }} />
               {M.screen.title}
             </div>
             <div
               ref={live}
-              className="flex items-center gap-1.5 pb-0.5 text-[9.5px] text-white/55"
+              className="flex items-center gap-1.5 pb-0.5 text-[11px] text-white/80"
               style={{ opacity: 0 }}
             >
               <span
@@ -709,12 +710,12 @@ export function Middle() {
           <div className="grid grid-cols-3 gap-6 px-6 pt-3">
             {M.screen.kpis.map((k, i) => (
               <div key={k}>
-                <div className="text-[9.5px] text-white/45">{k}</div>
+                <div className="text-[11px] text-white/70">{k}</div>
                 <span
                   ref={(el) => {
                     kpi.current[i] = el;
                   }}
-                  className="mt-0.5 block text-[19px] font-semibold tabular-nums tracking-[-0.01em] text-white/95"
+                  className="mt-0.5 block text-[21px] font-semibold tabular-nums tracking-[-0.01em] text-white"
                 >
                   {["$12,480", "86", "$145.12"][i]}
                 </span>
@@ -724,7 +725,7 @@ export function Middle() {
           <div className="grid gap-6 px-6 pt-3" style={{ gridTemplateColumns: "1.75fr 1fr" }}>
             <div>
               {/* the chart: one series on a real baseline */}
-              <div className="text-[9.5px] text-white/45">{M.screen.chart}</div>
+              <div className="text-[11px] text-white/70">{M.screen.chart}</div>
               <svg
                 viewBox="0 0 312 88"
                 className="mt-1 block h-[50px] w-full"
@@ -754,10 +755,10 @@ export function Middle() {
               </svg>
               {/* the orders */}
               <div className="relative mt-3">
-                <div className="text-[9.5px] text-white/45">{M.screen.table}</div>
-                <div className="mt-1 text-[10px]">
+                <div className="text-[11px] text-white/70">{M.screen.table}</div>
+                <div className="mt-1 text-[11.5px]">
                   <div
-                    className="grid border-b border-white/[0.08] pb-0.5 text-[8.5px] uppercase tracking-[0.08em] text-white/35"
+                    className="grid border-b border-white/[0.08] pb-0.5 text-[10px] uppercase tracking-[0.06em] text-white/65"
                     style={{ gridTemplateColumns: TABLE_COLS }}
                   >
                     {M.screen.cols.map((h, i) => (
@@ -775,34 +776,34 @@ export function Middle() {
                       className="grid items-center overflow-hidden border-b border-white/[0.05]"
                       style={{
                         gridTemplateColumns: TABLE_COLS,
-                        height: 18,
+                        height: ROW_H,
                         display: i >= ROOM ? "none" : "grid",
                       }}
                     >
-                      <span ref={target(i, "date")} className="tabular-nums text-white/45">
+                      <span ref={target(i, "date")} className="tabular-nums text-white/70">
                         {o.date}
                       </span>
-                      <span className="truncate text-white/80">
-                        {o.who || <span className="text-white/25">·</span>}
+                      <span className="truncate text-white/95">
+                        {o.who || <span className="text-white/40">·</span>}
                       </span>
-                      <span ref={target(i, "item")} className="truncate text-white/80">
+                      <span ref={target(i, "item")} className="truncate text-white/95">
                         {o.item}
                       </span>
                       <span
                         ref={target(i, "qty")}
-                        className="text-right tabular-nums text-white/80"
+                        className="text-right tabular-nums text-white/95"
                       >
                         {o.qty}
                       </span>
                       <span
                         ref={target(i, "amt")}
-                        className="text-right tabular-nums text-white/80"
+                        className="text-right tabular-nums text-white/95"
                       >
-                        {o.amt || <span className="text-white/25">·</span>}
+                        {o.amt || <span className="text-white/40">·</span>}
                       </span>
                       <span
                         className="text-right"
-                        style={{ color: o.st === 0 ? "var(--accent)" : "rgba(255,255,255,0.45)" }}
+                        style={{ color: o.st === 0 ? "var(--accent)" : "rgba(255,255,255,0.7)" }}
                       >
                         {status(o.st)}
                       </span>
@@ -810,19 +811,19 @@ export function Middle() {
                   ))}
                   <div
                     ref={more}
-                    className="pt-1 text-[9.5px] text-white/45"
+                    className="pt-1 text-[11px] text-white/70"
                     style={{ opacity: 0 }}
                   />
                 </div>
               </div>
             </div>
             {/* add one: the form, inside the screen */}
-            <div className="relative border-l border-white/[0.08] pl-5">
-              <div className="text-[11.5px] font-semibold text-white/90">{M.screen.form}</div>
+            <div className="relative border-l border-white/[0.14] pl-5">
+              <div className="text-[13px] font-semibold text-white">{M.screen.form}</div>
               {M.screen.fields.map((f, i) => (
                 <div key={f} className="mt-2.5">
-                  <div className="text-[9.5px] text-white/45">{f}</div>
-                  <div className="mt-1 flex h-7 items-center rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-[11px] text-white/90">
+                  <div className="text-[11px] text-white/70">{f}</div>
+                  <div className="mt-1 flex h-7 items-center rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-[12.5px] text-white">
                     <span
                       ref={(el) => {
                         fields.current[i] = el;
@@ -834,14 +835,14 @@ export function Middle() {
               ))}
               <div
                 ref={submit}
-                className="mt-3 flex h-7 items-center justify-center rounded-md text-[11px] font-semibold text-black"
+                className="mt-3 flex h-7 items-center justify-center rounded-md text-[12.5px] font-semibold text-black"
                 style={{ background: "var(--accent)", transition: "transform 120ms" }}
               >
                 {M.screen.submit}
               </div>
               <div
                 ref={toast}
-                className="mt-2 rounded-md border px-2 py-1 text-center text-[10px]"
+                className="mt-2 rounded-md border px-2 py-1 text-center text-[11.5px] text-white"
                 style={{
                   borderColor: "var(--accent)",
                   background: "var(--accent-soft)",
@@ -856,7 +857,7 @@ export function Middle() {
           {/* the limit, before it adapts */}
           <div
             ref={over}
-            className="absolute bottom-2 left-6 rounded-md border border-red-400/60 bg-red-500/15 px-2 py-0.5 text-[10px] text-red-200"
+            className="absolute bottom-2 left-6 rounded-md border border-red-400/60 bg-red-500/25 px-2 py-0.5 text-[11.5px] text-red-100"
             style={{ opacity: 0 }}
           >
             {M.wall.overflow}
@@ -876,7 +877,7 @@ export function Middle() {
             ref={(el) => {
               glyphs.current[i] = el;
             }}
-            className="absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold"
+            className="absolute left-0 top-0 whitespace-nowrap text-[12px] font-semibold"
             style={{
               ...sans,
               opacity: 0,
@@ -892,8 +893,8 @@ export function Middle() {
       {/* the wall's words, on the left where the product page was */}
       <div
         ref={wallCard}
-        className="absolute rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md"
-        style={{ left: inset, top: "50%", marginTop: -100, width: 260, opacity: 0, ...sans }}
+        className="rite-legible absolute rounded-xl border border-white/20 bg-black/72 p-5 backdrop-blur-md"
+        style={{ left: inset, top: "50%", marginTop: -140, width: 344, opacity: 0, ...sans }}
       >
         {[M.wall.tag, M.wall.rule, M.wall.data, M.wall.adapted].map((t, i) => (
           <div
@@ -901,7 +902,9 @@ export function Middle() {
             ref={(el) => {
               wallLines.current[i] = el;
             }}
-            className={i === 0 ? "text-instrument" : "mt-2 text-[13px] leading-snug text-white/85"}
+            className={
+              i === 0 ? "text-instrument" : "mt-2.5 text-[17px] leading-snug text-white/95"
+            }
             style={i === 0 ? mono : undefined}
           >
             {t}
@@ -913,10 +916,10 @@ export function Middle() {
           }}
           className="mt-4"
         >
-          <div className="text-[10px] uppercase tracking-[0.14em] text-white/50">
+          <div className="text-[12.5px] uppercase tracking-[0.14em] text-white/80">
             {M.wall.nudge}
           </div>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {BRANDS.map((b, i) => (
               <button
                 key={b.id}
@@ -925,9 +928,9 @@ export function Middle() {
                 }}
                 type="button"
                 onClick={() => nudgeBrand(i)}
-                className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] text-white/80"
+                className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[15px] text-white/95"
               >
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: b.css }} />
+                <span className="h-3 w-3 rounded-full" style={{ background: b.css }} />
                 {M.wall.brands[i]}
               </button>
             ))}
@@ -938,8 +941,16 @@ export function Middle() {
       {/* the quiet after the wall */}
       <div
         ref={after}
-        className="absolute text-instrument"
-        style={{ left: inset, top: "50%", opacity: 0, ...mono }}
+        className="rite-legible absolute text-instrument-bright"
+        style={{
+          left: inset,
+          top: "calc(50% + 190px)",
+          opacity: 0,
+          ...mono,
+          fontSize: TYPE.readPx,
+          letterSpacing: "0.18em",
+          maxWidth: 344,
+        }}
       >
         {M.after.toUpperCase()}
       </div>
