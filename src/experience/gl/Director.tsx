@@ -113,9 +113,11 @@ export function Director() {
         // the scroll that finished the gathering carries straight into the
         // reach: what is left of its glide speeds the lenses outward
         birth.vel *= Math.exp(-TIMING.boot.friction * tl);
-        // (a little gentler than before, so the buds grow out of the collar
-        // the column gathered at the end of the intro rather than popping)
-        rite.choiceReveal = expo(rite.choiceReveal, 1, 0.95 + birth.vel * 0.6, tl);
+        // (still gentle enough that the buds grow out of the collar the column
+        // gathered at the end of the intro rather than popping, but quick:
+        // measured from the first visible lens to 90% of its reach, the grow
+        // is about 0.5 s at rest, it was about 0.7 s at 0.95)
+        rite.choiceReveal = expo(rite.choiceReveal, 1, 1.3 + birth.vel * 0.6, tl);
         if (rite.path) {
           // on the capped physics clock: a slow frame (a shader warming up at
           // the hand-off) must not shrink a lens by a visible step
