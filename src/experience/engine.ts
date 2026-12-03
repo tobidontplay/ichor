@@ -133,6 +133,15 @@ export function enter(i: number) {
   shaft.plungeTarget = 1;
 }
 
+/** Leave the current interior at once and carry on through the rite:
+ *  dir -1 retracts and rises back toward Act 0, dir +1 pushes on past it.
+ *  Used by a wheel in the frame around the radar view. */
+export function leaveEngine(dir: 1 | -1) {
+  const phase = rite.phase;
+  if (phase !== "ascent" && phase !== "summit") return;
+  release(dir);
+}
+
 /** Release the current engine without handing back vertical travel. */
 export function exitEngine() {
   if (shaft.lock >= 0) {

@@ -29,7 +29,7 @@ import { RevealStack } from "./ui/RevealStack";
 import { CTAStrip } from "./ui/CTAStrip";
 import { ForgePanel } from "./ui/ForgePanel";
 import { hurry, rite, selectPath, setPhase } from "./rite";
-import { enter, exitEngine, input, seek } from "./engine";
+import { enter, exitEngine, input, leaveEngine, seek } from "./engine";
 import { frameWheel, framing } from "./gl/framing";
 import { pointer } from "./pointer";
 import { overRadarView } from "./engines/radarView";
@@ -86,22 +86,38 @@ export default function GoldenRite() {
       pointer.ny = e.clientY / window.innerHeight;
       pointer.hasMoved = true;
     };
+    // wheel travel gathered in the frame around the radar before it counts as
+    // a decision to leave (one mouse notch, or a short trackpad stroke), so a
+    // stray sub-pixel trackpad tick never throws the visitor out
+    let frameAcc = 0;
+    let frameAt = 0;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       // Resident inside the radar: scrolling ON the radar view keeps zooming
       // (wheel-up first pulls the zoom back to the widest floor, then hands the
       // plunge back; wheel-down zooms in). Scrolling in the surrounding frame
-      // (chassis, panels, margins) leaves the interior with no RETRACT click
-      // and carries on through the rite: up retracts and rises toward Act 0,
-      // down pushes on through.
+      // (chassis, HUD panels, margins) leaves the interior with no RETRACT
+      // click and carries on through the rite: up retracts and rises toward
+      // Act 0, down pushes on through.
       if (rite.insideEngine === 1) {
+        // Firefox line mode reports ~3 per notch; normalise to pixels
+        const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
         if (!overRadarView(e)) {
-          input(e.deltaY * 0.00042);
-        } else if (e.deltaY < 0) {
-          if (framing.zoom > 1.02) frameWheel(-Math.abs(e.deltaY));
-          else input(-Math.abs(e.deltaY) * 0.00042);
+          const now = performance.now();
+          if (now - frameAt > 400 || Math.sign(frameAcc) !== Math.sign(dy)) frameAcc = 0;
+          frameAt = now;
+          frameAcc += dy;
+          if (Math.abs(frameAcc) >= 48) {
+            frameAcc = 0;
+            leaveEngine(dy < 0 ? -1 : 1);
+          }
+        } else if (dy < 0) {
+          frameAcc = 0;
+          if (framing.zoom > 1.02) frameWheel(-Math.abs(dy));
+          else input(-Math.abs(dy) * 0.00042);
         } else {
-          frameWheel(e.deltaY);
+          frameAcc = 0;
+          frameWheel(dy);
         }
         return;
       }
