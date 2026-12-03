@@ -4,6 +4,7 @@ import { enter, seek, shaft } from "../engine";
 import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 import { STRINGS } from "../core/strings";
+import { revealPresence } from "./RevealStack";
 
 const RUNGS = [
   { altitude: 1, ...STRINGS.ladder.summit },
@@ -23,6 +24,7 @@ export function AltitudeLadder() {
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const pool = useRef<HTMLDivElement>(null);
   const spur = useRef<HTMLDivElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
 
   useFrame(() => {
     const alt = shaft.altitude;
@@ -34,6 +36,14 @@ export function AltitudeLadder() {
       root.current.style.opacity = hide ? "0" : "1";
       root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
     }
+    // a reveal card occupies the same left column: the rung labels and the
+    // readout give way while it reads (the tether line and marker stay)
+    const give = smooth(0.05, 0.6, revealPresence.v);
+    if (labels.current) {
+      labels.current.style.opacity = `${1 - give}`;
+      labels.current.style.pointerEvents = give > 0.5 ? "none" : "auto";
+    }
+    if (readout.current) readout.current.style.opacity = `${1 - give}`;
     if (marker.current) marker.current.style.top = `${(1 - alt) * 100}%`;
     if (pool.current) {
       pool.current.style.top = `${(1 - alt) * 100}%`;
@@ -85,7 +95,7 @@ export function AltitudeLadder() {
           />
         </div>
 
-        <div className="pointer-events-auto flex flex-col justify-between gap-5">
+        <div ref={labels} className="pointer-events-auto flex flex-col justify-between gap-5">
           {RUNGS.map((r, i) => (
             <button
               key={r.label}
@@ -113,7 +123,7 @@ export function AltitudeLadder() {
       {/* the summit spur: the corridor runs sideways, so the index does too */}
       <div
         ref={spur}
-        className="absolute -top-3 left-3 flex items-center gap-2"
+        className="absolute -top-10 left-3 flex items-center gap-2"
         style={{ opacity: 0, transition: "opacity 320ms linear, transform 320ms ease-out" }}
       >
         <span className="h-px w-6 bg-eng-gold/60" />

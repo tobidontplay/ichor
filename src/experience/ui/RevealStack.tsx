@@ -29,6 +29,10 @@ const CARDS: RevealCard[] = [
   { at: ALT.radar, band: BAND, ...R.radar },
 ];
 
+/** how present the strongest reveal card is right now, 0 .. 1; the altitude
+ *  ladder shares the same left column and gives its labels way to the card */
+export const revealPresence = { v: 0 };
+
 export function RevealStack() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const pourRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -39,11 +43,13 @@ export function RevealStack() {
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      let presence = 0;
       CARDS.forEach((card, i) => {
         const el = refs.current[i];
         if (!el) return;
         const p = 1 - Math.min(1, Math.abs(rite.altitude - card.at) / card.band);
         const on = clamp(p);
+        presence = Math.max(presence, on);
         el.style.opacity = String(on);
         el.style.transform = `translate3d(${(1 - on) * -14}px, 0, 0)`;
         el.style.visibility = on > 0.01 ? "visible" : "hidden";
@@ -64,6 +70,7 @@ export function RevealStack() {
           formEl.style.opacity = label ? "1" : "0";
         }
       });
+      revealPresence.v = presence;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
