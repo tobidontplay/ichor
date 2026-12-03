@@ -15,6 +15,7 @@ a senior-signal moment. One row per idea. Keep it raw. You will mine this later.
 | 2026-12-03 | [0007](../ai-log/entries/0007-2026-12-03-cinematic-summit-rebuild.md)        | win      | the summit became a title sequence with a commercial handoff          | Remove the dashboard, give the final frame room, and let the offer carry the business weight.                                                                |
 | 2026-12-03 | [0008](../ai-log/entries/0008-2026-12-03-unified-narrative-rewrite.md)       | decision | remove the map so the story can breathe                               | The cleanest UI improvement was deleting the UI that explained the UI.                                                                                       |
 | 2026-12-03 | [0009](../ai-log/entries/0009-2026-12-03-reversible-interface-commission.md) | decision | make the commissioning room reversible and honest                     | A cinematic checkout can feel premium while still making the price, handoff, and way back completely clear.                                                  |
+| 2026-12-03 | [0010](../ai-log/entries/0010-2026-12-03-apotheosis-artwork-overhaul.md)     | decision | let the summit be one artwork instead of a product pitch              | The most expensive-feeling interface is often the one that knows when to stop explaining itself.                                                             |
 
 ## How the AI should fill this
 

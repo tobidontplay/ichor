@@ -3,48 +3,38 @@ import { rite, smooth } from "../rite";
 import { submitLead } from "../../lib/leads";
 import { checkoutConfigured, checkoutUrl, type CommercialPath } from "../../lib/commerce";
 
-type View = "offer" | "brief" | "sent";
+type View = "art" | "brief" | "sent";
 
-const PATHS: Array<{
-  id: CommercialPath;
-  index: string;
-  title: string;
-  sub: string;
-  price: string;
-  description: string;
-}> = [
-  {
-    id: "license",
-    index: "01",
-    title: "LICENSE",
-    sub: "ICHOR",
-    price: "FROM $40K",
-    description: "The material, mounted for one team.",
-  },
+const PATHS: Array<{ id: CommercialPath; title: string; price: string; description: string }> = [
   {
     id: "commission",
-    index: "02",
-    title: "COMMISSION",
-    sub: "A NEW WORLD",
-    price: "STARTING AT $15,000",
-    description: "A complete environment shaped around your domain.",
+    title: "Commission a world",
+    price: "Starting at $15,000",
+    description: "A living interface, made around the work that matters to you.",
+  },
+  {
+    id: "license",
+    title: "License the material",
+    price: "From $40,000",
+    description: "The Ichor material, mounted for one team and its audience.",
   },
   {
     id: "retainer",
-    index: "03",
-    title: "RETAIN",
-    sub: "THE AUTHORS",
-    price: "MONTHLY",
-    description: "A direct seat with the people who wrote the physics.",
+    title: "Work with the lab",
+    price: "By conversation",
+    description: "A direct seat with the people who make the systems move.",
   },
 ];
 
 const inputClass =
-  "mt-3 w-full border-0 border-b border-white/25 bg-transparent px-0 py-3 text-base tracking-[0.04em] text-white outline-none transition placeholder:text-white/25 focus:border-[#e63847]";
+  "mt-3 w-full border-0 border-b border-white/20 bg-transparent px-0 py-3 text-base tracking-[0.02em] text-white outline-none transition placeholder:text-white/25 focus:border-[#d7a35a]";
 
 export function SummitCommerce() {
   const root = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>("offer");
+  const artwork = useRef<HTMLDivElement>(null);
+  const halo = useRef<SVGCircleElement>(null);
+  const orbit = useRef<SVGEllipseElement>(null);
+  const [view, setView] = useState<View>("art");
   const [selected, setSelected] = useState<CommercialPath>("commission");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -52,12 +42,21 @@ export function SummitCommerce() {
 
   useEffect(() => {
     let raf = 0;
-    const tick = () => {
+    const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (!root.current) return;
       const arrival = rite.phase === "summit" ? smooth(0.94, 0.985, rite.altitude) : 0;
       root.current.style.opacity = String(arrival);
       root.current.style.pointerEvents = arrival > 0.8 ? "auto" : "none";
+      const pulse = 1 + Math.sin(now * 0.0012) * 0.035;
+      const drift = Math.sin(now * 0.00032) * 4 + rite.px * 7;
+      if (artwork.current)
+        artwork.current.style.transform = `translate3d(${rite.px * 4}px, ${rite.py * 3}px, 0)`;
+      if (halo.current) {
+        halo.current.setAttribute("r", String(148 * pulse + rite.py * 3));
+        halo.current.style.opacity = String(0.45 + pulse * 0.18);
+      }
+      if (orbit.current) orbit.current.style.transform = `rotate(${drift}deg) scale(${pulse})`;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -108,89 +107,154 @@ export function SummitCommerce() {
       ref={root}
       className="pointer-events-none fixed inset-0 z-30 overflow-hidden opacity-0"
       aria-live="polite"
-      style={{
-        background:
-          "radial-gradient(ellipse at 50% 58%, rgba(113,21,27,.24) 0%, rgba(4,3,5,.72) 38%, rgba(1,1,2,.97) 78%)",
-        transition: "opacity 900ms ease",
-      }}
+      style={{ background: "#080604", transition: "opacity 1100ms cubic-bezier(.22,1,.36,1)" }}
     >
       <div
-        className="absolute inset-0 opacity-60"
+        className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,.035) 50%, transparent 100%), linear-gradient(0deg, transparent 0%, rgba(214,47,61,.11) 48%, transparent 52%)",
+            "radial-gradient(circle at 51% 49%, rgba(158,46,29,.24), transparent 25%), radial-gradient(circle at 50% 50%, rgba(221,160,73,.08), transparent 55%), linear-gradient(112deg, #050403 0%, #130907 48%, #050403 100%)",
         }}
       />
-      <div className="absolute left-8 top-8 h-8 w-8 border-l border-t border-white/30 md:left-14 md:top-14" />
-      <div className="absolute right-8 top-8 h-8 w-8 border-r border-t border-white/30 md:right-14 md:top-14" />
-      <div className="absolute bottom-8 left-8 h-8 w-8 border-b border-l border-white/30 md:bottom-14 md:left-14" />
-      <div className="absolute bottom-8 right-8 h-8 w-8 border-b border-r border-white/30 md:bottom-14 md:right-14" />
-      <div className="absolute left-8 top-1/2 hidden -translate-y-1/2 -rotate-90 origin-left text-[9px] tracking-[0.55em] text-white/35 md:block md:left-14">
-        APOTHEOSIS / ICHOR / 01
-      </div>
-      <div className="absolute right-8 top-1/2 hidden translate-y-1/2 rotate-90 origin-right text-[9px] tracking-[0.55em] text-[#e63847]/65 md:block md:right-14">
-        THE FINAL FRAME
-      </div>
+      <div className="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(circle_at_center,black,transparent_68%)]" />
 
-      <div className="absolute inset-x-0 top-[14vh] text-center">
-        <div className="text-[9px] tracking-[0.7em] text-[#e63847]">APOTHEOSIS LABS</div>
-        <h2 className="mt-5 text-[clamp(2.4rem,7vw,7.5rem)] font-light leading-[.88] tracking-[-0.06em] text-white">
-          MAKE IT REAL
-        </h2>
-        <div className="mx-auto mt-6 h-px w-20 bg-[#e63847]/80" />
-        <p className="mx-auto mt-5 max-w-[420px] px-6 text-[10px] uppercase leading-[1.8] tracking-[0.28em] text-white/45">
-          The material has reached the summit. Choose what it becomes next.
-        </p>
-      </div>
-
-      {view === "offer" && (
-        <div className="absolute inset-x-0 bottom-[9vh] mx-auto flex w-[min(760px,calc(100vw-64px))] flex-col items-center text-center">
-          <div className="relative grid size-[min(42vw,320px)] place-items-center rounded-full border border-[#e63847]/35 bg-[radial-gradient(circle,rgba(230,56,71,.15),transparent_62%)] shadow-[0_0_90px_rgba(230,56,71,.12)]">
-            <div className="absolute size-[72%] rounded-full border border-white/15" />
-            <div className="absolute size-[44%] rounded-full border border-white/20" />
-            <div className="absolute h-px w-full bg-gradient-to-r from-transparent via-[#e63847]/70 to-transparent" />
-            <div className="absolute h-full w-px bg-gradient-to-b from-transparent via-white/35 to-transparent" />
-            <div className="absolute size-2 rounded-full bg-[#e63847] shadow-[0_0_24px_8px_rgba(230,56,71,.5)]" />
-            <div className="relative text-[9px] tracking-[0.45em] text-white/65">
-              TOMOGRAPHY / READY
-            </div>
+      {view === "art" && (
+        <div ref={artwork} className="absolute inset-0 transition-transform duration-700 ease-out">
+          <div className="absolute left-[7vw] top-[8vh] text-[10px] tracking-[0.42em] text-white/45">
+            APOTHEOSIS LABS
           </div>
-          <div className="mt-7 text-[10px] uppercase tracking-[0.34em] text-white/45">
-            Scroll through the depth of a system
+          <div className="absolute right-[7vw] top-[8vh] text-right text-[9px] uppercase leading-[1.8] tracking-[0.3em] text-white/35">
+            A living material
+            <br />
+            for impossible work
           </div>
-          <button
-            type="button"
-            onClick={() => choose("commission")}
-            className="mt-6 border border-[#e63847] px-7 py-4 text-[10px] tracking-[0.34em] text-[#e63847] transition-all hover:bg-[#e63847] hover:text-black"
+          <svg
+            viewBox="0 0 760 760"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[min(78vw,78vh)] w-[min(78vw,78vh)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+            aria-hidden="true"
           >
-            ENTER THE COMMISSIONING ROOM
-          </button>
+            <defs>
+              <radialGradient id="labGlow">
+                <stop offset="0" stopColor="#e7ae61" stopOpacity=".35" />
+                <stop offset=".45" stopColor="#9c3124" stopOpacity=".1" />
+                <stop offset="1" stopColor="#050403" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="labLine" x1="0" x2="1" y1="0" y2="1">
+                <stop stopColor="#e9bc78" stopOpacity="0" />
+                <stop offset=".5" stopColor="#e9bc78" stopOpacity=".9" />
+                <stop offset="1" stopColor="#bd392b" stopOpacity="0" />
+              </linearGradient>
+              <filter id="softGlow">
+                <feGaussianBlur stdDeviation="8" />
+              </filter>
+            </defs>
+            <circle cx="380" cy="380" r="270" fill="url(#labGlow)" filter="url(#softGlow)" />
+            <circle
+              ref={halo}
+              cx="380"
+              cy="380"
+              r="148"
+              fill="none"
+              stroke="#e7ae61"
+              strokeOpacity=".25"
+              strokeWidth="1"
+            />
+            <ellipse
+              ref={orbit}
+              cx="380"
+              cy="380"
+              rx="250"
+              ry="92"
+              fill="none"
+              stroke="url(#labLine)"
+              strokeWidth="1.4"
+            />
+            <ellipse
+              cx="380"
+              cy="380"
+              rx="210"
+              ry="210"
+              fill="none"
+              stroke="#e7ae61"
+              strokeOpacity=".12"
+              strokeWidth="1"
+              strokeDasharray="2 15"
+            />
+            <path
+              d="M96 392 C190 226 278 520 382 350 S572 214 670 376"
+              fill="none"
+              stroke="url(#labLine)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M118 447 C230 540 292 270 390 407 S548 470 646 295"
+              fill="none"
+              stroke="#bd392b"
+              strokeOpacity=".46"
+              strokeWidth="1"
+            />
+            <circle cx="380" cy="380" r="4" fill="#f0bd75" />
+            <circle cx="380" cy="380" r="12" fill="none" stroke="#f0bd75" strokeOpacity=".35" />
+          </svg>
+          <div className="absolute left-1/2 top-1/2 w-[min(900px,86vw)] -translate-x-1/2 -translate-y-1/2 text-center">
+            <div className="text-[10px] tracking-[0.68em] text-[#e4aa61]">THE APOTHEOSIS LAB</div>
+            <h2 className="mt-5 font-serif text-[clamp(4rem,13vw,12rem)] font-normal leading-[.78] tracking-[-0.09em] text-[#f5eee2]">
+              Apotheosis
+            </h2>
+            <div className="mt-6 text-[clamp(.7rem,1.4vw,1rem)] uppercase tracking-[0.42em] text-white/50">
+              Form follows feeling
+            </div>
+            <button
+              type="button"
+              onClick={() => choose("commission")}
+              className="group mt-12 inline-flex items-center gap-5 border border-[#e4aa61]/55 px-7 py-4 text-[10px] tracking-[0.34em] text-[#f0c27d] transition-all duration-500 hover:border-[#f0c27d] hover:bg-[#f0c27d] hover:text-[#160a05]"
+            >
+              PERFORM IN THE LAB{" "}
+              <span className="text-base transition-transform duration-500 group-hover:translate-x-1">
+                →
+              </span>
+            </button>
+          </div>
+          <div className="absolute bottom-[7vh] left-[7vw] max-w-[230px] text-[10px] uppercase leading-[1.9] tracking-[0.2em] text-white/35">
+            Ichor is not a product.
+            <br />
+            It is the beginning of one.
+          </div>
+          <div className="absolute bottom-[7vh] right-[7vw] text-right text-[9px] leading-[1.9] tracking-[0.23em] text-white/35">
+            SCROLL TO REVERSE
+            <br />
+            <span className="text-[#bd392b]">01 / 01</span>
+          </div>
         </div>
       )}
 
       {view === "brief" && (
         <form
           onSubmit={submit}
-          className="absolute inset-x-0 bottom-[9vh] mx-auto w-[min(850px,calc(100vw-64px))]"
+          className="absolute left-1/2 top-1/2 w-[min(680px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2"
         >
-          <div className="mb-8 flex items-end justify-between border-b border-white/15 pb-5">
+          <div className="mb-9 flex items-end justify-between border-b border-white/15 pb-5">
             <div>
-              <div className="text-[9px] tracking-[0.42em] text-[#e63847]">
-                {current.index} / {current.sub}
+              <div className="text-[9px] tracking-[0.42em] text-[#e4aa61]">
+                THE COMMISSIONING ROOM
               </div>
-              <h3 className="mt-3 text-3xl font-light tracking-[0.02em] text-white md:text-5xl">
-                {current.title}
+              <h3 className="mt-4 font-serif text-4xl text-[#f5eee2] md:text-6xl">
+                Begin a world.
               </h3>
-              <div className="mt-3 text-[10px] tracking-[0.28em] text-white/45">
-                STARTING AT $15,000
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/55">
+                {current.description}
+              </p>
+              <div className="mt-4 text-[10px] uppercase tracking-[0.25em] text-[#bd392b]">
+                {current.price}
               </div>
             </div>
             <button
               type="button"
-              onClick={() => setView("offer")}
-              className="text-[9px] tracking-[0.3em] text-white/45 transition-colors hover:text-white"
+              onClick={() => setView("art")}
+              className="mb-1 text-[9px] tracking-[0.3em] text-white/40 transition-colors hover:text-white"
             >
-              BACK
+              RETURN
             </button>
           </div>
           <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
@@ -213,10 +277,10 @@ export function SummitCommerce() {
               </label>
             ))}
             <label className="text-[9px] tracking-[0.25em] text-white/45 md:col-span-2">
-              THE THING TO BUILD
+              WHAT SHOULD MOVE?
               <textarea
                 required
-                placeholder="Tell us what should move."
+                placeholder="Tell us what should exist on the other side."
                 value={form.desire}
                 onChange={(event) => setForm({ ...form, desire: event.target.value })}
                 className={`${inputClass} min-h-20 resize-none`}
@@ -224,34 +288,33 @@ export function SummitCommerce() {
             </label>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-5">
-            <div className="max-w-md text-[10px] leading-[1.7] tracking-[0.12em] text-white/40">
+            <div className="max-w-md text-[10px] leading-[1.7] tracking-[0.08em] text-white/40">
               {checkoutConfigured(selected)
                 ? "Your brief continues to secure checkout."
-                : "Qualification first. We will respond with the next frame."}
-              {message && <span className="ml-2 text-[#e63847]">{message}</span>}
+                : "Leave the first signal. The lab will respond."}
+              {message && <span className="ml-2 text-[#bd392b]">{message}</span>}
             </div>
             <button
               disabled={busy}
-              className="border border-[#e63847] px-7 py-4 text-[10px] tracking-[0.32em] text-[#e63847] transition-all hover:bg-[#e63847] hover:text-black disabled:opacity-50"
+              className="border border-[#e4aa61] px-7 py-4 text-[10px] tracking-[0.32em] text-[#f0c27d] transition-all hover:bg-[#e4aa61] hover:text-[#160a05] disabled:opacity-50"
             >
               {busy
                 ? "SENDING"
                 : checkoutConfigured(selected)
                   ? "CONTINUE TO CHECKOUT"
-                  : "SEND THE BRIEF"}
+                  : "SEND THE SIGNAL"}
             </button>
           </div>
         </form>
       )}
-
       {view === "sent" && (
-        <div className="absolute inset-x-0 top-1/2 mx-auto w-[min(700px,calc(100vw-64px))] -translate-y-1/2 text-center">
-          <div className="text-[9px] tracking-[0.55em] text-[#e63847]">TRANSMISSION RECEIVED</div>
-          <div className="mt-7 text-4xl font-light tracking-[0.03em] text-white md:text-6xl">
-            THE BRIEF IS IN MOTION.
+        <div className="absolute left-1/2 top-1/2 w-[min(700px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 text-center">
+          <div className="text-[9px] tracking-[0.55em] text-[#e4aa61]">SIGNAL RECEIVED</div>
+          <div className="mt-7 font-serif text-5xl text-[#f5eee2] md:text-7xl">
+            The lab is listening.
           </div>
-          <p className="mx-auto mt-6 max-w-md text-[10px] uppercase leading-[1.9] tracking-[0.25em] text-white/45">
-            We will take it from here.
+          <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-white/45">
+            We will take the next frame from here.
           </p>
         </div>
       )}

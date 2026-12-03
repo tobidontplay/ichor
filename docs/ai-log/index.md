@@ -11,3 +11,4 @@
 | 0007 | 2026-12-03 | Codex  | Cinematic summit rebuild                               | [entry](./entries/0007-2026-12-03-cinematic-summit-rebuild.md)        |
 | 0008 | 2026-12-03 | Codex  | Unified narrative rewrite                              | [entry](./entries/0008-2026-12-03-unified-narrative-rewrite.md)       |
 | 0009 | 2026-12-03 | Codex  | Reversible interface and commission checkout           | [entry](./entries/0009-2026-12-03-reversible-interface-commission.md) |
+| 0010 | 2026-12-03 | Codex  | Apotheosis artwork overhaul                            | [entry](./entries/0010-2026-12-03-apotheosis-artwork-overhaul.md)     |
