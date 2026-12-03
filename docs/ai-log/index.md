@@ -12,3 +12,4 @@
 | 0008 | 2026-12-03 | Codex  | Unified narrative rewrite                              | [entry](./entries/0008-2026-12-03-unified-narrative-rewrite.md)       |
 | 0009 | 2026-12-03 | Codex  | Reversible interface and commission checkout           | [entry](./entries/0009-2026-12-03-reversible-interface-commission.md) |
 | 0010 | 2026-12-03 | Codex  | Apotheosis artwork overhaul                            | [entry](./entries/0010-2026-12-03-apotheosis-artwork-overhaul.md)     |
+| 0011 | 2026-12-03 | Codex  | Engine collection and track plan                       | [entry](./entries/0011-2026-12-03-engine-collection-track-plan.md)    |
