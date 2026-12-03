@@ -20,7 +20,7 @@ const PATHS: Array<{ id: CommercialPath; title: string; price: string; descripti
   },
   {
     id: "retainer",
-    title: "Work with the lab",
+    title: "Work with the authors",
     price: "By conversation",
     description: "A direct seat with the people who make the systems move.",
   },
@@ -32,6 +32,7 @@ const inputClass =
 export function SummitCommerce() {
   const root = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
+  const vein = useRef<SVGPathElement>(null);
   const [view, setView] = useState<View>("art");
   const [selected, setSelected] = useState<CommercialPath>("commission");
   const [busy, setBusy] = useState(false);
@@ -48,6 +49,8 @@ export function SummitCommerce() {
       root.current.style.pointerEvents = arrival > 0.8 ? "auto" : "none";
       if (artwork.current)
         artwork.current.style.transform = `translate3d(${rite.px * 2}px, ${rite.py * 1.5}px, 0)`;
+      if (vein.current)
+        vein.current.style.transform = `translate(${rite.px * 3}px, ${rite.py * 2}px)`;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -110,19 +113,16 @@ export function SummitCommerce() {
 
       {view === "art" && (
         <div ref={artwork} className="absolute inset-0 transition-transform duration-700 ease-out">
-          <div className="absolute left-1/2 top-[10vh] -translate-x-1/2 text-[9px] tracking-[0.5em] text-white/45">
-            APOTHEOSIS LABS
-          </div>
           <svg
-            viewBox="0 0 1200 500"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[min(42vw,38vh)] w-[min(92vw,1100px)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+            viewBox="0 0 1200 700"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[min(76vh,760px)] w-[min(92vw,1200px)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
             aria-hidden="true"
           >
             <defs>
-              <linearGradient id="veinLine" x1="0" x2="1">
+              <linearGradient id="veinLine" x1="0" x2="1" y1="1" y2="0">
                 <stop stopColor="#bd392b" stopOpacity="0" />
-                <stop offset=".35" stopColor="#e0a758" stopOpacity=".7" />
-                <stop offset=".65" stopColor="#f2c47b" />
+                <stop offset=".35" stopColor="#bd392b" stopOpacity=".8" />
+                <stop offset=".7" stopColor="#e0a758" />
                 <stop offset="1" stopColor="#bd392b" stopOpacity="0" />
               </linearGradient>
               <filter id="veinGlow">
@@ -130,41 +130,45 @@ export function SummitCommerce() {
               </filter>
             </defs>
             <path
-              d="M40 260 C185 205 250 320 382 250 S620 175 760 265 S1000 326 1160 226"
+              d="M600 700 C600 615 552 558 584 486 C613 420 598 371 600 320 C602 278 527 249 424 260 C300 273 180 257 42 196"
               fill="none"
               stroke="#e0a758"
-              strokeOpacity=".22"
-              strokeWidth="14"
+              strokeOpacity=".18"
+              strokeWidth="18"
               filter="url(#veinGlow)"
             />
             <path
-              d="M40 260 C185 205 250 320 382 250 S620 175 760 265 S1000 326 1160 226"
+              ref={vein}
+              d="M600 700 C600 615 552 558 584 486 C613 420 598 371 600 320 C602 278 527 249 424 260 C300 273 180 257 42 196"
               fill="none"
               stroke="url(#veinLine)"
-              strokeWidth="2"
+              strokeWidth="2.4"
               strokeLinecap="round"
             />
-            <circle cx="600" cy="226" r="3" fill="#f2c47b" />
+            <circle cx="600" cy="320" r="3.5" fill="#f0bd75" />
           </svg>
-          <div className="absolute left-1/2 top-1/2 w-[min(900px,86vw)] -translate-x-1/2 -translate-y-1/2 text-center">
-            <h2 className="font-serif text-[clamp(4.5rem,13vw,12rem)] font-normal leading-[.8] tracking-[-0.1em] text-[#f5eee2]">
-              Apotheosis
+          <div className="absolute left-1/2 top-1/2 w-[min(1080px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center">
+            <h2 className="font-sans text-[clamp(3.6rem,12vw,10.5rem)] font-semibold uppercase leading-[.78] tracking-[-0.085em] text-[#f5eee2]">
+              APOTHEOSIS
             </h2>
-            <div className="mt-7 text-[10px] uppercase tracking-[0.45em] text-white/45">
-              The lab is open
+            <div className="mt-5 font-sans text-[clamp(1.35rem,4.5vw,4.1rem)] font-light uppercase leading-none tracking-[0.38em] text-[#e0a758]">
+              LABS
+            </div>
+            <div className="mt-8 font-sans text-[10px] uppercase tracking-[0.42em] text-white/45">
+              Make the impossible legible
             </div>
             <button
               type="button"
               onClick={() => choose("commission")}
-              className="group mt-10 inline-flex items-center gap-4 border-b border-[#e4aa61]/70 pb-3 text-[10px] tracking-[0.34em] text-[#f0c27d] transition-colors hover:border-[#f0c27d] hover:text-white"
+              className="group mt-9 inline-flex items-center gap-4 border-b border-[#e4aa61]/70 pb-3 font-sans text-[10px] tracking-[0.34em] text-[#f0c27d] transition-colors hover:border-[#f0c27d] hover:text-white"
             >
-              ENTER THE LAB{" "}
+              COMMISSION A BUILD{" "}
               <span className="text-base transition-transform duration-500 group-hover:translate-x-1">
                 →
               </span>
             </button>
           </div>
-          <div className="absolute bottom-[8vh] left-1/2 -translate-x-1/2 text-[9px] tracking-[0.3em] text-white/30">
+          <div className="absolute bottom-[7vh] left-1/2 -translate-x-1/2 font-sans text-[9px] tracking-[0.3em] text-white/30">
             SCROLL TO RETURN
           </div>
         </div>
@@ -178,7 +182,7 @@ export function SummitCommerce() {
           <div className="mb-9 flex items-end justify-between border-b border-white/15 pb-5">
             <div>
               <div className="text-[9px] tracking-[0.42em] text-[#e4aa61]">
-                THE COMMISSIONING ROOM
+                APOTHEOSIS LABS / COMMISSION
               </div>
               <h3 className="mt-4 font-serif text-4xl text-[#f5eee2] md:text-6xl">
                 Begin a world.
@@ -232,7 +236,7 @@ export function SummitCommerce() {
             <div className="max-w-md text-[10px] leading-[1.7] tracking-[0.08em] text-white/40">
               {checkoutConfigured(selected)
                 ? "Your brief continues to secure checkout."
-                : "Leave the first signal. The lab will respond."}
+                : "Leave the first signal. We will respond with the next frame."}
               {message && <span className="ml-2 text-[#bd392b]">{message}</span>}
             </div>
             <button

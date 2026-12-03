@@ -19,6 +19,8 @@ The summit is no longer a product pitch, tomography panel, or dashboard. It is a
 
 Follow-up reset: the first art pass was rejected as visually noisy. The composition was reduced to one filament, one wordmark, one action, and one small return cue; the grid, orbit system, corner copy, and decorative labels were removed.
 
+Second direction: the brand itself is the summit. The composition now makes `APOTHEOSIS LABS` the dominant object, with one rising Ichor vein becoming its visual underline and spine. There is no separate “lab” destination or decorative scene around it; commissioning begins on the same screen.
+
 ## Verification
 
 - TypeScript: pass.
