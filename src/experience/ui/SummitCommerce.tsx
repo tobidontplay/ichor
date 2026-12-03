@@ -33,6 +33,7 @@ export function SummitCommerce() {
   const root = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
   const vein = useRef<SVGPathElement>(null);
+  const wordmark = useRef<SVGGElement>(null);
   const [view, setView] = useState<View>("art");
   const [selected, setSelected] = useState<CommercialPath>("commission");
   const [busy, setBusy] = useState(false);
@@ -51,6 +52,11 @@ export function SummitCommerce() {
         artwork.current.style.transform = `translate3d(${rite.px * 2}px, ${rite.py * 1.5}px, 0)`;
       if (vein.current)
         vein.current.style.transform = `translate(${rite.px * 3}px, ${rite.py * 2}px)`;
+      if (wordmark.current) {
+        const pulse = 1 + Math.sin(performance.now() * 0.0018) * 0.012;
+        wordmark.current.style.transform = `scale(${pulse})`;
+        wordmark.current.style.transformOrigin = "600px 322px";
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -146,17 +152,37 @@ export function SummitCommerce() {
               strokeLinecap="round"
             />
             <circle cx="600" cy="320" r="3.5" fill="#f0bd75" />
+            <g ref={wordmark} aria-label="Apotheosis Labs">
+              <text
+                x="600"
+                y="300"
+                textAnchor="middle"
+                fill="#080604"
+                stroke="url(#veinLine)"
+                strokeWidth="3"
+                paintOrder="stroke"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontSize="138"
+                fontWeight="700"
+                letterSpacing="-7"
+              >
+                APOTHEOSIS
+              </text>
+              <text
+                x="600"
+                y="374"
+                textAnchor="middle"
+                fill="url(#veinLine)"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontSize="66"
+                fontWeight="300"
+                letterSpacing="25"
+              >
+                LABS
+              </text>
+            </g>
           </svg>
-          <div className="absolute left-1/2 top-1/2 w-[min(1080px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center">
-            <h2 className="font-sans text-[clamp(3.6rem,12vw,10.5rem)] font-semibold uppercase leading-[.78] tracking-[-0.085em] text-[#f5eee2]">
-              APOTHEOSIS
-            </h2>
-            <div className="mt-5 font-sans text-[clamp(1.35rem,4.5vw,4.1rem)] font-light uppercase leading-none tracking-[0.38em] text-[#e0a758]">
-              LABS
-            </div>
-            <div className="mt-8 font-sans text-[10px] uppercase tracking-[0.42em] text-white/45">
-              Make the impossible legible
-            </div>
+          <div className="absolute left-1/2 top-[calc(50%+190px)] w-[min(1080px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center">
             <button
               type="button"
               onClick={() => choose("commission")}

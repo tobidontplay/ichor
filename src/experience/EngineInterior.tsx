@@ -217,9 +217,22 @@ export function EngineInterior() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 90% at 50% 50%, rgba(255,176,84,0.96), rgba(199,123,34,0.6) 50%, rgba(120,70,20,0.55) 82%)",
+            engine?.id === "prism"
+              ? "radial-gradient(110% 90% at 50% 45%, rgba(16,34,46,0.98), rgba(8,12,17,0.98) 65%, rgba(2,2,4,1))"
+              : engine?.id === "mercury"
+                ? "radial-gradient(120% 90% at 50% 50%, rgba(255,176,84,0.96), rgba(199,123,34,0.6) 50%, rgba(120,70,20,0.55) 82%)"
+                : engine?.id === "radar"
+                  ? "radial-gradient(110% 90% at 50% 50%, rgba(12,25,20,0.98), rgba(5,10,9,0.98) 68%, rgba(2,2,4,1))"
+                  : "radial-gradient(110% 90% at 50% 50%, rgba(32,16,13,0.98), rgba(8,5,5,0.98) 64%, rgba(2,2,4,1))",
         }}
       />
+      {engine && live && resolved && (
+        <div className="pointer-events-none absolute left-6 top-6 z-[180] max-w-[260px] font-mono">
+          <div className="text-[10px] tracking-[0.3em] text-white/65">ENGINE {engine.index}</div>
+          <div className="mt-2 text-xl tracking-[0.14em] text-[#e0a758]">{engine.name}</div>
+          <div className="mt-2 text-xs leading-relaxed text-white/55">{engine.read}</div>
+        </div>
+      )}
       {engine && armed.has(active) && live && resolved && MOUNTS[engine.id] && (
         <div
           key={engine.id}

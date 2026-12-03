@@ -73,10 +73,6 @@ export function PrismStage() {
         <pointLight position={[2, 2, 4]} intensity={5} color="#f2c47b" />
         <PrismObject mode={mode} />
       </Canvas>
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6 font-mono text-[10px] tracking-[0.22em] text-white/65">
-        <span>PRISM / 01</span>
-        <span>REFRACTIVE FIELD</span>
-      </div>
       <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-6 font-mono">
         <div className="max-w-sm">
           <div className="text-[11px] tracking-[0.2em] text-[#e0a758]">{LENSES[mode]![0]}</div>

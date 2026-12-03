@@ -22,3 +22,5 @@ Remaining:
 - Remove the generic interface reveal from the story.
 - Add deeper reachability and reverse-transition tests.
 - Verify the complete rite in a browser.
+
+Visual refinement in the same pass: the summit vein now traces into a pulsing `APOTHEOSIS LABS` SVG wordmark, and the engine shell uses distinct Prism, Mercury, Radar, and Vault atmospheres with persistent identity copy.
