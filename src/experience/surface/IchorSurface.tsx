@@ -209,7 +209,7 @@ function reach(u: any) {
   let rung = 0;
   for (const r of s.rungs) rung = Math.max(rung, r.amount);
   // base 0.45 * radius, swells, bulge (up to 0.24), skin ripples (0.13 plus
-  // the raw term), meander (0.042), vertebrae, collars and the approach twist
+  // the raw term), meander (0.042), vertebrae, collars and the approach gather
   const colR =
     0.45 * s.radius * (1 + swell) * 1.24 + 0.19 + 0.045 + 0.03 * s.vertebrae + 0.085 * rung + 0.075;
   u.uColR.value = colR;
@@ -289,7 +289,7 @@ const FRAG = /* glsl */ `
   uniform float uSealTube;    // seal ring tube scale: 0 at birth and dissolve, else 1
   uniform vec2 uRung[${MAX_RUNGS}];  // Act 3 collars: y, amount
   uniform vec2 uGate[${MAX_GATES}];  // Act 3 gate pools: y, amount
-  uniform vec4 uApproach;     // Act 7 and the Forge: column twist, seed y, seed radius, neck
+  uniform vec4 uApproach;     // Act 7 and the summit: column gather, seed y, seed radius, neck
   uniform vec4 uFormTint;     // the carved form's own color: rgb, how far it leaves gold
   uniform vec4 uScreen;       // middle screen slab: mode, half width, half height, wall swell
   uniform vec3 uThread;       // Acts 0 and 1: thread presence, heartbeat 0..1, pulse phase 0..1
@@ -351,12 +351,18 @@ const FRAG = /* glsl */ `
         r += g.y * 0.085 * exp(-dy * dy * 90.0);
       }
     }
-    // Act 7: near the summit the column twists into three rising strands and
-    // narrows into the neck that feeds the Forge's seed
+    // Act 7: near the summit the column narrows into the neck that feeds
+    // the seed. The gold gathers in living folds around the pinch, not
+    // three rising strands, so the neck stays a poured body rather than
+    // a banded one
     if (uApproach.x > 0.001){
       float top = smoothstep(uApproach.y - 7.0, uApproach.y - 0.8, y);
-      float ang = atan(p.z, p.x);
-      r += uApproach.x * top * 0.07 * sin(ang * 3.0 + y * 2.2 - uTime * 1.4);
+      vec2 qn = p.xz / max(length(p.xz), 1e-4);
+      // folds are kept nearly as long around the body as along the flow,
+      // so they read as soft gathers, not long bright vertical bands
+      float fold = 0.72 * vnoise(vec3(qn * 2.8, (y - uTime * 0.28) * 0.85 + 2.0))
+                 + 0.28 * vnoise(vec3(qn * 5.6, (y + uTime * 0.18) * 1.6 + 8.0));
+      r += uApproach.x * top * 0.07 * fold;
       r *= 1.0 - uApproach.x * 0.45 * smoothstep(uApproach.y - 3.0, uApproach.y - 0.6, y);
     }
     // The living skin. The body is a poured liquid, never a clean capsule:
