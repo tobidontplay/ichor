@@ -561,8 +561,8 @@ export function Middle() {
       {/* The explanation now lives in the narrative text, not a jargon card. */}
       <div
         ref={wallCard}
-        className="hidden absolute rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md"
-        style={{ left: inset, top: "50%", marginTop: -100, width: 260, opacity: 0, ...sans }}
+        className="absolute left-6 hidden rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md lg:left-[clamp(260px,24vw,420px)]"
+        style={{ top: "50%", marginTop: -100, width: 260, opacity: 0, ...sans }}
       >
         {[M.wall.tag, M.wall.rule, M.wall.data, M.wall.adapted].map((t, i) => (
           <div
@@ -607,8 +607,8 @@ export function Middle() {
       {/* the quiet after the wall */}
       <div
         ref={after}
-        className="absolute text-instrument"
-        style={{ left: inset, top: "50%", opacity: 0, ...mono }}
+        className="absolute left-6 text-instrument lg:left-[clamp(260px,24vw,420px)]"
+        style={{ top: "50%", opacity: 0, ...mono }}
       >
         {M.after.toUpperCase()}
       </div>
