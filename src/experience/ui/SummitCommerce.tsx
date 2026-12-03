@@ -32,8 +32,6 @@ const inputClass =
 export function SummitCommerce() {
   const root = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
-  const halo = useRef<SVGCircleElement>(null);
-  const orbit = useRef<SVGEllipseElement>(null);
   const [view, setView] = useState<View>("art");
   const [selected, setSelected] = useState<CommercialPath>("commission");
   const [busy, setBusy] = useState(false);
@@ -42,21 +40,14 @@ export function SummitCommerce() {
 
   useEffect(() => {
     let raf = 0;
-    const tick = (now: number) => {
+    const tick = () => {
       raf = requestAnimationFrame(tick);
       if (!root.current) return;
       const arrival = rite.phase === "summit" ? smooth(0.94, 0.985, rite.altitude) : 0;
       root.current.style.opacity = String(arrival);
       root.current.style.pointerEvents = arrival > 0.8 ? "auto" : "none";
-      const pulse = 1 + Math.sin(now * 0.0012) * 0.035;
-      const drift = Math.sin(now * 0.00032) * 4 + rite.px * 7;
       if (artwork.current)
-        artwork.current.style.transform = `translate3d(${rite.px * 4}px, ${rite.py * 3}px, 0)`;
-      if (halo.current) {
-        halo.current.setAttribute("r", String(148 * pulse + rite.py * 3));
-        halo.current.style.opacity = String(0.45 + pulse * 0.18);
-      }
-      if (orbit.current) orbit.current.style.transform = `rotate(${drift}deg) scale(${pulse})`;
+        artwork.current.style.transform = `translate3d(${rite.px * 2}px, ${rite.py * 1.5}px, 0)`;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -113,118 +104,68 @@ export function SummitCommerce() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 51% 49%, rgba(158,46,29,.24), transparent 25%), radial-gradient(circle at 50% 50%, rgba(221,160,73,.08), transparent 55%), linear-gradient(112deg, #050403 0%, #130907 48%, #050403 100%)",
+            "radial-gradient(ellipse at 50% 45%, rgba(168,61,31,.18), transparent 32%), radial-gradient(ellipse at 50% 100%, rgba(212,155,76,.08), transparent 55%), #080604",
         }}
       />
-      <div className="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(circle_at_center,black,transparent_68%)]" />
 
       {view === "art" && (
         <div ref={artwork} className="absolute inset-0 transition-transform duration-700 ease-out">
-          <div className="absolute left-[7vw] top-[8vh] text-[10px] tracking-[0.42em] text-white/45">
+          <div className="absolute left-1/2 top-[10vh] -translate-x-1/2 text-[9px] tracking-[0.5em] text-white/45">
             APOTHEOSIS LABS
           </div>
-          <div className="absolute right-[7vw] top-[8vh] text-right text-[9px] uppercase leading-[1.8] tracking-[0.3em] text-white/35">
-            A living material
-            <br />
-            for impossible work
-          </div>
           <svg
-            viewBox="0 0 760 760"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[min(78vw,78vh)] w-[min(78vw,78vh)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+            viewBox="0 0 1200 500"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[min(42vw,38vh)] w-[min(92vw,1100px)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
             aria-hidden="true"
           >
             <defs>
-              <radialGradient id="labGlow">
-                <stop offset="0" stopColor="#e7ae61" stopOpacity=".35" />
-                <stop offset=".45" stopColor="#9c3124" stopOpacity=".1" />
-                <stop offset="1" stopColor="#050403" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="labLine" x1="0" x2="1" y1="0" y2="1">
-                <stop stopColor="#e9bc78" stopOpacity="0" />
-                <stop offset=".5" stopColor="#e9bc78" stopOpacity=".9" />
+              <linearGradient id="veinLine" x1="0" x2="1">
+                <stop stopColor="#bd392b" stopOpacity="0" />
+                <stop offset=".35" stopColor="#e0a758" stopOpacity=".7" />
+                <stop offset=".65" stopColor="#f2c47b" />
                 <stop offset="1" stopColor="#bd392b" stopOpacity="0" />
               </linearGradient>
-              <filter id="softGlow">
-                <feGaussianBlur stdDeviation="8" />
+              <filter id="veinGlow">
+                <feGaussianBlur stdDeviation="5" />
               </filter>
             </defs>
-            <circle cx="380" cy="380" r="270" fill="url(#labGlow)" filter="url(#softGlow)" />
-            <circle
-              ref={halo}
-              cx="380"
-              cy="380"
-              r="148"
+            <path
+              d="M40 260 C185 205 250 320 382 250 S620 175 760 265 S1000 326 1160 226"
               fill="none"
-              stroke="#e7ae61"
-              strokeOpacity=".25"
-              strokeWidth="1"
-            />
-            <ellipse
-              ref={orbit}
-              cx="380"
-              cy="380"
-              rx="250"
-              ry="92"
-              fill="none"
-              stroke="url(#labLine)"
-              strokeWidth="1.4"
-            />
-            <ellipse
-              cx="380"
-              cy="380"
-              rx="210"
-              ry="210"
-              fill="none"
-              stroke="#e7ae61"
-              strokeOpacity=".12"
-              strokeWidth="1"
-              strokeDasharray="2 15"
+              stroke="#e0a758"
+              strokeOpacity=".22"
+              strokeWidth="14"
+              filter="url(#veinGlow)"
             />
             <path
-              d="M96 392 C190 226 278 520 382 350 S572 214 670 376"
+              d="M40 260 C185 205 250 320 382 250 S620 175 760 265 S1000 326 1160 226"
               fill="none"
-              stroke="url(#labLine)"
+              stroke="url(#veinLine)"
               strokeWidth="2"
               strokeLinecap="round"
             />
-            <path
-              d="M118 447 C230 540 292 270 390 407 S548 470 646 295"
-              fill="none"
-              stroke="#bd392b"
-              strokeOpacity=".46"
-              strokeWidth="1"
-            />
-            <circle cx="380" cy="380" r="4" fill="#f0bd75" />
-            <circle cx="380" cy="380" r="12" fill="none" stroke="#f0bd75" strokeOpacity=".35" />
+            <circle cx="600" cy="226" r="3" fill="#f2c47b" />
           </svg>
           <div className="absolute left-1/2 top-1/2 w-[min(900px,86vw)] -translate-x-1/2 -translate-y-1/2 text-center">
-            <div className="text-[10px] tracking-[0.68em] text-[#e4aa61]">THE APOTHEOSIS LAB</div>
-            <h2 className="mt-5 font-serif text-[clamp(4rem,13vw,12rem)] font-normal leading-[.78] tracking-[-0.09em] text-[#f5eee2]">
+            <h2 className="font-serif text-[clamp(4.5rem,13vw,12rem)] font-normal leading-[.8] tracking-[-0.1em] text-[#f5eee2]">
               Apotheosis
             </h2>
-            <div className="mt-6 text-[clamp(.7rem,1.4vw,1rem)] uppercase tracking-[0.42em] text-white/50">
-              Form follows feeling
+            <div className="mt-7 text-[10px] uppercase tracking-[0.45em] text-white/45">
+              The lab is open
             </div>
             <button
               type="button"
               onClick={() => choose("commission")}
-              className="group mt-12 inline-flex items-center gap-5 border border-[#e4aa61]/55 px-7 py-4 text-[10px] tracking-[0.34em] text-[#f0c27d] transition-all duration-500 hover:border-[#f0c27d] hover:bg-[#f0c27d] hover:text-[#160a05]"
+              className="group mt-10 inline-flex items-center gap-4 border-b border-[#e4aa61]/70 pb-3 text-[10px] tracking-[0.34em] text-[#f0c27d] transition-colors hover:border-[#f0c27d] hover:text-white"
             >
-              PERFORM IN THE LAB{" "}
+              ENTER THE LAB{" "}
               <span className="text-base transition-transform duration-500 group-hover:translate-x-1">
                 →
               </span>
             </button>
           </div>
-          <div className="absolute bottom-[7vh] left-[7vw] max-w-[230px] text-[10px] uppercase leading-[1.9] tracking-[0.2em] text-white/35">
-            Ichor is not a product.
-            <br />
-            It is the beginning of one.
-          </div>
-          <div className="absolute bottom-[7vh] right-[7vw] text-right text-[9px] leading-[1.9] tracking-[0.23em] text-white/35">
-            SCROLL TO REVERSE
-            <br />
-            <span className="text-[#bd392b]">01 / 01</span>
+          <div className="absolute bottom-[8vh] left-1/2 -translate-x-1/2 text-[9px] tracking-[0.3em] text-white/30">
+            SCROLL TO RETURN
           </div>
         </div>
       )}

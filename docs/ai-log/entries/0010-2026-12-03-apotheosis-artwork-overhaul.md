@@ -17,6 +17,8 @@ The summit is no longer a product pitch, tomography panel, or dashboard. It is a
 - Preserved the commission brief and hosted-checkout handoff behind one action.
 - Kept the reverse-scroll path independent from the artwork UI.
 
+Follow-up reset: the first art pass was rejected as visually noisy. The composition was reduced to one filament, one wordmark, one action, and one small return cue; the grid, orbit system, corner copy, and decorative labels were removed.
+
 ## Verification
 
 - TypeScript: pass.
