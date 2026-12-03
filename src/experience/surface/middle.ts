@@ -35,7 +35,24 @@ export const MID = {
 } as const;
 
 /** the shaft dwells softly at each beat so it registers at any scroll speed */
-export const MID_DWELLS: readonly number[] = [0.14, 0.255, 0.42, 0.49, 0.585, 0.63, 0.71];
+export const MID_DWELLS: readonly number[] = [
+  // 0.045 and 0.915 are the quiet windows of the first and last morph etch
+  0.045, 0.14, 0.255, 0.42, 0.49, 0.585, 0.63, 0.71, 0.915,
+];
+
+/**
+ * The three morph-reveal etches (copy in strings.ts, `morph`): two lines each,
+ * the second a beat after the first, held, then given way. Altitudes are the
+ * start of the first line, the gap to the second, the length of a line's etch
+ * and the window it gives way in. The first is the quiet before the shoe, the
+ * second sits on the sheet's dwell and gives way during the pour, the third is
+ * on the approach and is gone before the summit switches appear.
+ */
+export const ETCH = [
+  { start: 0.022, gap: 0.008, dur: 0.012, out: [0.056, 0.08] as const },
+  { start: 0.404, gap: 0.008, dur: 0.01, out: [0.462, 0.484] as const },
+  { start: 0.872, gap: 0.01, dur: 0.014, out: [0.952, 0.974] as const },
+] as const;
 
 const on = (w: readonly [number, number], a: number) => smooth(w[0], w[1], a);
 /** linear progress through a window, for the fronts that cross the sheet and
@@ -120,6 +137,19 @@ export function midAt(a: number) {
     work,
     out,
   };
+}
+
+/** Where each morph etch's two lines are at an altitude: per etch, the
+ *  progress 0..1 of line one and line two, and how far it has given way. */
+export function etchAt(a: number): { p: [number, number]; leave: number }[] {
+  const climbing = rite.phase === "ascent" || rite.phase === "summit";
+  return ETCH.map((e) => ({
+    p: [0, 1].map((i) => (climbing ? clamp((a - e.start - i * e.gap) / e.dur) : 0)) as [
+      number,
+      number,
+    ],
+    leave: 1 - on(e.out, a),
+  }));
 }
 
 /** Ease the picks once per frame. */

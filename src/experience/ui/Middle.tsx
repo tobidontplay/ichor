@@ -19,10 +19,12 @@ import { useEffect, useRef } from "react";
 import { clamp, rite, smooth } from "../rite";
 import { STRINGS } from "../core/strings";
 import { HUD, TYPE } from "../core/tokens";
-import { BRANDS, mid, midAt, nudgeBrand } from "../surface/middle";
+import { BRANDS, etchAt, mid, midAt, nudgeBrand } from "../surface/middle";
 import { revealPresence } from "./RevealStack";
 
 const M = STRINGS.middle;
+/** the three morph etches, two lines each (before the shoe, the take-in, the summit) */
+const ETCHES = [STRINGS.morph.shoe, STRINGS.morph.take, STRINGS.morph.summit];
 const W = 560; // the screen's design size; it is scaled onto the slab
 const H = 353;
 const ROWS = 14; // the data the wall brings
@@ -144,6 +146,7 @@ export function Middle() {
   const wallLines = useRef<(HTMLDivElement | null)[]>([]);
   const brandBtns = useRef<(HTMLButtonElement | null)[]>([]);
   const after = useRef<HTMLDivElement>(null);
+  const etches = useRef<(HTMLDivElement | null)[]>([]);
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const more = useRef<HTMLDivElement>(null);
   const over = useRef<HTMLDivElement>(null);
@@ -194,7 +197,24 @@ export function Middle() {
         m.after,
         m.wallHit * (1 - m.out),
       );
-      if (root.current) root.current.style.display = any > 0.002 ? "block" : "none";
+      // the morph etches: two lines each, etched out toward the left of the
+      // body the way the intro lines are, then given way. Reduced motion
+      // keeps the same holds and fades in place, with no traveling front.
+      const etch = etchAt(rite.altitude);
+      let etchOn = 0;
+      etch.forEach((e, n) => {
+        const kids = etches.current[n]?.children;
+        if (!kids) return;
+        for (let i = 0; i < kids.length; i++) {
+          const el = kids[i] as HTMLElement;
+          const local = e.p[i]!;
+          el.style.clipPath = rite.reduced ? "none" : `inset(0 0 0 ${(1 - local) * 100}%)`;
+          el.style.opacity = String(local * e.leave);
+        }
+        etchOn = Math.max(etchOn, e.p[0]! * e.leave);
+      });
+      if (root.current)
+        root.current.style.display = any > 0.002 || etchOn > 0.002 ? "block" : "none";
       revealPresence.v = Math.max(m.card, m.wallHit * (1 - m.work), m.after);
       if (any <= 0.002) return;
 
@@ -934,6 +954,32 @@ export function Middle() {
           </div>
         </div>
       </div>
+
+      {/* the morph etches: the same two-line etch as the intro, left of the
+          body, one pair before the shoe, the take-in and the summit */}
+      {ETCHES.map((pair, n) => (
+        <div
+          key={n}
+          ref={(el) => {
+            etches.current[n] = el;
+          }}
+          className="text-instrument absolute space-y-2 text-right"
+          style={{
+            ...mono,
+            lineHeight: TYPE.lineHeight,
+            right: "calc(50% + 17vh)",
+            top: "50%",
+            transform: "translateY(-50%)",
+            maxWidth: "30vw",
+          }}
+        >
+          {pair.map((l) => (
+            <div key={l} style={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}>
+              {l}
+            </div>
+          ))}
+        </div>
+      ))}
 
       {/* the quiet after the wall */}
       <div

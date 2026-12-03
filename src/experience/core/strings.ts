@@ -74,6 +74,23 @@ export const STRINGS = {
     "Ichor is the liquid gold it uses to shape products and interfaces.",
   ],
 
+  /**
+   * Three short etches on the climb, same mechanism and voice as the intro
+   * above: two lines, etched out of the body in turn, one pair before each
+   * moment (surface/middle.ts holds their altitudes).
+   */
+  morph: {
+    /** after the choice, before the shoe */
+    shoe: ["The same material does not stay a column.", "Next it becomes a product."],
+    /** before the sheet is taken in and the screen poured */
+    take: ["Ichor can take this in.", "What comes out is an interface, still joined to the body."],
+    /** on the approach, before the three summit switches */
+    summit: [
+      "You can try the material here.",
+      "The same Ichor can be a product, an interface, or a place.",
+    ],
+  },
+
   /** The middle of the climb (surface/middle.ts), in visit order */
   middle: {
     product: {
