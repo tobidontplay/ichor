@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ALT, PRODUCT_FORMS } from "../src/experience/core/altitude";
 import { ENGINES, SUMMIT_START } from "../src/experience/engines";
+import { BANDS, sequenceAt } from "../src/experience/sequence/bands";
 
 describe("the visitor's sequence", () => {
   test("products finish before the engine collection begins", () => {
@@ -26,5 +27,25 @@ describe("the visitor's sequence", () => {
     for (let i = 1; i < ENGINES.length; i++) {
       expect(ENGINES[i]!.altitude - ENGINES[i - 1]!.altitude).toBeGreaterThan(0.055);
     }
+  });
+
+  test("the screen has one ordered owner at every scroll position", () => {
+    expect(BANDS.map((band) => band.id)).toEqual([
+      "arrival",
+      "product-shoe",
+      "product-bottle",
+      "product-ring",
+      "interface",
+      "engine-intro",
+      "engine-interior",
+      "summit",
+    ]);
+    for (let i = 0; i <= 100; i++) expect(sequenceAt(i / 100).activeBand).toBeTruthy();
+  });
+
+  test("the controller is reversible", () => {
+    expect(sequenceAt(0.1).activeBand).toBe("product-shoe");
+    expect(sequenceAt(0.2).activeBand).toBe("product-bottle");
+    expect(sequenceAt(0.1).activeBand).toBe("product-shoe");
   });
 });

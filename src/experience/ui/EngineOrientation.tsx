@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { CornerDownRight, LogOut } from "lucide-react";
 import type { EngineDef } from "../engines";
 
 /**
@@ -25,47 +24,32 @@ export function EngineOrientation({
   }, [onEnter]);
 
   return (
-    <div className="absolute inset-0 z-[200] grid place-items-center bg-eng-void/40 px-6 backdrop-blur-[2px]">
+    <div className="absolute inset-0 z-[200] grid place-items-center bg-black/40 px-6 backdrop-blur-[2px]">
       <div
-        className="w-full max-w-xl border border-eng-hairline bg-eng-void/90 p-8 backdrop-blur-xl"
+        className="w-full max-w-xl"
         style={{ animation: "ap-slice-in 520ms cubic-bezier(.16,1,.3,1) both" }}
       >
-        <div className="flex items-baseline justify-between font-mono text-[10px] tracking-[0.3em] text-eng-cyan">
-          <span>
-            {engine.index} / ENGINE {i + 1} OF 3
-          </span>
-          <span>{engine.matter}</span>
-        </div>
-
-        <h2 className="ichor-text mt-4 font-mono text-[clamp(1.9rem,6vw,3.2rem)] font-light leading-[0.95] tracking-[0.02em]">
-          {engine.name}
+        <p className="text-[10px] tracking-[.28em] text-[#e0a758]">
+          {engine.index} / {engine.name.toLowerCase()}
+        </p>
+        <h2 className="mt-4 text-[clamp(2rem,6vw,4.6rem)] font-normal leading-none tracking-[-.06em] text-white">
+          {engine.read}
         </h2>
-
-        <p className="mt-4 font-mono text-[13px] leading-snug tracking-[0.08em] text-eng-ink-dim">
-          {engine.brief}
+        <p className="mt-5 max-w-md text-sm leading-relaxed text-white/55">
+          Useful for {engine.uses.join(", ")}.
         </p>
-
-        <p className="mt-3 font-mono text-[11px] leading-relaxed tracking-[0.06em] text-eng-ink-dim">
-          WHAT THIS DOES / {engine.read}
-        </p>
-
-        <p className="mt-4 border-t border-eng-hairline pt-4 font-mono text-[10px] leading-relaxed tracking-[0.16em] text-eng-ink-faint">
-          EXAMPLES / {engine.uses.join(" · ")}. Scroll back or press ESC to return to the
-          collection.
-        </p>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-7 flex gap-6">
           <button
             onClick={onEnter}
-            className="flex flex-1 items-center justify-center gap-2 border border-eng-cyan/60 bg-eng-surface-solid px-5 py-3.5 font-mono text-[10px] tracking-[0.28em] text-eng-cyan transition-colors hover:bg-eng-cyan/20"
+            className="border-b border-[#e0a758] pb-2 text-[10px] tracking-[.28em] text-[#f0c27d]"
           >
-            ENTER THE INSTRUMENT <CornerDownRight className="size-3.5" />
+            Enter
           </button>
           <button
             onClick={onRetract}
-            className="flex items-center justify-center gap-2 border border-eng-hairline px-5 py-3.5 font-mono text-[10px] tracking-[0.28em] text-eng-ink-dim transition-colors hover:border-eng-ember/60 hover:text-eng-ember"
+            className="border-b border-white/25 pb-2 text-[10px] tracking-[.28em] text-white/55"
           >
-            <LogOut className="size-3.5" /> RETRACT
+            Back
           </button>
         </div>
       </div>

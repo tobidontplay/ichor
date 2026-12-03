@@ -201,6 +201,7 @@ export function EngineInterior() {
   return (
     <div
       ref={layer}
+      data-primary="engine-interior"
       data-engine-interior=""
       className="fixed inset-0 z-[160] origin-center"
       style={{ opacity: 0, visibility: "hidden", contain: "layout paint" }}

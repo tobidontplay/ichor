@@ -262,6 +262,7 @@ export function Middle() {
           engine rail; on mobile the rail is hidden, so the copy returns to the edge. */}
       <div
         ref={card}
+        data-primary="product-copy"
         className="pointer-events-none absolute left-6 text-instrument lg:left-[clamp(260px,24vw,420px)]"
         style={{ top: "50%", maxWidth: 280, opacity: 0, ...mono }}
       >
@@ -343,7 +344,7 @@ export function Middle() {
       </div>
 
       {/* the clean screen, a real little app on the slab */}
-      <div ref={screen} className="absolute" style={{ opacity: 0 }}>
+      <div ref={screen} data-primary="interface" className="absolute" style={{ opacity: 0 }}>
         <div
           ref={scaler}
           className="hidden absolute left-0 top-0 overflow-hidden rounded-[14px] bg-[#0d1117]/95 text-white"

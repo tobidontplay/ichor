@@ -5,6 +5,7 @@ import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 import { midAt } from "../surface/middle";
 import { revealPresence } from "./RevealStack";
+import { sequenceAt } from "../sequence/bands";
 
 const RUNGS = [
   { altitude: 1, label: "APOTHEOSIS LABS", note: "THE SUMMIT" },
@@ -36,18 +37,20 @@ export function AltitudeLadder() {
     // the tether is absent until the vein arrives, and retracts while an
     // interior owns the screen
     if (root.current) {
-      const hide = shaft.plunge > 0.35 || bootish || rite.phase === "offering";
+      const hide =
+        shaft.plunge > 0.35 || bootish || rite.phase === "offering" || rite.phase === "summit";
       root.current.style.opacity = hide ? "0" : "1";
       root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
     }
     const forge = rite.phase === "summit";
+    if (root.current) root.current.dataset["band"] = sequenceAt(rite.altitude).activeBand;
     const wallCopy = midAt(rite.altitude).wallCopy;
     const give = forge ? 1 : Math.max(smooth(0.05, 0.6, revealPresence.v), wallCopy);
     if (labels.current) {
       labels.current.style.opacity = `${1 - give}`;
       labels.current.style.pointerEvents = give > 0.5 ? "none" : "auto";
     }
-    if (readout.current) readout.current.style.opacity = `${forge ? 1 : 1 - give}`;
+    if (readout.current) readout.current.style.opacity = `${forge ? 0 : 1 - give}`;
     if (marker.current) marker.current.style.top = `${(1 - alt) * 100}%`;
     if (pool.current) {
       pool.current.style.top = `${(1 - alt) * 100}%`;
@@ -77,12 +80,10 @@ export function AltitudeLadder() {
   return (
     <aside
       ref={root}
+      data-primary="rail"
       className="rite-legible pointer-events-none fixed left-6 top-1/2 z-[140] hidden lg:block"
       style={{ transform: "translate3d(0,-50%,0)", transition: "opacity 320ms linear" }}
     >
-      <div className="absolute -top-8 left-5 whitespace-nowrap font-mono text-[9px] tracking-[0.28em] text-eng-ink-faint">
-        ENGINE COLLECTION
-      </div>
       <div className="relative flex gap-4">
         <div className="relative w-px bg-eng-hairline">
           <div
@@ -118,11 +119,10 @@ export function AltitudeLadder() {
                   else seek(def.altitude);
                 } else seek(r.altitude);
               }}
-              className="text-left font-mono text-[13px] leading-tight tracking-[0.2em] text-eng-ink-dim transition-colors hover:text-eng-gold"
-            >
-              <span className="block">{r.label}</span>
-              <span className="mt-0.5 block text-[11.5px] text-eng-ink-dim/80">{r.note}</span>
-            </button>
+              aria-label={r.label}
+              title={r.label}
+              className="size-2 rounded-full border border-eng-ink-faint bg-transparent transition-colors hover:border-eng-gold hover:bg-eng-gold"
+            ></button>
           ))}
         </div>
       </div>

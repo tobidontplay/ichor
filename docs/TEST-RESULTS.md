@@ -28,3 +28,17 @@ The local 5173 preview has been opened and refreshed. The final responsive revie
 ## Deployment readiness
 
 The branch is buildable and pushed. Deployment still requires the account-specific production values documented in `docs/LAUNCH-SETUP.md`, especially the Stripe commission checkout URL, lead delivery endpoint, analytics endpoint, domain, and legal copy.
+# Current release pass — 2026-12-03
+
+The unified-surface pass was checked with:
+
+- `npx tsc --noEmit` — passed.
+- `npx eslint src/experience --quiet` — passed.
+- `npm run build` — passed. Vite produced the production and SSR bundles.
+- `git diff --check` — passed.
+- `rg -ni "prism" src/experience/engines.ts src/experience/EngineInterior.tsx src/experience/gl/engine-preload.ts` — no active-path matches.
+- `npm test` — blocked because Bun is not installed (`bun: command not found`).
+- `node scripts/check-responsive.mjs` — blocked because Playwright is not installed. The harness is ready for `1440x900` and `390x844` forward/reverse checks.
+
+The preview command is `npm run dev -- --host 0.0.0.0 --port 5174` and the current local URL is `http://localhost:5174/`.
+

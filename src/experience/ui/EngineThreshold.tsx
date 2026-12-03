@@ -1,163 +1,73 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { ENGINES, SUMMIT_START, type EngineDef } from "../engines";
 import { enter, shaft } from "../engine";
-import { onPhase, rite, smooth, type PathChoice } from "../rite";
+import { rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 
-/**
- * An orbital threshold. The engine hangs in the vertical void; approaching its
- * altitude locks the ascent and offers the plunge inward. The copy is an
- * editorial continuation of the product story, not a technical modal.
- */
 function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
-  const [track, setTrack] = useState<PathChoice | null>(rite.path);
   const root = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLDivElement>(null);
-  const grille = useRef<HTMLDivElement>(null);
-  const meter = useRef<HTMLDivElement>(null);
-  const state = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const off = onPhase(() => setTrack(rite.path));
-    return () => {
-      off();
-    };
-  }, []);
-
-  useFrame(({ t }) => {
-    const dist = Math.abs(shaft.altitude - engine.altitude);
-    const near = 1 - Math.min(1, dist / 0.09);
+  useFrame(() => {
+    const distance = Math.abs(shaft.altitude - engine.altitude);
+    const near = 1 - Math.min(1, distance / 0.085);
     const locked = shaft.lock === i;
-    const p = locked ? shaft.plunge : 0;
-
+    const plunge = locked ? shaft.plunge : 0;
+    const opacity = near * (1 - smooth(0.1, 0.42, plunge));
     if (root.current) {
-      // fade in on approach, fold away as the plunge begins
-      const veil = Math.max(0, 1 - Math.max(0, p - 0.12) / 0.28);
-      // a tight band: the card belongs to its gate, and must not veil the
-      // product and interface reveals that sit on either side of it
-      const op = (1 - smooth(0.02, 0.05, dist)) * veil;
-      root.current.style.opacity = op.toFixed(3);
-      root.current.style.pointerEvents = op > 0.12 ? "auto" : "none";
-      root.current.style.visibility = op > 0.002 ? "visible" : "hidden";
-    }
-    if (ring.current) {
-      const wobble = Math.sin(t * 2.2) * 0.012 * near;
-      ring.current.style.transform = `scale(${1 + near * 0.09 + p * 0.9 + wobble}) rotate(${near * 22 + p * 90}deg)`;
-      ring.current.style.opacity = `${0.15 + near * 0.7}`;
-    }
-    if (grille.current) grille.current.style.opacity = `${near * 0.35}`;
-    if (meter.current) meter.current.style.transform = `scaleX(${p})`;
-    if (state.current) {
-      state.current.textContent = locked
-        ? p > 0.98
-          ? "INTERIOR RESIDENT / SCROLL BACK TO RETRACT"
-          : `PIERCING HORIZON / ${(p * 100).toFixed(0).padStart(3, "0")}%`
-        : "APPROACH VECTOR / AXIS FREE";
+      root.current.style.opacity = String(opacity);
+      root.current.style.pointerEvents = opacity > 0.5 ? "auto" : "none";
+      root.current.style.visibility = opacity > 0.01 ? "visible" : "hidden";
     }
   });
-
   return (
     <div
       ref={root}
-      className="pointer-events-none absolute inset-0 grid place-items-center px-6"
+      data-primary="engine-copy"
+      className="pointer-events-none absolute inset-0"
       style={{ opacity: 0, visibility: "hidden" }}
     >
-      <div className="relative grid h-full w-full place-items-center">
-        <div
-          ref={ring}
-          aria-hidden
-          className="pointer-events-none absolute size-[62vmin] border border-[#B8520E]/40"
-          style={{
-            borderRadius: i % 2 ? "50%" : "4px",
-            boxShadow: "0 0 90px rgba(199,123,34,0.28) inset, 0 0 60px rgba(255,176,84,0.14)",
-          }}
-        />
-        <div
-          ref={grille}
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-[36vw] opacity-0 bg-gradient-to-r from-[#020204]/50 to-transparent"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute size-[38vmin] rounded-full"
-          style={{
-            background: "radial-gradient(closest-side, rgba(255,176,84,0.3), transparent 70%)",
-            filter: "blur(18px)",
-          }}
-        />
-
-        <div className="absolute left-6 top-1/2 z-10 w-[min(310px,34vw)] -translate-y-1/2 font-mono lg:left-[8vw]">
-          <div className="text-[12px] leading-relaxed tracking-[0.04em] text-eng-ink-dim">
-            {engine.read}
-          </div>
-          <div className="mt-2 text-[11px] leading-relaxed tracking-[0.03em] text-eng-ink-faint">
-            Useful for {engine.uses.slice(0, 2).join(" and ")}.
-          </div>
-          <div className="mt-2 text-[22px] leading-none text-white/95">
-            {engine.name.toLowerCase()}
-          </div>
-          <div className="mt-4 text-[10px] tracking-[0.2em] text-eng-ink-faint">
-            SCROLL TO SEE IT / SCROLL BACK TO RETURN
-          </div>
-
-          <button
-            onClick={() => enter(i)}
-            className="group mt-8 flex w-full items-center justify-between border border-[#B8520E]/50 bg-eng-surface/85 px-6 py-4 font-mono text-[11px] tracking-[0.3em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/15"
-          >
-            <span>{engine.interior}</span>
-            <span>→</span>
-          </button>
-
-          <div className="mt-4 h-px w-full bg-eng-hairline">
-            <div
-              ref={meter}
-              className="h-px w-full origin-left scale-x-0"
-              style={{ background: "#FFC533", boxShadow: "0 0 10px rgba(255,176,84,0.8)" }}
-            />
-          </div>
-          <span
-            ref={state}
-            className="mt-3 block font-mono text-[10px] tracking-[0.22em] text-eng-ink-faint"
-          >
-            APPROACH VECTOR / AXIS FREE
-          </span>
-        </div>
+      <div className="absolute left-[clamp(24px,10vw,160px)] top-1/2 w-[min(420px,76vw)] -translate-y-1/2">
+        <p className="text-instrument text-[11px] tracking-[.25em] text-white/45">{engine.index}</p>
+        <h2 className="mt-5 text-[clamp(2.2rem,5vw,5rem)] font-normal tracking-[-.06em] text-white">
+          {engine.name.toLowerCase()}
+        </h2>
+        <p className="mt-6 max-w-[25rem] text-[clamp(1rem,1.5vw,1.35rem)] leading-[1.35] tracking-[-.02em] text-white/78">
+          {engine.read}
+        </p>
+        <p className="mt-5 text-[12px] leading-relaxed tracking-[.08em] text-white/42">
+          Useful for {engine.uses.join(", ")}.
+        </p>
+        <button
+          type="button"
+          onClick={() => enter(i)}
+          className="mt-8 border-b border-[#e0a758]/70 pb-2 text-[11px] tracking-[.3em] text-[#f0c27d] hover:text-white"
+        >
+          Enter
+        </button>
       </div>
     </div>
   );
 }
 
-/**
- * The three gates stacked after the project sequence. Each caption owns its own fade, driven by
- * altitude proximity; the stack itself only lives while the shaft is live.
- */
 export function ThresholdStack() {
   const root = useRef<HTMLDivElement>(null);
   useFrame(() => {
     if (!root.current) return;
-    const bootish =
+    const hidden =
       rite.phase === "void" ||
       rite.phase === "coalesce" ||
       rite.phase === "choice" ||
       rite.phase === "offering" ||
-      rite.phase === "afterimage";
-    // the stack leaves the frame as the summit approaches, because it is a
-    // full-viewport layer and would otherwise sit over the Forge panel and
-    // swallow every real click on the presets and the brief call. The fade
-    // window closes exactly at the summit altitude so the layer is gone the
-    // moment the phase flips
-    const summitFade =
-      rite.phase === "summit" || rite.phase === "offering" || rite.phase === "afterimage"
-        ? 0
-        : 1 - smooth(SUMMIT_START - 0.05, SUMMIT_START, rite.altitude);
-    const hide = bootish || rite.plunge > 0.3 || summitFade < 0.02;
-    root.current.style.opacity = hide ? "0" : String(summitFade);
-    root.current.style.visibility = hide ? "hidden" : "visible";
+      rite.phase === "afterimage" ||
+      rite.phase === "summit";
+    const fade = hidden ? 0 : 1 - smooth(SUMMIT_START - 0.05, SUMMIT_START, rite.altitude);
+    root.current.style.opacity = String(fade);
+    root.current.style.visibility = fade > 0.01 ? "visible" : "hidden";
   });
-
   return (
     <div ref={root} className="fixed inset-0 z-[50]" style={{ opacity: 0, visibility: "hidden" }}>
-      {ENGINES.map((e, i) => (e.onPath ? <EngineThreshold key={e.id} engine={e} i={i} /> : null))}
+      {ENGINES.map((engine, i) =>
+        engine.onPath ? <EngineThreshold key={engine.id} engine={engine} i={i} /> : null,
+      )}
     </div>
   );
 }

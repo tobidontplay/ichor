@@ -214,12 +214,21 @@ html.rite * {
 
 .vertebra {
   left: 0;
-  background: linear-gradient(to right, color-mix(in oklab, var(--ichor) 92%, transparent), transparent);
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--ichor) 92%, transparent),
+    transparent
+  );
   box-shadow: 0 0 6px color-mix(in oklab, var(--ichor) 40%, transparent);
 }
 
 .ichor-pool {
-  background: radial-gradient(circle at 40% 35%, var(--ichor-hot), var(--ichor) 45%, transparent 72%);
+  background: radial-gradient(
+    circle at 40% 35%,
+    var(--ichor-hot),
+    var(--ichor) 45%,
+    transparent 72%
+  );
   box-shadow:
     0 0 10px color-mix(in oklab, var(--ichor) 65%, transparent),
     0 0 26px color-mix(in oklab, var(--ember) 30%, transparent);
@@ -260,7 +269,11 @@ html.rite * {
   margin: -11px 0 0 -11px;
   border-radius: 999px;
   pointer-events: none;
-  background: radial-gradient(circle, color-mix(in oklab, var(--ichor) 35%, transparent), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--ichor) 35%, transparent),
+    transparent 70%
+  );
   opacity: 0.5;
 }
 
@@ -409,11 +422,7 @@ html.rite * {
 }
 
 @utility panel-glass {
-  background: linear-gradient(
-    160deg,
-    oklch(0.13 0.016 275 / 0.5),
-    oklch(0.06 0.01 275 / 0.68)
-  );
+  background: linear-gradient(160deg, oklch(0.13 0.016 275 / 0.5), oklch(0.06 0.01 275 / 0.68));
   backdrop-filter: blur(14px) saturate(130%);
   border: 1px solid var(--eng-hairline);
 }
@@ -781,11 +790,7 @@ html.rite * {
   gap: 1.5rem;
   padding: 0.9rem 2.4rem;
   border-bottom: 1px solid var(--eng-hairline);
-  background: linear-gradient(
-    to bottom,
-    oklch(0.05 0.012 275 / 92%),
-    oklch(0.05 0.012 275 / 25%)
-  );
+  background: linear-gradient(to bottom, oklch(0.05 0.012 275 / 92%), oklch(0.05 0.012 275 / 25%));
   backdrop-filter: blur(10px);
 }
 
@@ -837,7 +842,9 @@ html.rite * {
   padding: 0.4rem 1.15rem;
   text-align: left;
   border-left: 1px solid var(--eng-hairline);
-  transition: background 250ms ease, color 250ms ease;
+  transition:
+    background 250ms ease,
+    color 250ms ease;
   cursor: pointer;
 }
 .hud-lenses .hud-lens:last-child {
@@ -1071,7 +1078,10 @@ html.rite * {
   color: var(--eng-ink-dim);
   border: 1px solid var(--eng-hairline);
   background: oklch(0.78 0.1 68 / 4%);
-  transition: color 200ms ease, border-color 200ms ease, background 200ms ease;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease;
   cursor: pointer;
 }
 .hud-trigger:hover {
@@ -1149,11 +1159,7 @@ html.rite * {
   gap: 1.5rem;
   padding: 0.7rem 2.4rem;
   border-top: 1px solid var(--eng-hairline);
-  background: linear-gradient(
-    to top,
-    oklch(0.05 0.012 275 / 94%),
-    oklch(0.05 0.012 275 / 20%)
-  );
+  background: linear-gradient(to top, oklch(0.05 0.012 275 / 94%), oklch(0.05 0.012 275 / 20%));
   backdrop-filter: blur(10px);
 }
 
@@ -1199,7 +1205,10 @@ html.rite * {
   color: var(--eng-ink);
   border: 1px solid var(--eng-hairline-strong);
   background: oklch(0.78 0.1 68 / 5%);
-  transition: color 200ms ease, background 200ms ease, box-shadow 300ms ease;
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    box-shadow 300ms ease;
   cursor: pointer;
 }
 .hud-compress:hover {
@@ -1289,4 +1298,352 @@ html.rite * {
   margin-left: 1px;
   vertical-align: -2px;
   background: currentColor;
+}
+
+/* Summit: the arrival resolves into material and type, never into a panel. */
+.summit-root {
+  --summit-gold: #e0a758;
+  --summit-hot: #fff0c8;
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  overflow: hidden;
+  background: #030303;
+  color: var(--summit-hot);
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-instrument);
+}
+.summit-light {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at var(--cursor-x, 50%) var(--cursor-y, 50%),
+      rgba(224, 167, 88, 0.12),
+      transparent 18%
+    ),
+    radial-gradient(ellipse at 50% 100%, rgba(117, 51, 18, 0.14), transparent 58%);
+  mix-blend-mode: screen;
+}
+.summit-arrival,
+.summit-sent {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.summit-formation {
+  position: relative;
+  width: min(92vw, 1200px);
+  height: min(64vh, 570px);
+}
+.summit-stream {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 80%;
+  transform-origin: 50% 100%;
+  background: linear-gradient(transparent, var(--summit-gold), var(--summit-hot));
+  opacity: 0.24;
+  filter: blur(4px);
+}
+.summit-stream-a {
+  transform: translate(-50%, -100%) rotate(-28deg);
+  animation: summit-stream 2.8s ease-in-out infinite;
+}
+.summit-stream-b {
+  transform: translate(-50%, -100%) rotate(0deg);
+  animation: summit-stream 2.8s 0.3s ease-in-out infinite;
+}
+.summit-stream-c {
+  transform: translate(-50%, -100%) rotate(28deg);
+  animation: summit-stream 2.8s 0.6s ease-in-out infinite;
+}
+.summit-glyphs {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 7px rgba(224, 167, 88, 0.45));
+}
+.summit-glyphs i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--summit-hot);
+  opacity: 0.18;
+  animation: summit-particle 2.5s ease-in-out infinite;
+}
+.summit-wordmark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--summit-hot);
+  opacity: 0;
+  transform: scale(0.88);
+  letter-spacing: -0.075em;
+  animation: summit-word 2.4s 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  text-shadow: 0 0 32px rgba(224, 167, 88, 0.32);
+}
+.summit-wordmark span {
+  font-size: clamp(2.5rem, 9vw, 9rem);
+  line-height: 0.82;
+}
+.summit-wordmark small {
+  margin-top: 1rem;
+  font-size: clamp(0.7rem, 1.5vw, 1.1rem);
+  letter-spacing: 0.7em;
+  transform: translateX(0.35em);
+}
+.summit-resolution {
+  position: absolute;
+  left: 50%;
+  bottom: 10vh;
+  width: min(640px, 86vw);
+  transform: translateX(-50%);
+  text-align: center;
+  opacity: 0;
+  animation: summit-copy 1.2s 3s ease-out forwards;
+}
+.summit-resolution p {
+  margin: 0.55rem 0;
+  color: rgba(245, 238, 226, 0.66);
+  font-size: clamp(0.85rem, 1.35vw, 1.1rem);
+  line-height: 1.5;
+}
+.summit-resolution strong {
+  color: var(--summit-hot);
+  font-weight: 400;
+}
+.summit-resolution button,
+.summit-question-actions button {
+  margin-top: 1.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--summit-gold);
+  background: transparent;
+  padding: 0.7rem 0;
+  color: var(--summit-hot);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.summit-resolution button:hover,
+.summit-question-actions button:hover {
+  color: var(--summit-gold);
+}
+.summit-brief {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(320px, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 8vw, 9rem);
+  width: min(1100px, 88vw);
+  margin: auto;
+}
+.summit-brief-art {
+  position: relative;
+  display: grid;
+  min-height: 320px;
+  place-items: center;
+}
+.summit-step {
+  position: absolute;
+  bottom: 0;
+  color: rgba(245, 238, 226, 0.35);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+}
+.summit-mass {
+  position: relative;
+  width: min(34vw, 300px);
+  aspect-ratio: 1;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.summit-mass-core {
+  position: absolute;
+  inset: 18%;
+  border-radius: 46% 54% 48% 52%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--summit-hot),
+    var(--summit-gold) 30%,
+    #753b1a 75%,
+    transparent 76%
+  );
+  filter: blur(5px);
+  animation: summit-breathe 3.4s ease-in-out infinite;
+}
+.summit-mass-ring {
+  position: absolute;
+  inset: 3%;
+  border: 1px solid rgba(224, 167, 88, 0.4);
+  border-radius: 48% 52% 43% 57%;
+  transform: rotate(24deg);
+  animation: summit-orbit 8s linear infinite;
+}
+.summit-mass-ring-two {
+  inset: 12%;
+  transform: rotate(-38deg);
+  border-color: rgba(255, 240, 200, 0.26);
+  animation-duration: 5.5s;
+}
+.summit-question {
+  max-width: 600px;
+}
+.summit-kicker {
+  margin: 0 0 1.3rem;
+  color: var(--summit-gold);
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+}
+.summit-question h1 {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(2.1rem, 5vw, 5.2rem);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+}
+.summit-question label {
+  display: block;
+  margin-top: 2.6rem;
+}
+.summit-question input,
+.summit-question textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(245, 238, 226, 0.3);
+  background: transparent;
+  padding: 0.7rem 0 1rem;
+  color: var(--summit-hot);
+  font: inherit;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  outline: none;
+  resize: vertical;
+}
+.summit-question input:focus,
+.summit-question textarea:focus {
+  border-color: var(--summit-gold);
+  box-shadow: 0 1px 0 var(--summit-gold);
+}
+.summit-question input::placeholder,
+.summit-question textarea::placeholder {
+  color: rgba(245, 238, 226, 0.32);
+}
+.summit-question-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+.summit-question-actions button:first-child {
+  color: rgba(245, 238, 226, 0.45);
+}
+.summit-message {
+  color: #d97b5f;
+  font-size: 0.8rem;
+}
+.summit-sent p {
+  position: absolute;
+  bottom: 16vh;
+  margin: 0;
+  color: rgba(245, 238, 226, 0.7);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+.summit-return {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(245, 238, 226, 0.28);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+@keyframes summit-stream {
+  0%,
+  100% {
+    opacity: 0.12;
+    height: 68%;
+  }
+  50% {
+    opacity: 0.65;
+    height: 84%;
+  }
+}
+@keyframes summit-particle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes summit-word {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes summit-copy {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes summit-breathe {
+  0%,
+  100% {
+    transform: scale(0.92) rotate(-8deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(8deg);
+  }
+}
+@keyframes summit-orbit {
+  to {
+    transform: rotate(384deg);
+  }
+}
+@media (max-width: 767px) {
+  .summit-brief {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 3rem 0;
+  }
+  .summit-brief-art {
+    min-height: 170px;
+  }
+  .summit-mass {
+    width: 170px;
+  }
+  .summit-question h1 {
+    font-size: clamp(2.1rem, 12vw, 4rem);
+  }
+  .summit-return {
+    bottom: 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summit-stream,
+  .summit-glyphs i,
+  .summit-wordmark,
+  .summit-resolution,
+  .summit-mass-core,
+  .summit-mass-ring {
+    animation: none;
+  }
+  .summit-wordmark,
+  .summit-resolution {
+    opacity: 1;
+    transform: none;
+  }
 }
