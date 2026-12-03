@@ -28,7 +28,8 @@ import { coalesceAt } from "./surface/act1";
 import { RevealStack } from "./ui/RevealStack";
 import { CTAStrip } from "./ui/CTAStrip";
 import { ForgePanel } from "./ui/ForgePanel";
-import { hurry, rite, selectPath, setPhase } from "./rite";
+import { rite, selectPath, setPhase } from "./rite";
+import { boot } from "./surface/boot";
 import { enter, exitEngine, input, leaveEngine, seek } from "./engine";
 import { frameWheel, framing } from "./gl/framing";
 import { pointer } from "./pointer";
@@ -74,6 +75,7 @@ export default function GoldenRite() {
       framing,
       surface,
       coalesceAt,
+      boot,
       forge: { blend: forgeBlend, acts: forgeActs },
     };
 
@@ -165,21 +167,17 @@ export default function GoldenRite() {
           break;
       }
     };
-    const onClick = () => hurry();
-
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onClick);
     return () => {
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onClick);
     };
   }, []);
 

@@ -180,7 +180,11 @@ function reach(u: any) {
   u.uColR.value = colR;
   let r = colR + 0.05;
   const birthOn = rite.gather > 0.001 && rite.shatter < 0.999;
-  if (birthOn || s.birth < 0.999) r = BOUND_R;
+  // the bare beating thread (Act 0) sits well inside the column's reach; the
+  // dust, the sphere and the droplets need the full bound
+  const bareThread =
+    s.thread > 0.001 && rite.gather <= 0.001 && rite.shatter <= 0 && s.birth <= 0.001;
+  if (!bareThread && (birthOn || s.birth < 0.999)) r = BOUND_R;
   for (let i = 0; i < 2; i++) {
     const l = u.uLobe.value[i];
     if (l.w > 0.001) r = Math.max(r, Math.abs(l.x) + Math.hypot(l.z, 0) + l.w * 1.2 + 0.25);
@@ -251,6 +255,7 @@ const FRAG = /* glsl */ `
   uniform vec2 uRung[${MAX_RUNGS}];  // Act 3 collars: y, amount
   uniform vec2 uGate[${MAX_GATES}];  // Act 3 gate pools: y, amount
   uniform vec4 uApproach;     // Act 7 and the Forge: column twist, seed y, seed radius, neck
+  uniform vec3 uThread;       // Acts 0 and 1: thread presence, heartbeat 0..1, pulse phase 0..1
   uniform vec4 uTerrain;      // Forge terrain relief: amount, yaw, pitch, roll
   uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
   uniform sampler2D uMask;    // the carved letters, alpha
@@ -509,7 +514,7 @@ const FRAG = /* glsl */ `
   // its face, then the slab melts apart into the droplets.
   float fBirth(vec3 p){
     vec3 q = p - vec3(0.0, uSlabY, 0.0);
-    float R = uSphereR * (0.06 + 0.94 * uGather);
+    float R = uSphereR * (0.06 + 0.94 * uGather) * (1.0 + 0.03 * uThread.y * uThread.x);
     float lq = length(q);
     // the crumpled skin can swell the sphere by at most this fraction; rays
     // still outside that shell take the plain sphere distance (cheap and safe)
@@ -552,6 +557,25 @@ const FRAG = /* glsl */ `
       d += melt * 0.06 * (0.5 + 0.5 * n);
     }
     return d;
+  }
+
+  // ---- Acts 0 and 1: the beating thread ---------------------------------------
+  // One thin strand of the same gold on the axis, alive before any input: it
+  // sways a little, swells and glows on the heartbeat, and a pulse runs up it
+  // on every beat. It tapers out before the frame edges so it reads as a
+  // living thread, not a rule. The specks, the mass and the column all
+  // gather onto it.
+  float fThread(vec3 p){
+    float y = p.y;
+    float span = smoothstep(-1.15, -0.05, y) * smoothstep(3.6, 2.4, y);
+    float yb = -0.85 + uThread.z * 4.4;
+    float bead = exp(-pow((y - yb) / 0.2, 2.0)) * (1.0 - smoothstep(0.75, 1.0, uThread.z));
+    float r = (0.0065 * (1.0 + 0.6 * uThread.y) + 0.009 * bead * (0.4 + 0.6 * uThread.y))
+            * (1.0 + 1.4 * uGather) * span * uThread.x;
+    vec2 sway = vec2(0.016 * sin(y * 1.35 - uTime * 0.9), 0.01 * cos(y * 0.9 + uTime * 0.7));
+    // past the taper the strand is simply not there (a bare axis would still
+    // catch the hit threshold as a hairline)
+    return length(p.xz - sway) - r + 0.03 * (1.0 - span);
   }
 
   // ---- Acts 4 and 5: forms carved from the same body ------------------------
@@ -737,6 +761,8 @@ const FRAG = /* glsl */ `
     // the products and the panel grow out of the column as one liquid
     if (uForm.x + uForm.y + uForm.z > 0.001) d = smin(d, fProducts(p), 0.22);
     if (uForm.w > 0.001) d = smin(d, fUI(p), 0.16);
+    // the beating thread the birth gathers onto (a plain union: it is a hair)
+    if (uThread.x > 0.001) d = min(d, fThread(p));
     // a plain union: the column is still a hair-thin seed on the axis, and a
     // smooth union would pull spikes out of the sphere toward it
     if (uGather > 0.001 && uShatter < 0.999) d = min(d, fBirth(p));
@@ -967,6 +993,11 @@ const FRAG = /* glsl */ `
     vein += uMolten * bh * pow(ndv, 1.2) * 0.6;
     // any section's self-glow (reveals, gates, choice)
     vein += mix(cream, uHot, 0.25) * uGlow * (0.25 + 0.75 * pow(ndv, 2.0)) * 0.6;
+    // the thread glows a little on each beat, eases, then glows again
+    if (uThread.x > 0.001){
+      float isT = smoothstep(0.012, 0.0, fThread(p)) * (1.0 - isM);
+      vein += mix(cream, uHot, 0.5) * isT * (0.22 + 0.85 * uThread.y);
+    }
     vein *= mix(vec3(1.0), uTint * 1.15, uTintAmt);
     // Act 2: the lenses carry their own heat. The chosen one burns hot amber,
     // its twin cools to platinum, a hovered one glows, all in the one material
@@ -1003,6 +1034,9 @@ const FRAG = /* glsl */ `
       metal *= mix(vec3(1.0), vec3(0.78, 0.6, 0.4), smoothstep(0.5, 1.0, uSlab) * onlyB);
       // a faint molten core breathes through the thickest middle
       metal += uMolten * 0.05 * pow(ndv, 2.5) * (0.8 + 0.2 * sin(uTime * 1.1));
+      // the thread's heartbeat carries into the mass it gathered into
+      metal *= 1.0 + 0.16 * uThread.y * uThread.x * onlyB;
+      metal += uMolten * 0.12 * uThread.y * uThread.x * onlyB * pow(ndv, 1.5);
       // the dust it was built from: bright motes laid on the skin as it gathers
       vec3 gd = normalize(p - vec3(0.0, uSlabY, 0.0));
       float gs = fract(sin(dot(floor(gd * 70.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -1146,6 +1180,7 @@ export function IchorSurface() {
           uRung: { value: Array.from({ length: MAX_RUNGS }, () => new THREE.Vector2()) },
           uGate: { value: Array.from({ length: MAX_GATES }, () => new THREE.Vector2()) },
           uApproach: { value: new THREE.Vector4() },
+          uThread: { value: new THREE.Vector3() },
           uTerrain: { value: new THREE.Vector4() },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
@@ -1236,7 +1271,8 @@ export function IchorSurface() {
       const sw = s.swells[i]!;
       u.uSwell.value[i].set(sw.y, sw.amount, Math.max(0.05, sw.width));
     }
-    // the birth body
+    // the beating thread, and the birth body that gathers onto it
+    u.uThread.value.set(s.thread, s.beat, s.beatPhase);
     u.uGather.value = rite.gather;
     u.uChurn.value = rite.churn;
     u.uSlab.value = rite.slab;
@@ -1275,7 +1311,7 @@ export function IchorSurface() {
     reach(u);
     if (mesh.current)
       mesh.current.visible =
-        s.fade > 0.002 && (s.birth > 0.001 || m > 0.001 || rite.gather > 0.001);
+        s.fade > 0.002 && (s.thread > 0.001 || s.birth > 0.001 || m > 0.001 || rite.gather > 0.001);
   });
 
   return (

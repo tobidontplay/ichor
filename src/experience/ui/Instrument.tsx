@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { clamp, LENS_LABEL, onPhase, rite, smooth, THRESHOLDS, type Phase } from "../rite";
 import { STRINGS } from "../core/strings";
-import { HUD, TYPE } from "../core/tokens";
+import { HUD, TIMING, TYPE } from "../core/tokens";
+import { boot } from "../surface/boot";
 import { altitudeMeters } from "../core/altitude";
 
 const SYSTEM_LINES = STRINGS.systemLines;
@@ -59,7 +60,7 @@ export function Instrument() {
       }
 
       // the instrument stays off through the whole birth: the void shows only
-      // the quicken hint, and the readout fades in after the system lines
+      // the scroll prompt, and the readout fades in after the system lines
       const hudOn = rite.hudIn;
       if (hud.current)
         // the instrument leaves the frame entirely at the afterimage: only
@@ -114,9 +115,14 @@ export function Instrument() {
         engineerLabel.current.style.opacity = String(labelOn);
       }
 
-      // the prompt only matters while the rite can still be quickened: it
-      // yields the bottom edge as the instrument comes up
-      if (prompt.current) prompt.current.style.opacity = String(1 - rite.hudIn);
+      // the thread comes first; its few words wait a beat, then fade in, and
+      // give way once the visitor's scroll has started the gathering
+      if (prompt.current)
+        prompt.current.style.opacity = String(
+          smooth(TIMING.promptDelay, TIMING.promptDelay + 1.2, rite.t) *
+            (1 - smooth(0.2, 1.6, boot.clock)) *
+            (1 - rite.hudIn),
+        );
 
       if (hint.current) {
         // the hint's words never change; when they must swap (the sealed line
@@ -273,7 +279,7 @@ export function Instrument() {
         <div
           ref={prompt}
           className="absolute inset-x-0 text-center text-instrument"
-          style={{ bottom: HUD.promptBottom }}
+          style={{ bottom: HUD.promptBottom, opacity: 0 }}
         >
           {STRINGS.voidPrompt}
         </div>

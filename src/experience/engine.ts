@@ -11,6 +11,7 @@ import { clamp, rite } from "./rite";
 import { ENGINES, SUMMIT_START } from "./engines";
 import { REVEAL_DWELLS } from "./surface/reveals";
 import { track as sendAnalytics } from "../lib/analytics";
+import { bootInput } from "./surface/boot";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -81,6 +82,11 @@ function release(dir: number) {
 /** Feed one normalised input impulse. Positive means "scroll down" / ascend. */
 export function input(d: number) {
   const phase = rite.phase;
+  // Acts 0 and 1: the same scroll gathers the thread into the body
+  if (phase === "void" || phase === "coalesce") {
+    bootInput(d);
+    return;
+  }
   if (phase !== "ascent" && phase !== "summit") return;
   shaft.energy = Math.min(1, shaft.energy + Math.abs(d) * 6);
 

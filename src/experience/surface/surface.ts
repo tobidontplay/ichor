@@ -97,6 +97,12 @@ export type SurfaceState = {
   /** Act 7: the column gathers into the Forge's seed as the summit nears */
   approach: number;
   approachY: number;
+  /** Acts 0 and 1: the beating gold thread on the axis, 0 = absent */
+  thread: number;
+  /** the heartbeat, 0..1 (the thread swells and glows with it, as does the mass) */
+  beat: number;
+  /** 0..1 where this beat's pulse has travelled up the thread */
+  beatPhase: number;
 };
 
 const lobe = (): Lobe => ({ x: 0, y: 0, z: 0, radius: 0, heat: 0, glow: 0 });
@@ -127,6 +133,9 @@ export const surface: SurfaceState = {
   gates: Array.from({ length: MAX_GATES }, () => ({ y: 0, amount: 0 })),
   approach: 0,
   approachY: 0,
+  thread: 0,
+  beat: 0,
+  beatPhase: 0,
 };
 
 /** Clear the swells; callers then set the ones they own this frame. */

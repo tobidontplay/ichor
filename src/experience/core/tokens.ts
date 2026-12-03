@@ -140,15 +140,12 @@ export const HUD = {
 } as const;
 
 /**
- * Act timings, in seconds of phase time (rite.phaseT). The click on the void
- * multiplies the clock by `quicken`, so every value scales together.
+ * Act timings, in seconds. Act 1 runs on the scroll-fed boot clock (see
+ * surface/boot.ts), so every value scales together with the visitor's pace.
  */
 export const TIMING = {
-  /** Act 0: how long the void holds before the rite begins on its own */
-  voidHold: 2.4,
-  voidHoldReduced: 0.5,
-  /** the clock multiplier while the visitor quickens the rite */
-  quicken: 3.4,
+  /** Act 0: how long the beating thread holds alone before its words fade in */
+  promptDelay: 2.2,
   /** Act 1 */
   coalesce: {
     /** faint dust fades in and drifts */
@@ -181,6 +178,27 @@ export const TIMING = {
     hudDur: 0.8,
     /** hand-off to Act 2 */
     end: 9.7,
+  },
+
+  /**
+   * Acts 0 and 1 on scroll (see surface/boot.ts). One wheel notch moves the
+   * act clock by about gain / friction * 0.042 seconds; a steady normal
+   * scroll reaches the mass in under a second and the shape in about three.
+   */
+  boot: {
+    /** act seconds per second of velocity added per unit of scroll input */
+    gain: 26,
+    /** exponential bleed of that velocity, per second */
+    friction: 2.5,
+    /** the fastest the act clock may run, act seconds per second */
+    vmax: 4.5,
+    /** the name holds: the clock may run no faster than nameVmax in here */
+    nameHold: [4.4, 5.9] as const,
+    nameVmax: 1.3,
+    /** past the settled column the act runs on to the choice by itself */
+    autoFrom: 8.9,
+    /** the heartbeat period, seconds */
+    period: 1.45,
   },
 
   /** reduced motion compresses Act 1 by this factor */

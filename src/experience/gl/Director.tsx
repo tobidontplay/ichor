@@ -7,6 +7,7 @@ import { INTERFACE_REVEAL, PRODUCT_REVEAL, SUMMIT_START } from "../engines";
 import { BOOT_CAMERA, TIMING } from "../core/tokens";
 import { driveBody } from "../surface/drive";
 import { coalesceAt, scaleT } from "../surface/act1";
+import { boot as birth, stepBoot } from "../surface/boot";
 import { RES_SCALE } from "./resolution";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -74,26 +75,29 @@ export function Director() {
     // ---- timeline: the birth of Ichor, not a ceremony -----------------------
     switch (rite.phase) {
       case "void": {
-        // Act 0: pure absence. Only the prompt is on screen; the rite begins
-        // on its own after the hold, sooner if the visitor quickens it
+        // Act 0: the beating thread, alone on the black (drive.ts and the
+        // surface draw it on rite.t). The first scroll starts the gathering
+        stepBoot(tl);
         rite.density = 0;
         rite.dust = 0;
         rite.coalesce = 0;
         rite.letterOrder = null;
-        const hold = rite.reduced ? TIMING.voidHoldReduced : TIMING.voidHold;
-        if (rite.phaseT > hold) setPhase("coalesce");
+        if (birth.clock > 0) setPhase("coalesce");
         break;
       }
       case "coalesce": {
-        // Act 1, a pure function of phase time so it can be scrubbed: faint
-        // dust gathers into a churning gold sphere, the sphere flattens into
-        // the APOTHEOSIS slab while its letters pour in, the slab melts into
-        // twelve droplets that hang in the black, the droplets fuse into one
-        // liquid gold column, the system lines etch, then the HUD fades in
-        coalesceAt(rite.phaseT, rite.reduced);
-        // no scroll yet, so the density readout stays at rest
+        // Act 1, a pure function of the scroll-fed boot clock so it follows
+        // the visitor and can still be scrubbed: specks gather onto the
+        // thread into a churning gold sphere, the sphere flattens into the
+        // APOTHEOSIS slab while its letters pour in, the slab melts into
+        // twelve droplets that hang in the black, the droplets fuse along the
+        // thread into one liquid gold column, the system lines etch, then
+        // the HUD fades in. When the visitor pauses, the clock holds and the
+        // heartbeat carries on
+        stepBoot(tl);
+        coalesceAt(birth.clock, rite.reduced);
         rite.density = 0;
-        if (rite.phaseT >= scaleT(TIMING.coalesce.end, rite.reduced)) {
+        if (birth.clock >= scaleT(TIMING.coalesce.end, rite.reduced)) {
           rite.timeScale = 1;
           setPhase("choice");
         }
@@ -104,7 +108,10 @@ export function Director() {
         // saved lens auto-flares here and the ascent begins without a click;
         // a first visitor seals by clicking a disc.
         coalesceAt(Infinity, rite.reduced);
-        rite.choiceReveal = expo(rite.choiceReveal, 1, 1.2, tl);
+        // the scroll that finished the gathering carries straight into the
+        // reach: what is left of its glide speeds the lenses outward
+        birth.vel *= Math.exp(-TIMING.boot.friction * tl);
+        rite.choiceReveal = expo(rite.choiceReveal, 1, 1.2 + birth.vel * 0.6, tl);
         if (rite.path) {
           rite.sealLock = expo(rite.sealLock, 1, 1.6, tl);
           rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, tl);

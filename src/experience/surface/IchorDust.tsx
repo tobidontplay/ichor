@@ -1,6 +1,7 @@
-// Act 1 dust: faint gold motes that drift in the void, then spiral in onto
-// the skin of the gathering sphere and vanish exactly where they meet it, so
-// the dust and the body read as one substance. GPU only: every position is a
+// Act 1 dust: faint gold motes that drift in as the visitor scrolls, stick to
+// the beating thread, then spiral in onto the skin of the gathering sphere
+// and vanish exactly where they meet it, so the dust, the thread and the body
+// read as one substance. GPU only: every position is a
 // function of the merge clock, so the coalescence is deterministic.
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -83,9 +84,14 @@ export function IchorDust() {
             float y = y0 + sin(uTime * 0.21 + aSeed.w * 17.0) * 0.18 + uTime * 0.04;
             y = mod(y + 2.6, 7.6) - 2.6;
             vec3 p = vec3(cos(a) * r, y, sin(a) * r);
-            // gathered: each mote is drawn onto the skin of the growing sphere
+            // gathered: the first motes stick to the beating thread on the
+            // axis (which draws in toward the middle as it gathers); the later
+            // ones land on the skin of the mass growing around it
             float R = uSphereR * (0.06 + 0.94 * uMerge);
-            vec3 target = uCenter + normalize(p - uCenter + vec3(1e-4)) * R * 0.98;
+            float ty = uCenter.y + clamp(y - uCenter.y, -1.5, 1.8) * (1.0 - 0.8 * uMerge);
+            vec3 onThread = vec3(0.0, ty, 0.0);
+            vec3 onSkin = uCenter + normalize(p - uCenter + vec3(1e-4)) * R * 0.98;
+            vec3 target = mix(onThread, onSkin, smoothstep(0.35, 0.9, uMerge));
             p = mix(p, target, pow(e, 0.85));
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * mv;

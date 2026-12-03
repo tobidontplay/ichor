@@ -3,7 +3,7 @@
 
 import { ENGINES } from "./engines";
 import { SHAFT_HEIGHT } from "./core/altitude";
-import { goldAt, TIMING } from "./core/tokens";
+import { goldAt } from "./core/tokens";
 
 export { SHAFT_HEIGHT };
 
@@ -211,18 +211,6 @@ export function spring(
   const a = (target - value) * stiffness - velocity * damping;
   const v = velocity + a * dt;
   return [value + v * dt, v];
-}
-
-export function hurry() {
-  // a click in the void begins Act 1 at once, at its full pace, so the slab is
-  // always seen; a click during Act 1 quickens the rest of it
-  if (rite.phase === "void") {
-    rite.timeScale = 1;
-    setPhase("coalesce");
-    return;
-  }
-  if (rite.phase !== "coalesce") return;
-  rite.timeScale = TIMING.quicken;
 }
 
 /** cold platinum-gold -> amber temple gold -> white-hot ichor (see core/tokens) */

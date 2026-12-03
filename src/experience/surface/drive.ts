@@ -7,6 +7,7 @@ import { lensState, LENS } from "./choice";
 import { ascentPresence, rungNear } from "./rungs";
 import { clamp, FORGE_Y, rite, smooth, THRESHOLDS } from "../rite";
 import { resetSwells, surface } from "./surface";
+import { beatPhase, heartbeat } from "./boot";
 import { interfacePresence, productPresence, productWeights } from "./reveals";
 
 const PRODUCT = actById("product");
@@ -29,13 +30,24 @@ export function driveBody() {
   s.weights.ring = 0;
   s.weights.panel = 0;
 
+  // Acts 0 and 1: one thin thread is already beating on the axis before any
+  // input. Scroll gathers the specks onto it; it carries the mass, the name
+  // and the droplets, and the column condenses around it, so it never leaves
+  // and never restarts. The beat grows a little as the mass gathers, and
+  // eases away as the lenses reach out of the settled column.
+  s.thread = boot ? 1 : 0;
+  const beatOn = boot ? 1 : rite.phase === "choice" ? 1 - smooth(0, 1, rite.choiceReveal) : 0;
+  s.beat = heartbeat(rite.t) * (rite.reduced ? 0.5 : 1) * (1 + 0.6 * rite.gather) * beatOn;
+  s.beatPhase = rite.reduced ? 0.5 : beatPhase(rite.t);
+
   // condensation
   s.birth = boot ? smooth(0.0, 1.0, rite.coalesce) : 1;
   s.polish = boot ? rite.polish : 1;
 
   // color: amber at rest, heating with altitude and the summit spiral
   s.temp = clamp(0.4 + rite.temp * 0.45 + rite.spiral * 0.15);
-  s.glow = 0.04 + rite.spiral * 0.25;
+  // the heartbeat glows through whatever the thread has become, until the reach
+  s.glow = 0.04 + rite.spiral * 0.25 + s.beat * 0.07 * smooth(0.2, 0.9, rite.coalesce);
   s.flow = 1 + rite.flow * 2.2;
   s.radius = 1;
 
