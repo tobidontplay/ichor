@@ -1,6 +1,7 @@
 // Act 2 (Choice): the two lenses the column buds. Pure functions of the rite,
 // so drive.ts (the body) and ChoiceLobes.tsx (picking, labels) agree exactly.
 import { clamp, rite, smooth, type PathChoice } from "../rite";
+import { boot } from "./boot";
 
 export const LENSES: readonly { id: PathChoice; side: -1 | 1 }[] = [
   { id: "founder", side: -1 },
@@ -44,7 +45,10 @@ export function lensState(i: 0 | 1): LensState {
   // once sealed, both lenses pour back into the column
   const absorb = rite.path ? smooth(0.35, 1, rite.sealLock) : 0;
   const bud = smooth(0.0, 0.85, rev);
-  const spread = bud * (1 - absorb);
+  // scroll in the choice is not ignored: the reach breathes a little further
+  // out with it, then settles back, without ever making the pick
+  const lean = rite.path === null && rite.phase === "choice" ? Math.min(1, boot.vel / 3) : 0;
+  const spread = bud * (1 - absorb) * (1 + 0.07 * lean);
   const bloom = rite.discBloom[i];
   const scale = (1 + bloom * 0.14) * (1 + flare * 0.1) * (1 - plat * 0.18);
   // the last of the lens melts away on a ramp, never a hard zero

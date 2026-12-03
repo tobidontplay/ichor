@@ -60,6 +60,8 @@ export const STRINGS = {
     founder: { label: "FOUNDER", note: "I COMMISSION ENVIRONMENTS" },
     engineer: { label: "ENGINEER", note: "I BUILD WITH THE FRAMEWORK" },
     scrollHint: "SCROLL TO ASCEND",
+    /** the quiet line under the two lenses before a pick */
+    leanHint: "MOVE TOWARD THE ONE THAT IS YOU",
     sealedHint: (lens: string) => `SCROLL TO ASCEND : ${lens} LENS SEALED`,
   },
 

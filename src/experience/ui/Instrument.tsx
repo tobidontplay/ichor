@@ -133,6 +133,14 @@ export function Instrument() {
         if (rite.phase === "choice" && rite.path) {
           want = STRINGS.choice.sealedHint(LENS_LABEL[rite.path]);
           wantOp = clamp(rite.sealLock * 1.5);
+        } else if (rite.phase === "choice") {
+          want = STRINGS.choice.leanHint;
+          wantOp = smooth(0.85, 1, rite.choiceReveal) * 0.8;
+        } else if (rite.path && rite.phase === "ascent") {
+          // the sealed line carries straight on into the climb and fades with
+          // the first scroll: no swap back to the plain line at the hand-off
+          want = STRINGS.choice.sealedHint(LENS_LABEL[rite.path]);
+          wantOp = rite.altitude < 0.04 ? clamp(rite.bootDone * 1.2) : 0;
         } else {
           want = STRINGS.choice.scrollHint;
           wantOp = rite.phase === "ascent" && rite.altitude < 0.04 ? clamp(rite.bootDone * 1.2) : 0;

@@ -83,7 +83,7 @@ function release(dir: number) {
 export function input(d: number) {
   const phase = rite.phase;
   // Acts 0 and 1: the same scroll gathers the thread into the body
-  if (phase === "void" || phase === "coalesce") {
+  if (phase === "void" || phase === "coalesce" || phase === "choice") {
     bootInput(d);
     return;
   }

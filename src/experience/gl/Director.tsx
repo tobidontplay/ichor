@@ -71,6 +71,7 @@ export function Director() {
     rite.dt = phys;
     rite.t += tl;
     rite.phaseT += tl;
+    let sealStepped = false;
 
     // ---- timeline: the birth of Ichor, not a ceremony -----------------------
     switch (rite.phase) {
@@ -113,8 +114,11 @@ export function Director() {
         birth.vel *= Math.exp(-TIMING.boot.friction * tl);
         rite.choiceReveal = expo(rite.choiceReveal, 1, 1.2 + birth.vel * 0.6, tl);
         if (rite.path) {
-          rite.sealLock = expo(rite.sealLock, 1, 1.6, tl);
-          rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, tl);
+          // on the capped physics clock: a slow frame (a shader warming up at
+          // the hand-off) must not shrink a lens by a visible step
+          rite.sealLock = expo(rite.sealLock, 1, 1.6, phys);
+          rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, phys);
+          sealStepped = true;
           const hold = rite.reduced ? 0.8 : 1.6;
           if (rite.phaseT > hold && rite.sealLock > 0.9) {
             rite.hovered = 0;
@@ -140,14 +144,17 @@ export function Director() {
     // and the flare carry on to 1 on their own curves, so the lenses, the
     // ring and the path mark finish melting into the column rather than
     // freezing (and then cutting) at the phase change
+    // (only once per frame: the frame that flips choice into ascent already
+    // stepped it above)
     if (
       rite.path &&
+      !sealStepped &&
       rite.phase !== "choice" &&
       rite.phase !== "void" &&
       rite.phase !== "coalesce"
     ) {
-      rite.sealLock = expo(rite.sealLock, 1, 1.6, tl);
-      rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, tl);
+      rite.sealLock = expo(rite.sealLock, 1, 1.6, phys);
+      rite.choiceFlare = expo(rite.choiceFlare, 1, 2.2, phys);
     }
 
     // ---- ascent physics: stepped on the shared DOM clock so the shaft and the

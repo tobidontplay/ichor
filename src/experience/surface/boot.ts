@@ -18,6 +18,11 @@ const B = TIMING.boot;
 
 /** Feed one normalised scroll impulse (positive is "scroll down"). */
 export function bootInput(d: number) {
+  // in the choice the same scroll keeps the reach moving (it never picks)
+  if (rite.phase === "choice") {
+    if (rite.path === null && d > 0) boot.vel = Math.min(3, boot.vel + d * B.gain * 0.5);
+    return;
+  }
   if (rite.phase !== "void" && rite.phase !== "coalesce") return;
   // scrolling back up never unwinds the birth; it only lets the glide settle
   if (d <= 0) {
