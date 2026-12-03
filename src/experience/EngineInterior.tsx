@@ -243,7 +243,10 @@ export function EngineInterior() {
             <ClientOnly fallback={<Spooling name={engine.name} />}>
               <Suspense fallback={<Spooling name={engine.name} />}>
                 <div ref={contentRef} className="absolute inset-0" style={{ opacity: 0 }}>
-                  <Radar />
+                  {(() => {
+                    const Mount = MOUNTS[engine.id];
+                    return Mount ? <Mount /> : null;
+                  })()}
                 </div>
               </Suspense>
             </ClientOnly>

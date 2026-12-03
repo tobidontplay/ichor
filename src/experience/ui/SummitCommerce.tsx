@@ -139,27 +139,50 @@ export function SummitCommerce() {
               d="M600 700 C600 615 552 558 584 486 C613 420 598 371 600 320 C602 278 527 249 424 260 C300 273 180 257 42 196"
               fill="none"
               stroke="#e0a758"
-              strokeOpacity=".18"
-              strokeWidth="18"
+              strokeOpacity=".26"
+              strokeWidth="26"
               filter="url(#veinGlow)"
             />
             <path
               ref={vein}
               d="M600 700 C600 615 552 558 584 486 C613 420 598 371 600 320 C602 278 527 249 424 260 C300 273 180 257 42 196"
               fill="none"
-              stroke="url(#veinLine)"
-              strokeWidth="2.4"
+              stroke="#e0a758"
+              strokeWidth="4"
               strokeLinecap="round"
             />
-            <circle cx="600" cy="320" r="3.5" fill="#f0bd75" />
+            <path
+              d="M600 320 C600 302 600 286 600 268"
+              fill="none"
+              stroke="#f0bd75"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <circle cx="600" cy="320" r="5" fill="#f0bd75" />
             <g ref={wordmark} aria-label="Apotheosis Labs">
               <text
                 x="600"
                 y="300"
                 textAnchor="middle"
-                fill="#080604"
-                stroke="url(#veinLine)"
-                strokeWidth="3"
+                fill="none"
+                stroke="#f0bd75"
+                strokeOpacity=".26"
+                strokeWidth="10"
+                filter="url(#veinGlow)"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontSize="138"
+                fontWeight="700"
+                letterSpacing="-7"
+              >
+                APOTHEOSIS
+              </text>
+              <text
+                x="600"
+                y="300"
+                textAnchor="middle"
+                fill="#f5eee2"
+                stroke="#e0a758"
+                strokeWidth="2.5"
                 paintOrder="stroke"
                 fontFamily="Arial, Helvetica, sans-serif"
                 fontSize="138"
@@ -172,7 +195,10 @@ export function SummitCommerce() {
                 x="600"
                 y="374"
                 textAnchor="middle"
-                fill="url(#veinLine)"
+                fill="#e0a758"
+                stroke="#f0bd75"
+                strokeWidth="1"
+                paintOrder="stroke"
                 fontFamily="Arial, Helvetica, sans-serif"
                 fontSize="66"
                 fontWeight="300"
