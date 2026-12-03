@@ -250,7 +250,7 @@ export function Director() {
     // Acts 0 to 2 hold the camera still: no pointer parallax during the birth
     // the screen grows out to the right of the column: the crane slides over
     // a little so the whole screen (and the wall's knock) stays in frame
-    const targetX = rite.px * 0.34 * (1 - bm) + (boot ? 0 : ms.screen * 0.55);
+    const targetX = rite.px * 0.34 * (1 - bm) + (boot ? 0 : ms.screen * 0.55 + ms.detach * 0.7);
 
     const [cy, cvy] = spring(camera.position.y, camVel.current.y, targetY, 55, 12, phys);
     const [cz, cvz] = spring(camera.position.z, camVel.current.z, targetZ, 26, 9, phys);

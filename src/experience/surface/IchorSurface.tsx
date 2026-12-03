@@ -11,7 +11,7 @@ import { easeForge, forgeActs, forgeBlend } from "./forge";
 import { BODY, GOLD_F0, GOLD_RAMP, GOLD_LOOK, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
 import { getWordmarkMask } from "./wordmarkMask";
 import { MAX_GATES, MAX_RUNGS, surface } from "./surface";
-import { mid } from "./middle";
+import { mid, midAt } from "./middle";
 
 /** the middle's screen slab, in its own scale: half width and half height */
 export const SCREEN = { halfW: 0.84, halfH: 0.53, x: 1.08, z: 0.55 } as const;
@@ -78,7 +78,17 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
   const on = gp > 0.002 ? 1 : 0;
   u.uForm.value.set(s.forms[0] * on, s.forms[1] * on, s.forms[2] * on, s.forms[3]);
   const y = camera.position.y + 0.3;
-  u.uFormC.value.set(0.95 * gp, y, 0.45 * gp, 1.1 * (0.22 + 0.78 * gp));
+  // beat one: the form grows out of the column and stays joined (0.08).
+  // beat two: further scrolling frees it into open space (join to a hard min,
+  // and the center is pushed far enough that a gap reads, for any active
+  // product field)
+  const det = midAt(rite.altitude).detach;
+  u.uFormC.value.set(
+    (0.95 + 0.75 * det) * gp,
+    y,
+    (0.45 + 0.4 * det) * gp,
+    1.1 * (0.22 + 0.78 * gp),
+  );
   // a slow turn that shows each product in the round, never edge on
   u.uFormSpin.value.set(-0.3 + 0.5 * Math.sin(rite.t * 0.42) + rite.px * 0.35, 0.16);
   let S = 0.78 * (0.3 + 0.7 * gi);
@@ -136,6 +146,11 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
     S = 0.85 * (0.12 + 0.88 * pi);
     u.uPanelC.value.set(0, fy + 0.18, 0.55 + 0.4 * pi, S);
   }
+  // the climb animates the join from the attached 0.08 down to a hard
+  // min; the summit playground keeps the wider liquid join
+  const join = forgeOn ? 0.22 : gp > 0.002 ? 0.08 * (1 - det) : 0.22;
+  u.uFormJoin.value = join;
+  u.uFormMask.value = forgeOn ? 0.05 : gp > 0.002 ? Math.max(join, 0.05) : 0.05;
   // which interface element the Forge's slider emphasises: button pressed,
   // card rippled, or field with its caret
   const forgePick = forgeOn ? rite.forgeUi : -1;
@@ -278,6 +293,8 @@ const FRAG = /* glsl */ `
   uniform vec2 uSkin;         // the birth skin: fbm swell, ridged crumple
   uniform vec4 uForm;         // Act 4 and 5 forms: sneaker, bottle, ring, interface panel
   uniform vec4 uFormC;        // product center xyz, product scale
+  uniform float uFormJoin;    // smin radius of the product into the column; 0 is a hard min
+  uniform float uFormMask;    // how far the form's own color covers the join
   uniform vec4 uPanelC;       // panel center xyz, panel scale
   uniform vec2 uFormSpin;     // product yaw, product pitch
   uniform vec2 uPtr;          // the cursor on the panel, panel-local
@@ -737,10 +754,10 @@ const FRAG = /* glsl */ `
     float S = uFormC.w;
     vec3 q = (p - uFormC.xyz) / S;
     float bound = length(q) - 0.95;
-    // the cheap bound is only safe beyond the union's blend radius (0.22);
+    // the cheap bound is only safe beyond the union's blend radius;
     // nearer, the smooth union with the column would draw a seam along the
     // bounding sphere, the thin dark arc across the column and the product
-    if (bound * S > 0.28) return bound * S;
+    if (bound * S > uFormJoin + 0.06) return bound * S;
     float cy = cos(uFormSpin.x), sy = sin(uFormSpin.x);
     q.xz = mat2(cy, -sy, sy, cy) * q.xz;
     float cp = cos(uFormSpin.y), sp = sin(uFormSpin.y);
@@ -827,8 +844,12 @@ const FRAG = /* glsl */ `
     // Act 7 and the Forge: the seed at the summit, and the terrain relief
     if (uApproach.z > 0.001 && p.y > uApproach.y - 3.5) d = smin(d, fSeed(p), 0.3);
     if (uTerrain.x > 0.001) d = smin(d, fTerrain(p), 0.12);
-    // the products and the panel grow out of the column as one liquid
-    if (uForm.x + uForm.y + uForm.z > 0.001) d = smin(d, fProducts(p), 0.22);
+    // the products grow out of the column; a live join (or a hard min once
+    // the form stands clear) so beat two has no merged look
+    if (uForm.x + uForm.y + uForm.z > 0.001){
+      float fp = fProducts(p);
+      d = uFormJoin > 0.001 ? smin(d, fp, uFormJoin) : min(d, fp);
+    }
     if (uForm.w > 0.001) d = smin(d, fUI(p), 0.16);
     // the beating thread the birth gathers onto (a plain union: it is a hair)
     if (uThread.x > 0.001) d = min(d, fThread(p));
@@ -1005,7 +1026,13 @@ const FRAG = /* glsl */ `
     if (uGather > 0.001 && uShatter < 0.999) isB = smoothstep(0.04, 0.0, fBirth(p));
     // the carved forms of Acts 4 and 5 take the same polished metal
     float isF = 0.0;
-    if (uForm.x + uForm.y + uForm.z + uForm.w > 0.001) isF = smoothstep(0.05, 0.0, fForms(p));
+    if (uForm.x + uForm.y + uForm.z > 0.001){
+      // uFormMask covers the liquid join on the climb (so leather is not
+      // left as a gold fillet) and the whole detached form once the join is 0;
+      // the summit playground keeps the 0.05 mask
+      isF = smoothstep(uFormMask, 0.0, fProducts(p));
+    }
+    if (uForm.w > 0.001) isF = max(isF, smoothstep(0.05, 0.0, fUI(p)));
     if (uTerrain.x > 0.001) isF = max(isF, smoothstep(0.05, 0.0, fTerrain(p)));
     float isM = max(isB, isF);
     float onlyB = isB / max(isM, 1e-4);
@@ -1260,6 +1287,8 @@ export function IchorSurface() {
           uSkin: { value: new THREE.Vector2(0.16, 0.12) },
           uForm: { value: new THREE.Vector4() },
           uFormC: { value: new THREE.Vector4(0, 0, 0, 1) },
+          uFormJoin: { value: 0.22 },
+          uFormMask: { value: 0.05 },
           uPanelC: { value: new THREE.Vector4(0, 0, 0, 1) },
           uFormSpin: { value: new THREE.Vector2() },
           uPtr: { value: new THREE.Vector2() },

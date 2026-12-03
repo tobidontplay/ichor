@@ -17,6 +17,8 @@ import { clamp, rite, smooth } from "../rite";
 export const MID = {
   shoe: [0.07, 0.19] as const,
   color: [0.2, 0.31] as const,
+  /** beat two: the grown form leaves the column and stands clear in open space */
+  detach: [0.22, 0.255] as const,
   shoeOut: [0.33, 0.37] as const,
   mess: [0.37, 0.41] as const,
   swallow: [0.435, 0.485] as const,
@@ -27,8 +29,10 @@ export const MID = {
   screenOut: [0.8, 0.86] as const,
 } as const;
 
-/** the shaft dwells softly at each beat so it registers at any scroll speed */
-export const MID_DWELLS: readonly number[] = [0.14, 0.255, 0.42, 0.49, 0.585, 0.63, 0.71];
+/** the shaft dwells softly at each beat so it registers at any scroll speed.
+ *  The first hold is in the leather walk (color 0.2-0.31) so a leather variant
+ *  is visible at the product moment; 0.14 sat before any tint. */
+export const MID_DWELLS: readonly number[] = [0.22, 0.255, 0.42, 0.49, 0.585, 0.63, 0.71];
 
 const on = (w: readonly [number, number], a: number) => smooth(w[0], w[1], a);
 
@@ -86,6 +90,8 @@ export function midAt(a: number) {
     shoe,
     /** the product page grows a little behind the shoe */
     card: smooth(0.1, 0.2, a) * (1 - on(MID.shoeOut, a)) * k,
+    /** 0 while the form is joined to the column, 1 once it stands clear */
+    detach: on(MID.detach, a) * k,
     colorAuto,
     mess: mess * (1 - smooth(0.0, 1.0, swallow)),
     swallow,
