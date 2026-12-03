@@ -3,3 +3,5 @@
 |---|------|-------|------|------|
 | 0001 | 2026-09-25 | Cursor | Ariadne fleet onboarding audit | [entry](./entries/0001-2026-09-25-fleet-onboarding.md) |
 | 0002 | 2026-10-01 | Cursor | Deep analysis and teaching kit | [entry](./entries/0002-2026-10-01-deep-analysis-kit.md) |
+| 0003 | 2026-12-03 | Codex | Apotheosis integration and product-vein implementation | [entry](./entries/0003-2026-12-03-apotheosis-integration.md) |
+| 0004 | 2026-12-03 | Codex | Cinematic summit and commerce plan | [entry](./entries/0004-2026-12-03-cinematic-summit-commerce.md) |

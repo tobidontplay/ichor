@@ -78,7 +78,13 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
   const on = gp > 0.002 ? 1 : 0;
   u.uForm.value.set(s.forms[0] * on, s.forms[1] * on, s.forms[2] * on, s.forms[3]);
   const y = camera.position.y + 0.3;
-  u.uFormC.value.set(0.95 * gp, y, 0.45 * gp, 1.1 * (0.22 + 0.78 * gp));
+  const direction = s.productIndex === 1 ? -1 : 1;
+  const separation = ease(Math.min(1, Math.max(0, s.productDetach)));
+  const x = (0.95 + direction * 0.75 * separation) * gp;
+  const z = (0.45 + 0.32 * separation) * gp;
+  u.uFormC.value.set(x, y, z, 1.1 * (0.22 + 0.78 * gp));
+  u.uFormJoin.value = on > 0 ? (1 - smooth01(0.28, 0.62, separation)) * 0.22 : 0;
+  u.uFormMask.value = Math.max(0.05, 0.6 * u.uFormJoin.value);
   // a slow turn that shows each product in the round, never edge on
   u.uFormSpin.value.set(-0.3 + 0.5 * Math.sin(rite.t * 0.42) + rite.px * 0.35, 0.16);
   let S = 0.78 * (0.3 + 0.7 * gi);
@@ -129,6 +135,8 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
     );
     const fy = FORGE_Y + 0.25;
     u.uFormC.value.set(0, fy, 0.95 * act, 1.3 * (0.15 + 0.85 * act));
+    u.uFormJoin.value = 0.22;
+    u.uFormMask.value = 0.05;
     u.uFormSpin.value.set(rite.t * 0.25, 0.12);
     const pi = b.pI * collapse;
     // the Forge keeps its carved interface plate
@@ -278,6 +286,8 @@ const FRAG = /* glsl */ `
   uniform vec2 uSkin;         // the birth skin: fbm swell, ridged crumple
   uniform vec4 uForm;         // Act 4 and 5 forms: sneaker, bottle, ring, interface panel
   uniform vec4 uFormC;        // product center xyz, product scale
+  uniform float uFormJoin;     // liquid neck radius while a product leaves the column
+  uniform float uFormMask;     // tint mask width for the joined neck
   uniform vec4 uPanelC;       // panel center xyz, panel scale
   uniform vec2 uFormSpin;     // product yaw, product pitch
   uniform vec2 uPtr;          // the cursor on the panel, panel-local
@@ -740,7 +750,7 @@ const FRAG = /* glsl */ `
     // the cheap bound is only safe beyond the union's blend radius (0.22);
     // nearer, the smooth union with the column would draw a seam along the
     // bounding sphere, the thin dark arc across the column and the product
-    if (bound * S > 0.28) return bound * S;
+    if (bound * S > uFormJoin + 0.06) return bound * S;
     float cy = cos(uFormSpin.x), sy = sin(uFormSpin.x);
     q.xz = mat2(cy, -sy, sy, cy) * q.xz;
     float cp = cos(uFormSpin.y), sp = sin(uFormSpin.y);
@@ -828,7 +838,10 @@ const FRAG = /* glsl */ `
     if (uApproach.z > 0.001 && p.y > uApproach.y - 3.5) d = smin(d, fSeed(p), 0.3);
     if (uTerrain.x > 0.001) d = smin(d, fTerrain(p), 0.12);
     // the products and the panel grow out of the column as one liquid
-    if (uForm.x + uForm.y + uForm.z > 0.001) d = smin(d, fProducts(p), 0.22);
+    if (uForm.x + uForm.y + uForm.z > 0.001) {
+      float k = max(0.001, uFormJoin);
+      d = uFormJoin > 0.001 ? smin(d, fProducts(p), k) : min(d, fProducts(p));
+    }
     if (uForm.w > 0.001) d = smin(d, fUI(p), 0.16);
     // the beating thread the birth gathers onto (a plain union: it is a hair)
     if (uThread.x > 0.001) d = min(d, fThread(p));
@@ -1005,7 +1018,7 @@ const FRAG = /* glsl */ `
     if (uGather > 0.001 && uShatter < 0.999) isB = smoothstep(0.04, 0.0, fBirth(p));
     // the carved forms of Acts 4 and 5 take the same polished metal
     float isF = 0.0;
-    if (uForm.x + uForm.y + uForm.z + uForm.w > 0.001) isF = smoothstep(0.05, 0.0, fForms(p));
+    if (uForm.x + uForm.y + uForm.z + uForm.w > 0.001) isF = smoothstep(uFormMask, 0.0, fForms(p));
     if (uTerrain.x > 0.001) isF = max(isF, smoothstep(0.05, 0.0, fTerrain(p)));
     float isM = max(isB, isF);
     float onlyB = isB / max(isM, 1e-4);
@@ -1260,6 +1273,8 @@ export function IchorSurface() {
           uSkin: { value: new THREE.Vector2(0.16, 0.12) },
           uForm: { value: new THREE.Vector4() },
           uFormC: { value: new THREE.Vector4(0, 0, 0, 1) },
+          uFormJoin: { value: 0.22 },
+          uFormMask: { value: 0.05 },
           uPanelC: { value: new THREE.Vector4(0, 0, 0, 1) },
           uFormSpin: { value: new THREE.Vector2() },
           uPtr: { value: new THREE.Vector2() },

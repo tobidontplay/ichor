@@ -2,8 +2,7 @@
 // surface/middle.ts for the beats and their altitudes). Everything here is
 // written straight to the DOM from one frame loop, so it tracks the body.
 //
-//  - the product page beside the shoe: Color, Gold / Brown / Black (the
-//    visitor can pick; the shoe follows on the same law)
+//  - the product description near the shoe, in the instrument voice
 //  - the messy sheet waiting where the screen will grow, then swallowed
 //  - the clean screen poured out of the column's flank, its left edge inside
 //    the body, a real little orders app
@@ -24,7 +23,6 @@ const H = 353;
 const ROWS = 14; // the data the wall brings
 const ROOM = 6; // the rows the screen has room for
 const GOLD: [number, number, number] = [214, 165, 70];
-const SWATCH = ["#d6a546", "#6b3a1c", "#141312"];
 
 const hexRgb = (h: string): [number, number, number] => [
   parseInt(h.slice(1, 3), 16),
@@ -49,7 +47,6 @@ const FILL = ["Sample customer", "Dress shoe", "2"];
 export function Middle() {
   const root = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const swatches = useRef<(HTMLButtonElement | null)[]>([]);
   const mess = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const scaler = useRef<HTMLDivElement>(null);
@@ -89,21 +86,22 @@ export function Middle() {
       const m = midAt(rite.altitude);
       const any = Math.max(m.card, m.mess, m.screen, m.after, m.wallHit * (1 - m.out));
       if (root.current) root.current.style.display = any > 0.002 ? "block" : "none";
+      // the shoe's instrument lines do not occupy the ladder column, so they
+      // do not hide the rung labels; the wall card and the quiet after still do
       revealPresence.v = Math.max(m.card, m.wallHit * (1 - m.work), m.after);
       if (any <= 0.002) return;
 
-      // ---- the product page -------------------------------------------
+      // ---- the product sequence, in the left instrument column ----------
       if (card.current) {
         card.current.style.opacity = String(m.card);
-        card.current.style.transform = `translateY(${(1 - m.card) * 10}px)`;
-        card.current.style.pointerEvents = m.card > 0.5 ? "auto" : "none";
-        const at = Math.round(clamp(mid.leather, 0, 2));
-        swatches.current.forEach((b, i) => {
-          if (!b) return;
-          b.setAttribute("aria-pressed", String(i === at));
-          b.style.borderColor = i === at ? "rgba(140,230,255,0.9)" : "rgba(255,255,255,0.14)";
-          b.style.color = i === at ? "#fff" : "rgba(255,255,255,0.6)";
-        });
+        card.current.style.transform = `translateY(calc(-50% + ${(1 - m.card) * 10}px))`;
+        const product = M.products[m.productIndex] ?? M.products[0];
+        const lead = card.current.querySelector<HTMLElement>("[data-product-lead]");
+        const connector = card.current.querySelector<HTMLElement>("[data-product-connector]");
+        const name = card.current.querySelector<HTMLElement>("[data-product-name]");
+        if (lead) lead.textContent = product.lead;
+        if (connector) connector.textContent = product.connector;
+        if (name) name.textContent = product.name;
       }
 
       // ---- the rect the slab occupies ----------------------------------
@@ -257,43 +255,15 @@ export function Middle() {
       className="pointer-events-none fixed inset-0 z-[12] select-none"
       style={{ display: "none" }}
     >
-      {/* the product page beside the shoe */}
+      {/* the product sequence, in the left column below the ladder's copy */}
       <div
         ref={card}
-        className="absolute rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md"
-        style={{ left: inset, top: "50%", marginTop: -110, width: 248, opacity: 0, ...sans }}
+        className="pointer-events-none absolute text-instrument"
+        style={{ left: inset, top: "50%", maxWidth: 280, opacity: 0, ...mono }}
       >
-        <div className="text-instrument" style={mono}>
-          {M.product.tag}
-        </div>
-        <div className="mt-3 text-[22px] font-medium text-white/95">{M.product.name}</div>
-        <div className="mt-1 text-[12px] text-white/55">{M.product.line}</div>
-        {M.product.price && <div className="mt-3 text-[15px] text-white/90">{M.product.price}</div>}
-        <div className="mt-5 text-[11px] uppercase tracking-[0.14em] text-white/50">
-          {M.product.colorLabel}
-        </div>
-        <div className="mt-2 flex gap-2" role="group" aria-label={M.product.colorLabel}>
-          {M.product.colors.map((c, i) => (
-            <button
-              key={c}
-              ref={(el) => {
-                swatches.current[i] = el;
-              }}
-              type="button"
-              onClick={() => {
-                mid.pick = i as 0 | 1 | 2;
-              }}
-              className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] transition-colors"
-              style={{ borderColor: "rgba(255,255,255,0.14)" }}
-            >
-              <span
-                className="h-3 w-3 rounded-full border border-white/25"
-                style={{ background: SWATCH[i] }}
-              />
-              {c}
-            </button>
-          ))}
-        </div>
+        <div data-product-lead />
+        <div data-product-connector className="mt-2 text-white/60" />
+        <div data-product-name className="mt-2 text-[22px] text-white/95" />
       </div>
 
       {/* the mess that waits where the screen will grow: a generic sheet */}

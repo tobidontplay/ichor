@@ -6,6 +6,8 @@ a senior-signal moment. One row per idea. Keep it raw. You will mine this later.
 | 2026-09-25 | [0001](../ai-log/entries/0001-2026-09-25-fleet-onboarding.md) | teaching | auditing an entire GitHub fleet with an AI agent | A fleet looks documented until you ask every repo how to run it, and most of them cannot answer. |
 | 2026-10-01 | [0002](../ai-log/entries/0002-2026-10-01-deep-analysis-kit.md) | teaching | the scroll loop lives outside the canvas | The canvas stops drawing on purpose, so the thing that listens to the wheel cannot live inside it. |
 | 2026-10-01 | [0002](../ai-log/entries/0002-2026-10-01-deep-analysis-kit.md) | decision | implemented is not verified | The spec says the rite is done and the verification table has zero rows. Those are different sentences. |
+| 2026-12-03 | [0003](../ai-log/entries/0003-2026-12-03-apotheosis-integration.md) | teaching | a product can grow out of the vein instead of appearing beside it | The scroll scalar can drive form separation, connector neck, and color together so the shoe, bottle, and ring feel like one material becoming many products. |
+| 2026-12-03 | [0004](../ai-log/entries/0004-2026-12-03-cinematic-summit-commerce.md) | decision | a checkout can be part of the story without becoming a fake dashboard | The summit earns attention like a film, then hands the visitor to an honest payment provider instead of pretending a form submission was a sale. |
 ## How the AI should fill this
 - **Type** options: bug, refactor, plan, decision, mistake, win, teaching.
 - **Idea**: the raw thing that happened.

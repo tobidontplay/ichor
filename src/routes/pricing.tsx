@@ -72,7 +72,7 @@ function Pricing() {
   return (
     <CommercialShell
       title="THREE PATHS"
-      lede="The organism is the same for everyone: one shaft, one material, one brief. The paths differ in how much of it becomes yours."
+      lede="The organism is the same for everyone: one shaft, one material. The paths differ in how much of it becomes yours."
     >
       <div className="grid gap-5 lg:grid-cols-3">
         {TIERS.map((t, i) => (
@@ -120,9 +120,8 @@ function Pricing() {
       </div>
 
       <p className="mt-12 max-w-2xl text-[11px] leading-relaxed tracking-[0.18em] text-instrument/60">
-        Every path begins the same way: inside the story, at the Forge, with the brief. Name the
-        domain, name the result, name the channel. The rest is built around what you make
-        undeniable.
+        Every path begins the same way: inside the story, at the summit, where one material becomes
+        a product, an interface, or a place.
       </p>
     </CommercialShell>
   );

@@ -9,8 +9,7 @@ import { clamp, FORGE_Y, rite, smooth, THRESHOLDS } from "../rite";
 import { resetSwells, surface } from "./surface";
 import { beatPhase, boot as bootClock, heartbeat } from "./boot";
 import { TIMING } from "../core/tokens";
-import { leatherTint, mid, midAt } from "./middle";
-
+import { mid, midAt, productTint } from "./middle";
 
 /** world y of the choice discs, where the seal flare swells the column */
 const CHOICE_Y = 0.9;
@@ -70,29 +69,30 @@ export function driveBody() {
   // the screen grow out of it, at the crane's own level
   const ascent = !boot && rite.phase !== "choice";
   const m = midAt(rite.altitude);
-  const formOn = Math.max(m.shoe, m.screen);
+  const formOn = Math.max(m.productPresence, m.screen);
   if (ascent && formOn > 0) {
     const sw = s.swells[0];
     sw.y = altitudeToY(rite.altitude) + 0.3;
-    sw.amount = formOn * 0.3 + m.wallLoud * 0.25;
+    sw.amount = formOn * 0.3 * (1 - smooth(0, 0.6, m.productDetach)) + m.wallLoud * 0.25;
     sw.width = 1.4;
   }
 
-  // The new path: one dress shoe, then the screen slab. The old charms
-  // (bottle, ring) and the carved interface plate stay for the Forge
-  // playground only
-  s.forms[0] = 1;
-  s.forms[1] = 0;
-  s.forms[2] = 0;
-  s.productGrow = ascent ? m.shoe : 0;
+  // The climb uses one active product at a time. The product cycle is
+  // one-hot so the shader never distance-blends a shoe into a bottle.
+  s.forms[0] = m.productIndex === 0 ? 1 : 0;
+  s.forms[1] = m.productIndex === 1 ? 1 : 0;
+  s.forms[2] = m.productIndex === 2 ? 1 : 0;
+  s.productGrow = ascent ? m.productPresence : 0;
+  s.productDetach = ascent ? m.productDetach : 0;
+  s.productIndex = m.productIndex;
   s.panelGrow = ascent ? m.screen : 0;
   s.forms[3] = s.panelGrow > 0.002 ? 1 : 0;
   s.screenMode = 1;
   s.wall = ascent ? m.wallLoud + mid.nudge * 0.5 * m.wallFlow : 0;
   // color: the shoe leaves gold for leather; the screen leaves gold for the
   // brand at the wall, on the same law
-  if (ascent && m.shoe > 0.001) {
-    s.formTint = leatherTint(mid.leather);
+  if (ascent && m.productPresence > 0.001) {
+    s.formTint = productTint(m.productIndex, m.productColor);
   } else if (ascent && m.screen > 0.001) {
     const b = mid.brandLin;
     s.formTint = [b[0], b[1], b[2], m.wallFlow * 0.85];
@@ -115,7 +115,8 @@ export function driveBody() {
     const k = rite.reduced ? TIMING.reducedScale : 1;
     const end = TIMING.intro.end * k;
     const pre = rite.phase === "coalesce" ? smooth(end - 1.1 * k, end, bootClock.clock) : 1;
-    const ease = rite.phase === "choice" ? 1 - smooth(0.3, 0.85, smooth(0, 1, rite.choiceReveal)) : 1;
+    const ease =
+      rite.phase === "choice" ? 1 - smooth(0.3, 0.85, smooth(0, 1, rite.choiceReveal)) : 1;
     const amt = 0.2 * pre * ease;
     if (amt > 0.001) {
       const sw = s.swells[2];

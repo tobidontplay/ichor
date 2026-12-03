@@ -168,9 +168,7 @@ export function ThresholdStack() {
 
   return (
     <div ref={root} className="fixed inset-0 z-[50]" style={{ opacity: 0, visibility: "hidden" }}>
-      {ENGINES.map((e, i) =>
-        e.onPath ? <EngineThreshold key={e.id} engine={e} i={i} /> : null,
-      )}
+      {ENGINES.map((e, i) => (e.onPath ? <EngineThreshold key={e.id} engine={e} i={i} /> : null))}
     </div>
   );
 }

@@ -113,9 +113,11 @@ export function Director() {
         // the scroll that finished the gathering carries straight into the
         // reach: what is left of its glide speeds the lenses outward
         birth.vel *= Math.exp(-TIMING.boot.friction * tl);
-        // (a little gentler than before, so the buds grow out of the collar
-        // the column gathered at the end of the intro rather than popping)
-        rite.choiceReveal = expo(rite.choiceReveal, 1, 0.95 + birth.vel * 0.6, tl);
+        // (still gentle enough that the buds grow out of the collar the column
+        // gathered at the end of the intro rather than popping, but quick:
+        // measured from the first visible lens to 90% of its reach, the grow
+        // is about 0.5 s at rest, it was about 0.7 s at 0.95)
+        rite.choiceReveal = expo(rite.choiceReveal, 1, 1.3 + birth.vel * 0.6, tl);
         if (rite.path) {
           // on the capped physics clock: a slow frame (a shader warming up at
           // the hand-off) must not shrink a lens by a visible step
@@ -234,7 +236,7 @@ export function Director() {
     // the middle: the camera holds close while the shoe and the screen are
     // out of the body, and leans in a little more at the wall
     const ms = midAt(rite.altitude);
-    const reveal = boot ? 0 : Math.max(ms.shoe, ms.mess, ms.screen);
+    const reveal = boot ? 0 : Math.max(ms.productPresence, ms.mess, ms.screen);
     const revealPush = reveal * 1.4 + (boot ? 0 : ms.wallLoud * 0.35);
     const revealLook = reveal;
     const ascentZ = Math.max(
@@ -250,7 +252,8 @@ export function Director() {
     // Acts 0 to 2 hold the camera still: no pointer parallax during the birth
     // the screen grows out to the right of the column: the crane slides over
     // a little so the whole screen (and the wall's knock) stays in frame
-    const targetX = rite.px * 0.34 * (1 - bm) + (boot ? 0 : ms.screen * 0.55);
+    const targetX =
+      rite.px * 0.34 * (1 - bm) + (boot ? 0 : ms.productPresence * 0.2 + ms.screen * 0.55);
 
     const [cy, cvy] = spring(camera.position.y, camVel.current.y, targetY, 55, 12, phys);
     const [cz, cvz] = spring(camera.position.z, camVel.current.z, targetZ, 26, 9, phys);
@@ -270,7 +273,7 @@ export function Director() {
     const ascentLookY =
       camera.position.y + 1.6 + rite.spiral * 1.2 + rite.offering * 1.4 - revealLook * 1.3;
     const look = new THREE.Vector3(
-      rite.px * 0.25 + (boot ? 0 : ms.screen * 0.55),
+      rite.px * 0.25 + (boot ? 0 : ms.productPresence * 0.2 + ms.screen * 0.55),
       lerp(ascentLookY, BOOT_CAMERA.lookAt[1], bm),
       0,
     );

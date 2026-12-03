@@ -118,10 +118,16 @@ export function goldAt(temp: number): [number, number, number] {
 /** Type: one face, one size for the instrument. */
 export const TYPE = {
   family: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
-  /** every HUD glyph and the void prompt */
-  hudPx: 9,
+  /** every HUD glyph and the void prompt: 9px was unreadable at 1080p, so the
+   *  size follows the window (13px at 1280 wide, about 14px at 1920, 17px cap) */
+  hudPx: "clamp(13px, 0.74vw, 17px)",
+  /** the sentences the rite speaks (the intro, the notes under the lenses,
+   *  the closing coda): larger than the instrument glyphs, about 18px at 1080p */
+  readPx: "clamp(16px, 0.94vw, 21px)",
   /** letter spacing of the instrument, in em */
   trackingEm: 0.28,
+  /** letter spacing of the sentences: a sentence cannot read at the glyph tracking */
+  readTrackingEm: 0.07,
   lineHeight: 1.6,
 } as const;
 
@@ -189,12 +195,16 @@ export const TIMING = {
    */
   intro: {
     start: 9.4,
-    lineStagger: 1.5,
-    lineDur: 0.9,
-    /** the act clock may run no faster than this while the lines read */
-    vmax: 1.5,
-    /** the choice begins */
-    end: 13.2,
+    /** was 1.5: each line gets a longer etch and the second waits for the first */
+    lineStagger: 2.2,
+    /** was 0.9 */
+    lineDur: 1.1,
+    /** the act clock may run no faster than this while the lines read (was
+     *  1.5: it is now real time, so no scroll can hurry the reading) */
+    vmax: 1.0,
+    /** the choice begins (was 13.2: the last line now holds fully etched
+     *  for about 4.3 s before the lenses reach out, it was 1.4 s) */
+    end: 17.0,
   },
 
   /**

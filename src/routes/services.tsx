@@ -74,8 +74,8 @@ function Services() {
 
       <div className="mt-12 flex flex-col items-start gap-4">
         <p className="max-w-xl text-[11px] leading-relaxed tracking-[0.18em] text-instrument/70">
-          Every engagement begins inside the story. You walk the shaft, pass the reveals, and play
-          with Ichor in the Forge before you submit the brief. Nothing is described to
+          Every engagement begins inside the story. You walk the shaft, pass the reveals, and watch
+          Ichor become a product, an interface, and a place at the summit. Nothing is described to
           you; it is built and shown.
         </p>
         <div className="flex flex-wrap gap-3">

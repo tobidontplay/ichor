@@ -82,6 +82,10 @@ export type SurfaceState = {
   forms: [number, number, number, number];
   /** how far the products have grown out of the column, 0..1 */
   productGrow: number;
+  /** how far the active product has pulled away from the column, 0..1 */
+  productDetach: number;
+  /** active product: 0 shoe, 1 bottle, 2 ring */
+  productIndex: number;
   /** how far the interface panel has grown out of the column, 0..1 */
   panelGrow: number;
   /** Act 2: the two lenses (founder, engineer) and their tether thickness */
@@ -130,6 +134,8 @@ export const surface: SurfaceState = {
   fade: 1,
   forms: [0, 0, 0, 0],
   productGrow: 0,
+  productDetach: 0,
+  productIndex: 0,
   panelGrow: 0,
   lobes: [lobe(), lobe()],
   tether: 0,

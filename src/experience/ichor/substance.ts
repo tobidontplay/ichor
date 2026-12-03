@@ -841,6 +841,15 @@ const FRAG_TAIL = /* glsl */ `
  *  whole column to near-white, so it stays well under unity. */
 export const ICHOR_ENV = 0.18;
 
+function shaderKey(source: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < source.length; i++) {
+    h ^= source.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
 export function createIchorMaterial(domain: IchorDomain, uniforms: IchorUniforms) {
   const material = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color("#8a5a1c"),
@@ -863,11 +872,8 @@ export function createIchorMaterial(domain: IchorDomain, uniforms: IchorUniforms
       .replace("#include <common>", `#include <common>\n${FRAG_SCOPE}`)
       .replace("#include <dithering_fragment>", `#include <dithering_fragment>\n${FRAG_TAIL}`);
   };
-  // bump this whenever the injected shader source changes: the program cache key
-  // is static per domain, so without a version bump HMR hands the material back
-  // the previously compiled program and the rebalanced shader never reaches the
-  // screen in a tab that stayed open across edits
-  material.customProgramCacheKey = () => `ichor-${domain}-v16`;
+  const sourceKey = shaderKey(`${SHAPE[domain]}${NORMAL[domain]}${FRAG_SCOPE}${FRAG_TAIL}`);
+  material.customProgramCacheKey = () => `ichor-${domain}-${sourceKey}`;
 
   return material;
 }
