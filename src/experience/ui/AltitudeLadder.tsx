@@ -36,14 +36,16 @@ export function AltitudeLadder() {
       root.current.style.opacity = hide ? "0" : "1";
       root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
     }
-    // a reveal card occupies the same left column: the rung labels and the
-    // readout give way while it reads (the tether line and marker stay)
-    const give = smooth(0.05, 0.6, revealPresence.v);
+    // a reveal card, and at the summit the Forge preset deck, occupy the same
+    // left column: the rung labels give way while they read (the tether line,
+    // marker and readout stay at the summit, where the deck ends above it)
+    const forge = rite.phase === "summit";
+    const give = forge ? 1 : smooth(0.05, 0.6, revealPresence.v);
     if (labels.current) {
       labels.current.style.opacity = `${1 - give}`;
       labels.current.style.pointerEvents = give > 0.5 ? "none" : "auto";
     }
-    if (readout.current) readout.current.style.opacity = `${1 - give}`;
+    if (readout.current) readout.current.style.opacity = `${forge ? 1 : 1 - give}`;
     if (marker.current) marker.current.style.top = `${(1 - alt) * 100}%`;
     if (pool.current) {
       pool.current.style.top = `${(1 - alt) * 100}%`;
