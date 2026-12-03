@@ -26,6 +26,7 @@ import { coalesceAt } from "./surface/act1";
 import { Middle } from "./ui/Middle";
 import { RevealStack } from "./ui/RevealStack";
 import { SummitCommerce } from "./ui/SummitCommerce";
+import { AltitudeLadder } from "./ui/AltitudeLadder";
 import { rite, selectPath, setPhase } from "./rite";
 import { boot } from "./surface/boot";
 import { enter, exitEngine, input, leaveEngine, seek } from "./engine";
@@ -221,6 +222,7 @@ export default function GoldenRite() {
         <Post />
       </Canvas>
       <Instrument />
+      <AltitudeLadder />
       <IchorMembrane />
       <ThresholdStack />
       <WarrantTrace />
