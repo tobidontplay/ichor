@@ -111,7 +111,9 @@ function MercuryVolume({ lens }: { lens: LensId }) {
   return (
     <group ref={group}>
       <mesh material={material} frustumCulled={false}>
-        <icosahedronGeometry args={[1, 96]} />
+        {/* The material supplies the fine surface detail; 96 subdivisions
+            created an unnecessarily large CPU/GPU mesh on engine entry. */}
+        <icosahedronGeometry args={[1, 12]} />
       </mesh>
       {droplets.map((d, i) => (
         <Droplet key={i} data={d} material={dropletMaterial} uniforms={uniforms} />

@@ -41,12 +41,13 @@ export function AltitudeLadder() {
       const hide =
         shaft.plunge > 0.01 ||
         shaft.lock >= 0 ||
-        activeBand === "engine-intro" ||
         activeBand === "engine-interior" ||
         bootish ||
         rite.phase === "offering" ||
         rite.phase === "summit";
       root.current.style.opacity = hide ? "0" : "1";
+      root.current.style.visibility = hide ? "hidden" : "visible";
+      root.current.style.pointerEvents = hide ? "none" : "auto";
       root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
     }
     const forge = rite.phase === "summit";

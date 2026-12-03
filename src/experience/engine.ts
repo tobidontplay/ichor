@@ -160,12 +160,21 @@ export function leaveEngine(dir: 1 | -1) {
 export function exitEngine() {
   if (shaft.lock >= 0) {
     shaft.plungeTarget = 0;
-    shaft.plungeVel = 0;
+    // Escape must behave like a reverse scroll, not leave the visitor waiting
+    // on a zero-velocity retract at low frame rates.
+    shaft.plungeVel = -2.4;
+    shaft.push = 0;
   }
 }
 
 /** One fixed substep of the input integrator. */
 function substep() {
+  // A phase transition must never leave the vertical axis trapped in an
+  // interior lock after reverse scrolling or a route-level remount.
+  if (shaft.lock >= 0 && rite.phase !== "ascent" && rite.phase !== "summit") {
+    release(-1);
+    return;
+  }
   if (shaft.lock >= 0) {
     shaft.plungeVel *= Math.pow(0.5, H * 7.5);
     const next = clamp01(shaft.plungeTarget + shaft.plungeVel * H);

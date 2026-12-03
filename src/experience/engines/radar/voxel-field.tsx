@@ -11,16 +11,16 @@ import { voxelVertexShader, voxelFragmentShader } from "./lib/voxel-shader";
 import { LENSES } from "./lib/lenses";
 import { useApotheosis } from "./lib/store";
 
-// Adaptive resolution: a quarter-million voxels on capable GPUs, gracefully
-// scaled down on weak/software renderers so the lattice always renders.
+// Adaptive resolution: keep the lattice expressive without asking high-DPR
+// laptops to shade a quarter-million columns through a full post stack.
 function resolveGrid(): number {
   if (typeof navigator === "undefined") return 500;
   const cores = navigator.hardwareConcurrency ?? 4;
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-  if (cores >= 12 && dpr <= 2) return 500; // 250,000
-  if (cores >= 8) return 420; // ~176,400
-  if (cores >= 4) return 340; // ~115,600
-  return 260; // ~67,600
+  if (cores >= 12 && dpr <= 1.25) return 420; // ~176,400
+  if (cores >= 8 && dpr <= 1.5) return 380; // ~144,400
+  if (cores >= 4) return 320; // ~102,400
+  return 240; // ~57,600
 }
 
 export const GRID = resolveGrid();

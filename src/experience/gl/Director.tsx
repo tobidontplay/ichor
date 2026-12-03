@@ -26,7 +26,7 @@ export function Director() {
   // and the summit never stall on a first-use compile
   useEffect(() => {
     let cancelled = false;
-    const id = window.setTimeout(() => {
+    const warm = () => {
       if (cancelled) return;
       const hidden: THREE.Object3D[] = [];
       scene.traverse((o) => {
@@ -40,10 +40,21 @@ export function Director() {
       // visibility can be undone at once; the programs finish in the background
       void gl.compileAsync(scene, camera).catch(() => undefined);
       restore();
-    }, 400);
+    };
+    // Let the first visible frame settle before compiling hidden engine and
+    // summit materials. Compiling immediately after mount caused a long main
+    // thread/GPU hitch on production laptops.
+    let cancelWarm: () => void;
+    if ("requestIdleCallback" in window) {
+      const idle = window.requestIdleCallback(warm, { timeout: 2200 });
+      cancelWarm = () => window.cancelIdleCallback(idle);
+    } else {
+      const timeout = globalThis.setTimeout(warm, 1200);
+      cancelWarm = () => globalThis.clearTimeout(timeout);
+    }
     return () => {
       cancelled = true;
-      window.clearTimeout(id);
+      cancelWarm();
     };
   }, [gl, scene, camera]);
 
