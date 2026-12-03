@@ -92,8 +92,11 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
     // project the full grown face to CSS pixels for the DOM screen that
     // rides on it (and for the mess that waits where it will grow)
     const P = { x: SCREEN.x, y, z: SCREEN.z };
-    const hw = SCREEN.halfW;
-    const hh = SCREEN.halfH;
+    // the DOM covers the whole face, including the wall's swell, with a hair
+    // of margin so no bare slab rim shows past it
+    const grow = (1 + 0.05 * s.wall) * 1.03;
+    const hw = SCREEN.halfW * grow;
+    const hh = SCREEN.halfH * grow;
     const fz = P.z + 0.05;
     _c.set(P.x - hw, P.y + hh, fz).project(camera);
     const x0 = (_c.x + 1) * 0.5 * window.innerWidth;
@@ -1086,7 +1089,12 @@ const FRAG = /* glsl */ `
       metal += vec3(0.11, 0.05, 0.012) * (0.35 + 0.65 * ndv);
       // the slab is a darker, deeper mirror than the sphere: saturated amber
       // shadow with hot orange glints, so the bright letters carry the face
-      metal *= mix(vec3(1.0), vec3(0.78, 0.6, 0.4), smoothstep(0.5, 1.0, uSlab) * onlyB);
+      metal *= mix(vec3(1.0), vec3(0.62, 0.46, 0.3), smoothstep(0.5, 1.0, uSlab) * onlyB);
+      // toward the previous build's molten mirror: deeper body between the
+      // glints, so the sphere and the slab read as dark polished melt with
+      // hot highlights rather than an even bright orange
+      float glint = smoothstep(0.35, 0.9, dot(metal, vec3(0.2126, 0.7152, 0.0722)));
+      metal *= mix(0.68, 1.05, glint) * onlyB + (1.0 - onlyB);
       // a faint molten core breathes through the thickest middle
       metal += uMolten * 0.05 * pow(ndv, 2.5) * (0.8 + 0.2 * sin(uTime * 1.1));
       // the thread's heartbeat carries into the mass it gathered into
