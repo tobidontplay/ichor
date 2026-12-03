@@ -8,3 +8,4 @@
 | 0004 | 2026-12-03 | Codex  | Cinematic summit and commerce plan                     | [entry](./entries/0004-2026-12-03-cinematic-summit-commerce.md) |
 | 0005 | 2026-12-03 | Codex  | Build cinematic summit and commerce handoff            | [entry](./entries/0005-2026-12-03-build-cinematic-commerce.md)  |
 | 0006 | 2026-12-03 | Codex  | Launch setup handoff                                   | [entry](./entries/0006-2026-12-03-launch-setup-handoff.md)      |
+| 0007 | 2026-12-03 | Codex  | Cinematic summit rebuild                               | [entry](./entries/0007-2026-12-03-cinematic-summit-rebuild.md)  |
