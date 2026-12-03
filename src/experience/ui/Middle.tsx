@@ -152,7 +152,8 @@ export function Middle() {
         const deadGap = 1 - smooth(0.56, 0.62, rite.altitude);
         const shown = m.screen * smooth(0, 0.25, m.clean) * interfaceBand * deadGap;
         screen.current.style.opacity = String(shown);
-        screen.current.style.visibility = rite.altitude >= 0.5 ? "hidden" : "visible";
+        screen.current.style.visibility = shown > 0.02 ? "visible" : "hidden";
+        screen.current.style.pointerEvents = shown > 0.5 ? "auto" : "none";
         screen.current.style.clipPath = `inset(-40px ${(1 - pour) * 100}% -40px 0 round 14px)`;
         // the wall: a hard knock as the limit is hit, then it settles
         if (!rite.reduced && m.wallHit > 0.05 && lastHit < 0.05) shake = 1;

@@ -117,8 +117,14 @@ export default function GoldenRite() {
           }
         } else if (dy < 0) {
           frameAcc = 0;
-          if (framing.zoom > 1.02) frameWheel(-Math.abs(dy));
-          else input(-Math.abs(dy) * 0.00042);
+          if (framing.zoom > 1.02) {
+            frameWheel(-Math.abs(dy));
+          } else {
+            // Once the view is fully pulled back, the next upward gesture
+            // must return to the shaft instead of getting trapped in the
+            // engine's local input handler.
+            leaveEngine(-1);
+          }
         } else {
           frameAcc = 0;
           frameWheel(dy);

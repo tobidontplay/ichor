@@ -39,8 +39,7 @@ export function AltitudeLadder() {
     // interior owns the screen
     if (root.current) {
       const hide =
-        shaft.plunge > 0.01 ||
-        shaft.lock >= 0 ||
+        rite.insideEngine === 1 ||
         activeBand === "engine-interior" ||
         bootish ||
         rite.phase === "offering" ||
