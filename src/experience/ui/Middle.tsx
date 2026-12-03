@@ -258,11 +258,12 @@ export function Middle() {
       className="pointer-events-none fixed inset-0 z-[12] select-none"
       style={{ display: "none" }}
     >
-      {/* the product sequence, in the left column below the ladder's copy */}
+      {/* The product copy has its own reading column. On desktop it clears the
+          engine rail; on mobile the rail is hidden, so the copy returns to the edge. */}
       <div
         ref={card}
-        className="pointer-events-none absolute text-instrument"
-        style={{ left: inset, top: "50%", maxWidth: 280, opacity: 0, ...mono }}
+        className="pointer-events-none absolute left-6 text-instrument lg:left-[clamp(260px,24vw,420px)]"
+        style={{ top: "50%", maxWidth: 280, opacity: 0, ...mono }}
       >
         <div data-product-lead />
         <div data-product-connector className="mt-2 text-white/60" />
