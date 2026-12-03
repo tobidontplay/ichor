@@ -1,7 +1,7 @@
 // The APOTHEOSIS letter mask carved into the Act 1 slab, restored from the
 // previous build (gl/wordmarkTexture.ts at baseline). One lazy canvas texture:
 // JetBrains Mono 700, tracked, each letter poured in from its top as its
-// reveal runs. The shader samples the alpha to carve the slab's gold.
+// reveal runs, behind a soft front. The shader samples the alpha to carve the slab's gold.
 import * as THREE from "three";
 import { STRINGS } from "../core/strings";
 
@@ -23,13 +23,26 @@ function paint(ctx: CanvasRenderingContext2D, reveal: readonly number[]) {
   CHARS.forEach((c, i) => {
     const w = adv[i]!;
     const r = reveal[i] ?? 0;
-    if (r > 0.001) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - 2, 0, w + 4, H * Math.min(1, r));
-      ctx.clip();
+    if (r >= 0.999) {
+      ctx.fillStyle = "#ffffff";
       ctx.fillText(c, x, H / 2 + 6);
-      ctx.restore();
+    } else if (r > 0.001) {
+      // the pour runs down the glyph itself (not the whole canvas height),
+      // behind a soft molten front, over a faint cut of the whole letter, so
+      // a letter caught mid-pour reads as a letter filling, never as a
+      // stray dot or a short bar on the slab
+      const m = ctx.measureText(c);
+      const cy = H / 2 + 6;
+      const top = cy - m.actualBoundingBoxAscent;
+      const gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      const F = gh * 0.28;
+      const front = top - F + (gh + 2 * F) * r;
+      const ghost = 0.16 * Math.min(1, r * 4);
+      const g = ctx.createLinearGradient(0, front - F, 0, front + F);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(1, `rgba(255,255,255,${ghost.toFixed(3)})`);
+      ctx.fillStyle = g;
+      ctx.fillText(c, x, cy);
     }
     x += w + TRACK;
   });

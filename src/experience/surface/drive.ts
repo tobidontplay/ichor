@@ -7,7 +7,8 @@ import { lensState, LENS } from "./choice";
 import { ascentPresence, rungNear } from "./rungs";
 import { clamp, FORGE_Y, rite, smooth, THRESHOLDS } from "../rite";
 import { resetSwells, surface } from "./surface";
-import { beatPhase, heartbeat } from "./boot";
+import { beatPhase, boot as bootClock, heartbeat } from "./boot";
+import { TIMING } from "../core/tokens";
 import { leatherTint, mid, midAt } from "./middle";
 
 
@@ -103,6 +104,24 @@ export function driveBody() {
       sw.y = altitudeToY(gate.at);
       sw.amount = rite.nearSeal * 0.45 + rite.membrane * 0.4;
       sw.width = 1.1;
+    }
+  }
+  // the hand-off into the choice: over the last beat of the intro the column
+  // gathers a soft collar of its own gold at the lens height, and the lenses
+  // then bud out of that collar as it eases back, so the column visibly
+  // prepares to reach instead of the lenses cutting in (the mass itself never
+  // reaches; this is the settled column)
+  if (rite.path === null && (rite.phase === "coalesce" || rite.phase === "choice")) {
+    const k = rite.reduced ? TIMING.reducedScale : 1;
+    const end = TIMING.intro.end * k;
+    const pre = rite.phase === "coalesce" ? smooth(end - 1.1 * k, end, bootClock.clock) : 1;
+    const ease = rite.phase === "choice" ? 1 - smooth(0.3, 0.85, smooth(0, 1, rite.choiceReveal)) : 1;
+    const amt = 0.2 * pre * ease;
+    if (amt > 0.001) {
+      const sw = s.swells[2];
+      sw.y = CHOICE_Y;
+      sw.amount = amt;
+      sw.width = 0.5;
     }
   }
   if (rite.choiceFlare > 0.01) {

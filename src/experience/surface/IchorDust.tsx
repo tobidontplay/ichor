@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { uni } from "../gl/uni";
 import { rite } from "../rite";
 import { GOLD_RAMP, SLAB } from "../core/tokens";
+import { surface } from "./surface";
 
 const COUNT = 2600;
 
@@ -56,6 +57,8 @@ export function IchorDust() {
           uTime: { value: 0 },
           uMerge: { value: 0 },
           uAlpha: { value: 0 },
+          uBeat: { value: 0 },
+          uBeatY: { value: 0 },
           uCenter: { value: new THREE.Vector3(0, SLAB.y, 0) },
           uSphereR: { value: SLAB.sphereRadius },
           uPx: { value: 1 },
@@ -65,7 +68,7 @@ export function IchorDust() {
         },
         vertexShader: /* glsl */ `
           attribute vec4 aSeed;
-          uniform float uTime, uMerge, uAlpha, uSphereR, uPx;
+          uniform float uTime, uMerge, uAlpha, uSphereR, uPx, uBeat, uBeatY;
           uniform vec3 uCenter;
           varying float vA;
           varying float vK;
@@ -89,7 +92,12 @@ export function IchorDust() {
             // ones land on the skin of the mass growing around it
             float R = uSphereR * (0.06 + 0.94 * uMerge);
             float ty = uCenter.y + clamp(y - uCenter.y, -1.5, 1.8) * (1.0 - 0.8 * uMerge);
-            vec3 onThread = vec3(0.0, ty, 0.0);
+            // the thread bends as it lives (the same bend as IchorSurface's
+            // threadSway), so a speck lands on the strand, not the bare axis
+            vec2 sw = vec2(0.045 * sin(ty * 1.25 - uTime * 0.85) + 0.02 * sin(ty * 2.9 + uTime * 1.4 + 1.3),
+                           0.03 * cos(ty * 0.95 + uTime * 0.7) + 0.012 * sin(ty * 2.3 - uTime * 1.1));
+            sw *= 1.0 - uMerge * exp(-pow((ty - uCenter.y) / 1.1, 2.0));
+            vec3 onThread = vec3(sw.x, ty, sw.y);
             vec3 onSkin = uCenter + normalize(p - uCenter + vec3(1e-4)) * R * 0.98;
             vec3 target = mix(onThread, onSkin, smoothstep(0.35, 0.9, uMerge));
             p = mix(p, target, pow(e, 0.85));
@@ -100,6 +108,10 @@ export function IchorDust() {
             // faint while drifting, brighter while called, gone at the skin
             float tw = 0.65 + 0.35 * sin(uTime * (0.8 + aSeed.w) + aSeed.w * 40.0);
             vA = uAlpha * tw * (0.22 + 0.5 * aSeed.y + 1.6 * e) * (1.0 - smoothstep(0.82, 1.0, k));
+            // the specks stuck on the strand flare as the beat's pulse runs
+            // past them, so they read as held by the living thread
+            float stuck = e * (1.0 - smoothstep(0.35, 0.9, uMerge));
+            vA *= 1.0 + 1.6 * uBeat * stuck * exp(-pow((ty - uBeatY) / 0.35, 2.0));
             vK = e;
           }
         `,
@@ -134,6 +146,9 @@ export function IchorDust() {
     u.uTime.value = rite.t;
     u.uMerge.value = rite.gather;
     u.uAlpha.value = rite.dust;
+    // the travelling pulse on the thread (same placement as fThread's bead)
+    u.uBeat.value = surface.beat;
+    u.uBeatY.value = -0.85 + surface.beatPhase * 4.4;
     u.uPx.value = size.height / 800;
     if (pts.current) pts.current.visible = rite.dust > 0.001 && rite.gather < 0.999;
   });

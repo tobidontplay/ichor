@@ -72,7 +72,9 @@ export function Instrument() {
         const kids = Array.from(intro.current.children) as HTMLElement[];
         kids.forEach((el, i) => {
           const local = clamp((c - (I.start + i * I.lineStagger) * k) / (I.lineDur * k));
-          el.style.clipPath = `inset(0 ${(1 - local) * 100}% 0 0)`;
+          // the line etches outward from the column it comes out of (its
+          // right end, beside the body, first), not in from the far side
+          el.style.clipPath = `inset(0 0 0 ${(1 - local) * 100}%)`;
           el.style.opacity = String(local * leave);
         });
       }
@@ -214,10 +216,12 @@ export function Instrument() {
       <div
         ref={intro}
         className="absolute space-y-2 text-right"
-        style={{ right: "calc(50% + 120px)", top: "50%", transform: "translateY(-50%)", maxWidth: "30vw" }}
+        style={{ right: "calc(50% + 17vh)", top: "50%", transform: "translateY(-50%)", maxWidth: "30vw" }}
       >
+        {/* the gap scales with the column (it is sized by the viewport
+            height), so the lines clear the body's swell at any window */}
         {STRINGS.intro.map((l) => (
-          <div key={l} className="text-instrument" style={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}>
+          <div key={l} className="text-instrument" style={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}>
             {l}
           </div>
         ))}

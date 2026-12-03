@@ -596,6 +596,18 @@ const FRAG = /* glsl */ `
     return d;
   }
 
+  // The thread's living bend (shared with the dust that sticks to it, see
+  // IchorDust.tsx): two slow waves of give along its length, so the seed
+  // reads as a strand hanging in a current rather than a rigid pole. It
+  // stays centred where the mass gathers on it, and straightens as the
+  // column condenses around it.
+  vec2 threadSway(float y, float t, float mass, float birth){
+    vec2 s = vec2(0.045 * sin(y * 1.25 - t * 0.85) + 0.02 * sin(y * 2.9 + t * 1.4 + 1.3),
+                  0.03 * cos(y * 0.95 + t * 0.7) + 0.012 * sin(y * 2.3 - t * 1.1));
+    float hold = 1.0 - mass * exp(-pow((y - ${SLAB.y.toFixed(2)}) / 1.1, 2.0));
+    return s * hold * (1.0 - birth);
+  }
+
   // ---- Acts 0 and 1: the beating thread ---------------------------------------
   // One thin strand of the same gold on the axis, alive before any input: it
   // sways a little, swells and glows on the heartbeat, and a pulse runs up it
@@ -609,7 +621,10 @@ const FRAG = /* glsl */ `
     float bead = exp(-pow((y - yb) / 0.2, 2.0)) * (1.0 - smoothstep(0.75, 1.0, uThread.z));
     float r = (0.0065 * (1.0 + 0.6 * uThread.y) + 0.009 * bead * (0.4 + 0.6 * uThread.y))
             * (1.0 + 1.4 * uGather) * span * uThread.x;
-    vec2 sway = vec2(0.016 * sin(y * 1.35 - uTime * 0.9), 0.01 * cos(y * 0.9 + uTime * 0.7));
+    // a liquid strand, not a drawn rod: its girth runs uneven along its
+    // length and slides upward with the flow
+    r *= 0.8 + 0.4 * (0.5 + 0.5 * sin(y * 6.0 - uTime * 1.7));
+    vec2 sway = threadSway(y, uTime, uGather * (1.0 - uShatter), uBirth);
     // past the taper the strand is simply not there (a bare axis would still
     // catch the hit threshold as a hairline)
     return length(p.xz - sway) - r + 0.03 * (1.0 - span);
