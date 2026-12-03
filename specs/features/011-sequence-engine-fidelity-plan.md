@@ -150,6 +150,51 @@ The summit is a single full-viewport artwork with no dashboard frame and no floa
 - No large form before the artwork has had its reveal moment.
 - No separate “lab” room. The summit itself is the Apotheosis Labs proof and commissioning room.
 
+## Summit concept reset: the commissioning instrument
+
+The previous summit attempts all kept the same basic idea: a dark overlay, a thin central vein, a wordmark, and a conventional form. That concept is retired. The new summit must feel like a finished Apotheosis Labs interface that happens to be the place where a commission begins.
+
+### Visual direction
+
+- The arrival clears the ordinary HUD and lets the final engine material collapse into a single, wide horizontal band of Ichor. It should feel like a film strip, a liquid screen, or an instrument being powered on—not a line placed behind a logo.
+- The band folds through the center of the viewport and becomes a large editorial surface: part material, part screen, part architectural plate. Its edges carry the three engine signatures as controlled behaviors: liquid routing, depth cuts, and gravitational convergence.
+- `APOTHEOSIS LABS` is set as a monumental typographic object inside that surface. It is not outlined SVG text floating over empty space. It should have a solid presence, a carefully chosen type treatment, and enough scale to own the scene.
+- The color field changes once, decisively: the warm Ichor surface opens into a near-black and warm ivory composition with one red accent for the commissioning action. The contrast gives the summit a new register instead of repeating the ascent palette.
+- The composition has one dominant sentence, one supporting sentence, and one action. Nothing else competes for attention.
+
+### Commission interaction
+
+The commission form is not visible on arrival. The artwork first says what Apotheosis Labs does:
+
+> We design and build digital experiences, interfaces, and systems.
+
+The action is:
+
+> Start a commission — from $15,000
+
+When selected, the editorial plate opens like a new page in the instrument. The visitor answers one question at a time in the same large typographic field:
+
+1. **What should exist?** — the primary brief.
+2. **Who is it for?** — company, product, or audience.
+3. **Where should we reply?** — email.
+
+Name and payment details are collected only after the brief is accepted. The right edge keeps a persistent, quiet commercial marker: `COMMISSION / STARTING AT $15,000`. The next action reads `CONTINUE TO STRIPE`, not a generic submit label.
+
+### Wow moment
+
+The wow is the transformation of the material into a usable piece of software. The user does not see a decorative logo followed by a form; they see the thing Apotheosis Labs is selling—an interface with a point of view, a controlled motion system, strong typography, and a clear path to commissioning it.
+
+### Summit acceptance test
+
+The summit is not accepted until a fresh viewer can answer all four questions without explanation:
+
+- What does Apotheosis Labs make?
+- Why did the material become this interface?
+- What can I commission?
+- What does it cost to start?
+
+If the answer requires reading a technical HUD, opening a menu, or interpreting a generic form, the summit fails visual and commercial review.
+
 ## Premium quality bar
 
 The price point changes the acceptance standard. The site is itself the first commissioned artifact, so a visitor must be able to infer care, taste, and engineering discipline before submitting a brief. The experience should make a prospective client think, “These people can be trusted with an important digital product.”

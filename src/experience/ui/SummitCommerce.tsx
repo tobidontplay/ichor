@@ -8,9 +8,10 @@ type View = "art" | "brief" | "sent";
 const PATHS: Array<{ id: CommercialPath; title: string; price: string; description: string }> = [
   {
     id: "commission",
-    title: "Commission a world",
+    title: "Commission a digital experience",
     price: "Starting at $15,000",
-    description: "A living interface, made around the work that matters to you.",
+    description:
+      "A digital experience, interface, or system made around the work that matters to you.",
   },
   {
     id: "license",
@@ -29,6 +30,68 @@ const PATHS: Array<{ id: CommercialPath; title: string; price: string; descripti
 const inputClass =
   "mt-3 w-full border-0 border-b border-white/20 bg-transparent px-0 py-3 text-base tracking-[0.02em] text-white outline-none transition placeholder:text-white/25 focus:border-[#d7a35a]";
 
+const QUESTIONS = [
+  {
+    key: "desire",
+    label: "WHAT SHOULD EXIST?",
+    prompt: "Describe the digital experience you want to bring into the world.",
+    multiline: true,
+  },
+  {
+    key: "domain",
+    label: "WHO IS IT FOR?",
+    prompt: "Company, product, audience, or place.",
+    multiline: false,
+  },
+  { key: "name", label: "WHO ARE WE SPEAKING WITH?", prompt: "Your name.", multiline: false },
+  {
+    key: "channel",
+    label: "WHERE SHOULD WE REPLY?",
+    prompt: "Your email address.",
+    multiline: false,
+  },
+] as const;
+
+function CommissionShape({ step }: { step: number }) {
+  const rotations = [0, 92, 184, 276];
+  return (
+    <div className="relative mx-auto size-[min(30vw,240px)] shrink-0 md:size-[min(22vw,280px)]">
+      <svg
+        viewBox="0 0 240 240"
+        className="absolute inset-0 size-full transition-transform duration-[1200ms] ease-[cubic-bezier(.16,1,.3,1)]"
+        style={{ transform: `rotate(${rotations[step] ?? 0}deg)` }}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="commissionShape" x1="0" x2="1" y1="0" y2="1">
+            <stop stopColor="#f2c47b" />
+            <stop offset=".55" stopColor="#bd392b" />
+            <stop offset="1" stopColor="#f5eee2" />
+          </linearGradient>
+        </defs>
+        <circle cx="120" cy="120" r="84" fill="none" stroke="rgba(245,238,226,.16)" />
+        <path
+          d="M120 20 L204 120 L120 220 L36 120 Z"
+          fill="none"
+          stroke="url(#commissionShape)"
+          strokeWidth="3"
+        />
+        <path
+          d="M120 48 L176 120 L120 192 L64 120 Z"
+          fill="rgba(224,167,88,.08)"
+          stroke="#e0a758"
+          strokeOpacity=".55"
+        />
+        <path d="M120 20 V220 M36 120 H204" stroke="#f5eee2" strokeOpacity=".22" />
+        <circle cx="120" cy="120" r="8" fill="#f5eee2" />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-[9px] tracking-[0.32em] text-white/45">
+        {String(step + 1).padStart(2, "0")} / 04
+      </div>
+    </div>
+  );
+}
+
 export function SummitCommerce() {
   const root = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
@@ -42,6 +105,7 @@ export function SummitCommerce() {
   const [selected, setSelected] = useState<CommercialPath>("commission");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [step, setStep] = useState(0);
   const [form, setForm] = useState({ name: "", domain: "", channel: "", desire: "" });
 
   useEffect(() => {
@@ -88,6 +152,7 @@ export function SummitCommerce() {
   const choose = (path: CommercialPath) => {
     setSelected(path);
     setMessage("");
+    setStep(0);
     if (path === "license" && checkoutConfigured(path)) {
       window.location.assign(checkoutUrl(path)!);
       return;
@@ -97,6 +162,11 @@ export function SummitCommerce() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (step < QUESTIONS.length - 1) {
+      setStep((value) => value + 1);
+      setMessage("");
+      return;
+    }
     setBusy(true);
     setMessage("");
     const result = await submitLead({
@@ -281,78 +351,81 @@ export function SummitCommerce() {
       {view === "brief" && (
         <form
           onSubmit={submit}
-          className="absolute left-1/2 top-1/2 w-[min(680px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2"
+          className="absolute left-1/2 top-1/2 flex w-[min(980px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-10 md:flex-row md:items-center md:gap-20"
         >
-          <div className="mb-9 flex items-end justify-between border-b border-white/15 pb-5">
-            <div>
-              <div className="text-[9px] tracking-[0.42em] text-[#e4aa61]">
-                APOTHEOSIS LABS / COMMISSION
+          <CommissionShape step={step} />
+          <div className="min-w-0 flex-1">
+            <div className="mb-9 flex items-end justify-between border-b border-white/15 pb-5">
+              <div>
+                <div className="text-[9px] tracking-[0.42em] text-[#e4aa61]">
+                  APOTHEOSIS LABS / COMMISSION
+                </div>
+                <h3 className="mt-4 font-serif text-4xl text-[#f5eee2] md:text-6xl">
+                  Commission a digital experience.
+                </h3>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/55">
+                  {current.description}
+                </p>
+                <div className="mt-4 text-[10px] uppercase tracking-[0.25em] text-[#bd392b]">
+                  {current.price}
+                </div>
               </div>
-              <h3 className="mt-4 font-serif text-4xl text-[#f5eee2] md:text-6xl">
-                Commission a digital experience.
-              </h3>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/55">
-                {current.description}
-              </p>
-              <div className="mt-4 text-[10px] uppercase tracking-[0.25em] text-[#bd392b]">
-                {current.price}
-              </div>
+              <button
+                type="button"
+                onClick={() => setView("art")}
+                className="mb-1 text-[9px] tracking-[0.3em] text-white/40 transition-colors hover:text-white"
+              >
+                RETURN
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setView("art")}
-              className="mb-1 text-[9px] tracking-[0.3em] text-white/40 transition-colors hover:text-white"
-            >
-              RETURN
-            </button>
-          </div>
-          <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-            {(
-              [
-                ["name", "YOUR NAME", "Who are we speaking with?"],
-                ["domain", "DOMAIN / COMPANY", "Where should the material land?"],
-                ["channel", "EMAIL", "Where should the next frame arrive?"],
-              ] as const
-            ).map(([key, label, placeholder]) => (
-              <label key={key} className="text-[9px] tracking-[0.25em] text-white/45">
-                {label}
+            <label className="block text-[10px] tracking-[0.28em] text-white/55">
+              <span>{QUESTIONS[step]!.label}</span>
+              {QUESTIONS[step]!.multiline ? (
+                <textarea
+                  required
+                  autoFocus
+                  placeholder={QUESTIONS[step]!.prompt}
+                  value={form[QUESTIONS[step]!.key]}
+                  onChange={(event) =>
+                    setForm({ ...form, [QUESTIONS[step]!.key]: event.target.value })
+                  }
+                  className={`${inputClass} min-h-28 resize-none text-lg md:text-2xl`}
+                />
+              ) : (
                 <input
                   required
-                  placeholder={placeholder}
-                  value={form[key]}
-                  onChange={(event) => setForm({ ...form, [key]: event.target.value })}
-                  className={inputClass}
+                  autoFocus
+                  type={QUESTIONS[step]!.key === "channel" ? "email" : "text"}
+                  placeholder={QUESTIONS[step]!.prompt}
+                  value={form[QUESTIONS[step]!.key]}
+                  onChange={(event) =>
+                    setForm({ ...form, [QUESTIONS[step]!.key]: event.target.value })
+                  }
+                  className={`${inputClass} text-lg md:text-2xl`}
                 />
-              </label>
-            ))}
-            <label className="text-[9px] tracking-[0.25em] text-white/45 md:col-span-2">
-              WHAT SHOULD MOVE?
-              <textarea
-                required
-                placeholder="Tell us what should exist on the other side."
-                value={form.desire}
-                onChange={(event) => setForm({ ...form, desire: event.target.value })}
-                className={`${inputClass} min-h-20 resize-none`}
-              />
+              )}
             </label>
-          </div>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-5">
-            <div className="max-w-md text-[10px] leading-[1.7] tracking-[0.08em] text-white/40">
-              {checkoutConfigured(selected)
-                ? "Your brief continues to secure checkout."
-                : "Leave the first signal. We will respond with the next frame."}
-              {message && <span className="ml-2 text-[#bd392b]">{message}</span>}
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-5">
+              <div className="max-w-md text-[10px] leading-[1.7] tracking-[0.08em] text-white/40">
+                QUESTION {String(step + 1).padStart(2, "0")} / 04 · STARTING AT $15,000
+                {checkoutConfigured(selected)
+                  ? "Your brief continues to secure checkout."
+                  : "Your answers shape the next frame."}
+                {message && <span className="ml-2 text-[#bd392b]">{message}</span>}
+              </div>
+              <button
+                disabled={busy}
+                className="border border-[#e4aa61] px-7 py-4 text-[10px] tracking-[0.32em] text-[#f0c27d] transition-all hover:bg-[#e4aa61] hover:text-[#160a05] disabled:opacity-50"
+              >
+                {busy
+                  ? "SENDING"
+                  : step < QUESTIONS.length - 1
+                    ? "NEXT QUESTION →"
+                    : checkoutConfigured(selected)
+                      ? "CONTINUE TO CHECKOUT"
+                      : "SEND THE BRIEF"}
+              </button>
             </div>
-            <button
-              disabled={busy}
-              className="border border-[#e4aa61] px-7 py-4 text-[10px] tracking-[0.32em] text-[#f0c27d] transition-all hover:bg-[#e4aa61] hover:text-[#160a05] disabled:opacity-50"
-            >
-              {busy
-                ? "SENDING"
-                : checkoutConfigured(selected)
-                  ? "CONTINUE TO CHECKOUT"
-                  : "SEND THE SIGNAL"}
-            </button>
           </div>
         </form>
       )}
@@ -360,7 +433,7 @@ export function SummitCommerce() {
         <div className="absolute left-1/2 top-1/2 w-[min(700px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 text-center">
           <div className="text-[9px] tracking-[0.55em] text-[#e4aa61]">SIGNAL RECEIVED</div>
           <div className="mt-7 font-serif text-5xl text-[#f5eee2] md:text-7xl">
-            The lab is listening.
+            The next frame is in motion.
           </div>
           <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-white/45">
             We will take the next frame from here.
