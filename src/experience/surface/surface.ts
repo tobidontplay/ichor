@@ -49,7 +49,7 @@ export type Rung = { y: number; amount: number };
 export type Gate = { y: number; amount: number };
 
 /** The seal ring: a thin gold ring that travels from the chosen lens onto the column. */
-export type SealRing = { x: number; y: number; radius: number; amount: number };
+export type SealRing = { x: number; y: number; radius: number; amount: number; tube: number };
 
 export const MAX_RUNGS = 6;
 export const MAX_GATES = 2;
@@ -121,7 +121,7 @@ export const surface: SurfaceState = {
   panelGrow: 0,
   lobes: [lobe(), lobe()],
   tether: 0,
-  seal: { x: 0, y: 0, radius: 0, amount: 0 },
+  seal: { x: 0, y: 0, radius: 0, amount: 0, tube: 1 },
   vertebrae: 0,
   rungs: Array.from({ length: MAX_RUNGS }, () => ({ y: 0, amount: 0 })),
   gates: Array.from({ length: MAX_GATES }, () => ({ y: 0, amount: 0 })),

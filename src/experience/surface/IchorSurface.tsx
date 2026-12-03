@@ -247,6 +247,7 @@ const FRAG = /* glsl */ `
   uniform vec2 uLobeHeat, uLobeGlow;
   uniform float uTether, uVert;
   uniform vec4 uSeal;         // seal ring: x, y, radius, amount
+  uniform float uSealTube;    // seal ring tube scale: 0 at birth and dissolve, else 1
   uniform vec2 uRung[${MAX_RUNGS}];  // Act 3 collars: y, amount
   uniform vec2 uGate[${MAX_GATES}];  // Act 3 gate pools: y, amount
   uniform vec4 uApproach;     // Act 7 and the Forge: column twist, seed y, seed radius, neck
@@ -391,9 +392,9 @@ const FRAG = /* glsl */ `
   float fSeal(vec3 p){
     vec3 q = p - vec3(uSeal.x, uSeal.y, 0.06);
     vec2 t = vec2(length(q.xy) - uSeal.z, q.z);
-    // the tube thins to nothing as the ring dissolves (amount stays above
-    // 0.12 for the whole seal, so only the dissolve and the birth change it)
-    return length(t) - max(0.035 * uSeal.z / 0.55, 0.012) * smoothstep(0.0, 0.12, uSeal.w);
+    // the tube is born from nothing and thins back to nothing (uSealTube is 1
+    // for the whole seal, so only the birth and the dissolve change it)
+    return length(t) - max(0.035 * uSeal.z / 0.55, 0.012) * uSealTube;
   }
 
   // Act 3: a gate pool, the column spreading into a thin reservoir disc
@@ -1141,6 +1142,7 @@ export function IchorSurface() {
           uTether: { value: 0 },
           uVert: { value: 0 },
           uSeal: { value: new THREE.Vector4() },
+          uSealTube: { value: 1 },
           uRung: { value: Array.from({ length: MAX_RUNGS }, () => new THREE.Vector2()) },
           uGate: { value: Array.from({ length: MAX_GATES }, () => new THREE.Vector2()) },
           uApproach: { value: new THREE.Vector4() },
@@ -1219,6 +1221,7 @@ export function IchorSurface() {
     u.uLobeGlow.value.set(s.lobes[0].glow, s.lobes[1].glow);
     u.uTether.value = s.tether;
     u.uSeal.value.set(s.seal.x, s.seal.y, s.seal.radius, s.seal.amount);
+    u.uSealTube.value = s.seal.tube;
     u.uVert.value = s.vertebrae;
     for (let i = 0; i < MAX_RUNGS; i++) {
       const r = s.rungs[i]!;

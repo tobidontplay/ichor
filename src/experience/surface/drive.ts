@@ -112,9 +112,10 @@ export function driveBody() {
   // it is born from the lens (ramping in, not appearing), and thins out into
   // the column after the hand-off instead of vanishing with the phase
   const sealOn = rite.path !== null && flare > 0.001;
-  const sealBorn = smooth(0, 0.06, rite.sealLock);
+  const sealBorn = smooth(0, 0.3, rite.sealLock);
   const sealFade = 1 - smooth(0.9, 0.995, rite.sealLock);
   s.seal.amount = sealOn ? (1 - smooth(0.45, 1.0, rite.sealLock) * 0.8) * sealBorn * sealFade : 0;
+  s.seal.tube = sealBorn * sealFade;
   s.seal.x = (rite.path === "founder" ? -LENS.reach : LENS.reach) * (1 - flare);
   s.seal.y = LENS.y;
   s.seal.radius = 0.55 * (0.2 + 1.25 * flare);
