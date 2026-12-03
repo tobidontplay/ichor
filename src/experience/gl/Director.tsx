@@ -246,7 +246,9 @@ export function Director() {
     );
     const targetZ = lerp(ascentZ, BOOT_CAMERA.position[2], bm);
     // Acts 0 to 2 hold the camera still: no pointer parallax during the birth
-    const targetX = rite.px * 0.34 * (1 - bm);
+    // the screen grows out to the right of the column: the crane slides over
+    // a little so the whole screen (and the wall's knock) stays in frame
+    const targetX = rite.px * 0.34 * (1 - bm) + (boot ? 0 : ms.screen * 0.55);
 
     const [cy, cvy] = spring(camera.position.y, camVel.current.y, targetY, 55, 12, phys);
     const [cz, cvz] = spring(camera.position.z, camVel.current.z, targetZ, 26, 9, phys);
@@ -265,7 +267,11 @@ export function Director() {
     // drops out of its upward pitch while they are present, framing the form
     const ascentLookY =
       camera.position.y + 1.6 + rite.spiral * 1.2 + rite.offering * 1.4 - revealLook * 1.3;
-    const look = new THREE.Vector3(rite.px * 0.25, lerp(ascentLookY, BOOT_CAMERA.lookAt[1], bm), 0);
+    const look = new THREE.Vector3(
+      rite.px * 0.25 + (boot ? 0 : ms.screen * 0.55),
+      lerp(ascentLookY, BOOT_CAMERA.lookAt[1], bm),
+      0,
+    );
     camera.lookAt(look);
     camera.rotation.z = lerp(
       -rite.px * 0.02 + Math.sin(rite.t * 0.21) * 0.004,

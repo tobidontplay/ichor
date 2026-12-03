@@ -40,7 +40,14 @@ function ForgePool() {
 
   useEffect(() => () => geo.dispose(), [geo]);
 
-  useFrame(() => {
+  // seen from below on the approach the pool's underside read as a dark disc
+  // (a black wedge cut out of the gold halo); it fades in as the camera
+  // rises to its rim instead
+  const camY = useRef(-1e9);
+  const fade = useCallback(() => smooth(-0.9, 0.5, camY.current - (FORGE_Y - 2.4)), []);
+
+  useFrame((state) => {
+    camY.current = state.camera.position.y;
     if (!group.current) return;
     // the taking drains the pool up into the singularity: the drive churns
     // the surface harder while the whole disc shrinks away, and the instant
@@ -54,7 +61,7 @@ function ForgePool() {
   return (
     <group ref={group} position={[0, FORGE_Y - 2.4, 0]} visible={false}>
       <group rotation={[0.42, 0, 0]}>
-        <IchorSubstance domain="disc" geometry={geo} radius={3.0} drive={drive} />
+        <IchorSubstance domain="disc" geometry={geo} radius={3.0} drive={drive} fade={fade} />
       </group>
     </group>
   );
