@@ -33,12 +33,19 @@ export function AltitudeLadder() {
 
   useFrame(() => {
     const alt = shaft.altitude;
+    const activeBand = sequenceAt(rite.altitude).activeBand;
     const bootish = rite.phase === "void" || rite.phase === "coalesce" || rite.phase === "choice";
     // the tether is absent until the vein arrives, and retracts while an
     // interior owns the screen
     if (root.current) {
       const hide =
-        shaft.plunge > 0.35 || bootish || rite.phase === "offering" || rite.phase === "summit";
+        shaft.plunge > 0.01 ||
+        shaft.lock >= 0 ||
+        activeBand === "engine-intro" ||
+        activeBand === "engine-interior" ||
+        bootish ||
+        rite.phase === "offering" ||
+        rite.phase === "summit";
       root.current.style.opacity = hide ? "0" : "1";
       root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
     }
@@ -81,6 +88,7 @@ export function AltitudeLadder() {
     <aside
       ref={root}
       data-primary="rail"
+      data-owner="rail"
       className="rite-legible pointer-events-none fixed left-6 top-1/2 z-[140] hidden lg:block"
       style={{ transform: "translate3d(0,-50%,0)", transition: "opacity 320ms linear" }}
     >

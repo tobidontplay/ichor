@@ -3,29 +3,48 @@ import { ENGINES, SUMMIT_START, type EngineDef } from "../engines";
 import { enter, shaft } from "../engine";
 import { rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
+import { bandVisibility } from "../sequence/bands";
 
 function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
   const root = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
   useFrame(() => {
     const distance = Math.abs(shaft.altitude - engine.altitude);
     const near = 1 - Math.min(1, distance / 0.085);
     const locked = shaft.lock === i;
     const plunge = locked ? shaft.plunge : 0;
-    const opacity = near * (1 - smooth(0.1, 0.42, plunge));
+    const introBand = bandVisibility(rite.altitude, "engine-intro");
+    const opacity =
+      shaft.lock >= 0 ||
+      shaft.inside >= 0 ||
+      rite.insideEngine === 1 ||
+      shaft.plunge > 0.01 ||
+      rite.altitude < 0.68
+        ? 0
+        : near * (1 - smooth(0.1, 0.42, plunge)) * introBand;
     if (root.current) {
       root.current.style.opacity = String(opacity);
       root.current.style.pointerEvents = opacity > 0.5 ? "auto" : "none";
       root.current.style.visibility = opacity > 0.01 ? "visible" : "hidden";
     }
+    if (copy.current) {
+      copy.current.style.opacity = String(opacity);
+      copy.current.style.visibility = opacity > 0.02 ? "visible" : "hidden";
+      copy.current.style.pointerEvents = opacity > 0.5 ? "auto" : "none";
+    }
   });
   return (
     <div
       ref={root}
-      data-primary="engine-copy"
       className="pointer-events-none absolute inset-0"
       style={{ opacity: 0, visibility: "hidden" }}
     >
-      <div className="absolute left-[clamp(24px,10vw,160px)] top-1/2 w-[min(420px,76vw)] -translate-y-1/2">
+      <div
+        ref={copy}
+        data-primary="engine-intro"
+        data-owner="engine-intro"
+        className="absolute left-6 top-1/2 w-[min(420px,76vw)] -translate-y-1/2 lg:left-[clamp(360px,28vw,520px)]"
+      >
         <p className="text-instrument text-[11px] tracking-[.25em] text-white/45">{engine.index}</p>
         <h2 className="mt-5 text-[clamp(2.2rem,5vw,5rem)] font-normal tracking-[-.06em] text-white">
           {engine.name.toLowerCase()}
@@ -59,7 +78,10 @@ export function ThresholdStack() {
       rite.phase === "offering" ||
       rite.phase === "afterimage" ||
       rite.phase === "summit";
-    const fade = hidden ? 0 : 1 - smooth(SUMMIT_START - 0.05, SUMMIT_START, rite.altitude);
+    const fade =
+      hidden || shaft.plunge > 0.01
+        ? 0
+        : 1 - smooth(SUMMIT_START - 0.05, SUMMIT_START, rite.altitude);
     root.current.style.opacity = String(fade);
     root.current.style.visibility = fade > 0.01 ? "visible" : "hidden";
   });

@@ -15,9 +15,11 @@ export const BANDS: readonly { id: SequenceBand; range: readonly [number, number
   { id: "product-shoe", range: [0.075, 0.165] },
   { id: "product-bottle", range: [0.165, 0.26] },
   { id: "product-ring", range: [0.26, 0.355] },
-  { id: "interface", range: [0.355, 0.66] },
-  { id: "engine-intro", range: [0.66, 0.69] },
-  { id: "engine-interior", range: [0.69, 0.955] },
+  // Leave a deliberate quiet handoff between the working interface and the
+  // engine explanation. The two surfaces must never be legible together.
+  { id: "interface", range: [0.355, 0.62] },
+  { id: "engine-intro", range: [0.62, 0.7] },
+  { id: "engine-interior", range: [0.7, 0.955] },
   { id: "summit", range: [0.955, 1] },
 ];
 
@@ -28,8 +30,7 @@ export function sequenceAt(altitude: number) {
   const band = BANDS[activeIndex]!;
   const previous = BANDS[activeIndex - 1];
   const next = BANDS[activeIndex + 1];
-  const overlap = 0.012;
-  const transitionProgress = smooth(band.range[0] - overlap, band.range[1] + overlap, a);
+  const transitionProgress = smooth(band.range[0], band.range[1], a);
   return {
     activeBand: band.id,
     activeIndex,
@@ -42,5 +43,8 @@ export function sequenceAt(altitude: number) {
 export function bandVisibility(altitude: number, band: SequenceBand) {
   const current = BANDS.find(({ id }) => id === band);
   if (!current) return 0;
-  return smooth(current.range[0] - 0.012, current.range[1] + 0.012, altitude);
+  if (sequenceAt(altitude).activeBand !== band) return 0;
+  // A short quiet edge prevents an outgoing surface and its successor from
+  // being legible at the same time.
+  return smooth(current.range[0] + 0.012, current.range[1] - 0.012, altitude);
 }

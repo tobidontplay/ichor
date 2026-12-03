@@ -116,7 +116,13 @@ export function SummitCommerce() {
   const key = ["desire", "audience", "name", "email"][step]! as keyof typeof form;
   const [question, placeholder] = QUESTIONS[step]!;
   return (
-    <section ref={root} data-primary="summit" className="summit-root" aria-live="polite">
+    <section
+      ref={root}
+      data-primary="summit"
+      data-owner="summit-copy"
+      className="summit-root"
+      aria-live="polite"
+    >
       <div className="summit-light" aria-hidden="true" />
       {view === "arrival" && (
         <div className="summit-arrival">

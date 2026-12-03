@@ -16,8 +16,10 @@ import { STRINGS } from "../core/strings";
 import { HUD, TYPE } from "../core/tokens";
 import { BRANDS, mid, midAt, nudgeBrand } from "../surface/middle";
 import { revealPresence } from "./RevealStack";
+import { bandVisibility } from "../sequence/bands";
 
 const M = STRINGS.middle;
+const LEGACY_SPREADSHEET_ENABLED = false;
 const W = 560; // the screen's design size; it is scaled onto the slab
 const H = 353;
 const ROWS = 14; // the data the wall brings
@@ -109,7 +111,10 @@ export function Middle() {
 
       // ---- the rect the slab occupies ----------------------------------
       const r = mid.rect;
-      const s = Math.max(0.05, r.w / W);
+      const stageX = window.innerWidth >= 900 ? Math.max(r.x, window.innerWidth * 0.42) : r.x;
+      const stageW =
+        window.innerWidth >= 900 ? Math.min(r.w, window.innerWidth - stageX - 40) : r.w;
+      const s = Math.max(0.05, stageW / W);
       const place = (el: HTMLElement) => {
         el.style.left = `${r.x}px`;
         el.style.top = `${r.y}px`;
@@ -134,10 +139,17 @@ export function Middle() {
       // ---- the clean screen --------------------------------------------
       if (screen.current && scaler.current) {
         place(screen.current);
+        if (window.innerWidth >= 900) {
+          screen.current.style.left = `${stageX}px`;
+          screen.current.style.width = `${Math.max(1, stageW)}px`;
+        }
         // it pours out of the body from its left edge
         const pour = smooth(0.05, 0.8, m.clean);
-        const shown = m.screen * smooth(0, 0.25, m.clean);
+        const interfaceBand = bandVisibility(rite.altitude, "interface");
+        const deadGap = 1 - smooth(0.56, 0.62, rite.altitude);
+        const shown = m.screen * smooth(0, 0.25, m.clean) * interfaceBand * deadGap;
         screen.current.style.opacity = String(shown);
+        screen.current.style.visibility = rite.altitude >= 0.5 ? "hidden" : "visible";
         screen.current.style.clipPath = `inset(-40px ${(1 - pour) * 100}% -40px 0 round 14px)`;
         // the wall: a hard knock as the limit is hit, then it settles
         if (!rite.reduced && m.wallHit > 0.05 && lastHit < 0.05) shake = 1;
@@ -263,6 +275,7 @@ export function Middle() {
       <div
         ref={card}
         data-primary="product-copy"
+        data-owner="product-copy"
         className="pointer-events-none absolute left-6 text-instrument lg:left-[clamp(260px,24vw,420px)]"
         style={{ top: "50%", maxWidth: 280, opacity: 0, ...mono }}
       >
@@ -271,80 +284,88 @@ export function Middle() {
         <div data-product-name className="mt-2 text-[22px] text-white/95" />
       </div>
 
-      {/* The old spreadsheet remains timeline-compatible but is no longer a
-          visible claim in the story. */}
-      <div ref={mess} className="hidden" style={{ opacity: 0 }}>
-        <div
-          className="h-full w-full overflow-hidden rounded-sm border border-neutral-400 bg-[#f4f4f1] text-[#222] shadow-2xl"
-          style={{ fontFamily: "Calibri, Arial, sans-serif" }}
-        >
-          <div className="flex items-center gap-2 bg-[#2f6e3b] px-2 py-1 text-[11px] text-white">
-            <span>▦</span>
-            <span>{M.mess.file}</span>
-          </div>
-          <div className="border-b border-neutral-300 bg-[#e6e6e2] px-2 py-1 font-mono text-[10px] text-neutral-500">
-            fx =SUM(D2:D9)+#REF!
-          </div>
+      {LEGACY_SPREADSHEET_ENABLED && (
+        /* The old spreadsheet is intentionally not rendered. The interface
+           stage is the only project surface that remains in the story. */
+        <div ref={mess} className="hidden" style={{ opacity: 0 }}>
           <div
-            className="grid text-[10.5px]"
-            style={{ gridTemplateColumns: "28px 1.1fr 1fr 0.8fr 1fr 1.2fr" }}
+            className="h-full w-full overflow-hidden rounded-sm border border-neutral-400 bg-[#f4f4f1] text-[#222] shadow-2xl"
+            style={{ fontFamily: "Calibri, Arial, sans-serif" }}
           >
-            {["", "A", "B", "C", "D", "E"].map((h, i) => (
-              <div
-                key={`h${i}`}
-                className="border-b border-r border-neutral-300 bg-[#e6e6e2] px-1 text-center text-neutral-500"
-              >
-                {h}
-              </div>
-            ))}
-            {[
-              ["1", "item", "date", "qty", "TOTAL??", "notes"],
-              ["2", "Item A", "3/4", "2", "80", "ask again"],
-              ["3", "item a ", "04-03", "two", "#VALUE!", ""],
-              ["4", "Item B", "March 5", "1", "120", "dup? see row 9"],
-              ["5", "", "", "", "", ""],
-              ["6", "ITEM C", "5/3/2026", "3", "=D4*3", "!!!"],
-              ["7", "Item B", "?", "1", "120", "old"],
-              ["8", "see other tab", "", "", "", ""],
-              ["9", "Item B", "3/5", "1", "#REF!", "dup"],
-              ["10", "", "", "", "", ""],
-              ["11", "total", "", "9?", "#REF!", "fix later"],
-            ].map((r, ri) =>
-              r.map((c, ci) => (
+            <div className="flex items-center gap-2 bg-[#2f6e3b] px-2 py-1 text-[11px] text-white">
+              <span>▦</span>
+              <span>{M.mess.file}</span>
+            </div>
+            <div className="border-b border-neutral-300 bg-[#e6e6e2] px-2 py-1 font-mono text-[10px] text-neutral-500">
+              fx =SUM(D2:D9)+#REF!
+            </div>
+            <div
+              className="grid text-[10.5px]"
+              style={{ gridTemplateColumns: "28px 1.1fr 1fr 0.8fr 1fr 1.2fr" }}
+            >
+              {["", "A", "B", "C", "D", "E"].map((h, i) => (
                 <div
-                  key={`${ri}-${ci}`}
-                  className="truncate border-b border-r border-neutral-300 px-1"
-                  style={{
-                    height: 22,
-                    lineHeight: "22px",
-                    background:
-                      ci === 0
-                        ? "#e6e6e2"
-                        : ri === 3 || ri === 6
-                          ? "#fff59d"
-                          : ri === 2 && ci === 4
-                            ? "#ffcdd2"
-                            : undefined,
-                    color: ci === 0 ? "#888" : c.startsWith("#") ? "#c62828" : undefined,
-                    fontWeight: ri === 0 && ci ? 700 : 400,
-                    textAlign: ci === 0 ? "center" : undefined,
-                  }}
+                  key={`h${i}`}
+                  className="border-b border-r border-neutral-300 bg-[#e6e6e2] px-1 text-center text-neutral-500"
                 >
-                  {c}
+                  {h}
                 </div>
-              )),
-            )}
-          </div>
-          <div className="mt-1 flex gap-1 px-2 text-[10px] text-neutral-500">
-            <span className="border border-neutral-300 bg-white px-2">Sheet1</span>
-            <span className="px-2">Sheet1 (2)</span>
-            <span className="px-2">old</span>
+              ))}
+              {[
+                ["1", "item", "date", "qty", "TOTAL??", "notes"],
+                ["2", "Item A", "3/4", "2", "80", "ask again"],
+                ["3", "item a ", "04-03", "two", "#VALUE!", ""],
+                ["4", "Item B", "March 5", "1", "120", "dup? see row 9"],
+                ["5", "", "", "", "", ""],
+                ["6", "ITEM C", "5/3/2026", "3", "=D4*3", "!!!"],
+                ["7", "Item B", "?", "1", "120", "old"],
+                ["8", "see other tab", "", "", "", ""],
+                ["9", "Item B", "3/5", "1", "#REF!", "dup"],
+                ["10", "", "", "", "", ""],
+                ["11", "total", "", "9?", "#REF!", "fix later"],
+              ].map((r, ri) =>
+                r.map((c, ci) => (
+                  <div
+                    key={`${ri}-${ci}`}
+                    className="truncate border-b border-r border-neutral-300 px-1"
+                    style={{
+                      height: 22,
+                      lineHeight: "22px",
+                      background:
+                        ci === 0
+                          ? "#e6e6e2"
+                          : ri === 3 || ri === 6
+                            ? "#fff59d"
+                            : ri === 2 && ci === 4
+                              ? "#ffcdd2"
+                              : undefined,
+                      color: ci === 0 ? "#888" : c.startsWith("#") ? "#c62828" : undefined,
+                      fontWeight: ri === 0 && ci ? 700 : 400,
+                      textAlign: ci === 0 ? "center" : undefined,
+                    }}
+                  >
+                    {c}
+                  </div>
+                )),
+              )}
+            </div>
+            <div className="mt-1 flex gap-1 px-2 text-[10px] text-neutral-500">
+              <span className="border border-neutral-300 bg-white px-2">Sheet1</span>
+              <span className="px-2">Sheet1 (2)</span>
+              <span className="px-2">old</span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* the clean screen, a real little app on the slab */}
-      <div ref={screen} data-primary="interface" className="absolute" style={{ opacity: 0 }}>
+      <div
+        ref={screen}
+        data-primary="interface"
+        data-owner="interface"
+        className="absolute"
+        style={{ opacity: 0 }}
+      >
         <div
           ref={scaler}
           className="hidden absolute left-0 top-0 overflow-hidden rounded-[14px] bg-[#0d1117]/95 text-white"
@@ -562,6 +583,7 @@ export function Middle() {
       {/* The explanation now lives in the narrative text, not a jargon card. */}
       <div
         ref={wallCard}
+        data-owner="project-copy"
         className="absolute left-6 hidden rounded-xl border border-white/10 bg-black/55 p-5 backdrop-blur-md lg:left-[clamp(260px,24vw,420px)]"
         style={{ top: "50%", marginTop: -100, width: 260, opacity: 0, ...sans }}
       >
@@ -608,6 +630,7 @@ export function Middle() {
       {/* the quiet after the wall */}
       <div
         ref={after}
+        data-owner="project-copy"
         className="absolute left-6 text-instrument lg:left-[clamp(260px,24vw,420px)]"
         style={{ top: "50%", opacity: 0, ...mono }}
       >

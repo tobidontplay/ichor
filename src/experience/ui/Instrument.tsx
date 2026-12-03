@@ -47,6 +47,8 @@ export function Instrument() {
       raf = requestAnimationFrame(tick);
 
       if (lines.current) {
+        const narrativeHud = rite.phase !== "ascent" && rite.phase !== "summit";
+        lines.current.style.visibility = narrativeHud ? "visible" : "hidden";
         const children = Array.from(lines.current.children) as HTMLElement[];
         // each line etches left to right in turn: rite.etch counts the lines
         // written so far, so line i is revealed by the fraction past i
@@ -64,6 +66,8 @@ export function Instrument() {
       // the boot clock, hold through the start of the choice, and give way
       // as the two lenses reach out
       if (intro.current) {
+        const narrativeHud = rite.phase !== "ascent" && rite.phase !== "summit";
+        intro.current.style.visibility = narrativeHud ? "visible" : "hidden";
         const I = TIMING.intro;
         const k = rite.reduced ? TIMING.reducedScale : 1;
         const c = rite.phase === "coalesce" ? boot.clock : rite.phase === "choice" ? 1e9 : -1;
@@ -89,7 +93,13 @@ export function Instrument() {
       if (hud.current)
         // the instrument leaves the frame entirely at the afterimage: only
         // the taken copy remains on the void ground
-        hud.current.style.opacity = String(clamp(hudOn * 1.2) * (1 - rite.afterimage));
+        hud.current.style.opacity = String(
+          (rite.phase === "ascent" || rite.phase === "summit" ? 0 : clamp(hudOn * 1.2)) *
+            (1 - rite.afterimage),
+        );
+      if (hud.current)
+        hud.current.style.visibility =
+          rite.phase === "ascent" || rite.phase === "summit" ? "hidden" : "visible";
       if (flow.current) flow.current.textContent = (rite.flow * 8.42).toFixed(2);
       if (temp.current) temp.current.textContent = `${Math.round(612 + rite.temp * 1188)}K`;
       if (dens.current) dens.current.textContent = rite.density.toFixed(3);
@@ -208,7 +218,12 @@ export function Instrument() {
       }}
     >
       {/* system text, etched by the gold as the column stabilises */}
-      <div ref={lines} className="absolute space-y-1" style={{ left: inset, bottom: inset }}>
+      <div
+        ref={lines}
+        data-owner="hud"
+        className="absolute space-y-1"
+        style={{ left: inset, bottom: inset }}
+      >
         {SYSTEM_LINES.map((l) => (
           <div key={l} className="ichor-line whitespace-nowrap" style={{ opacity: 0 }}>
             {l}
@@ -219,6 +234,7 @@ export function Instrument() {
       {/* what this is: the quiet beat between the shape and the choice */}
       <div
         ref={intro}
+        data-owner="hud"
         className="absolute space-y-3 text-right"
         style={{
           right: "calc(50% + 17vh)",
@@ -245,7 +261,7 @@ export function Instrument() {
 
       {/* the instrument: three fixed corners, one line each */}
       <div ref={hud} className="absolute inset-0 opacity-0">
-        <div className="absolute space-y-1" style={{ left: inset, top: inset }}>
+        <div data-owner="hud" className="absolute space-y-1" style={{ left: inset, top: inset }}>
           <div className="bracket-tl h-4 w-6" />
           <div className="whitespace-nowrap">
             {H.flow}{" "}
@@ -259,7 +275,11 @@ export function Instrument() {
             </span>
           </div>
         </div>
-        <div className="absolute space-y-1 text-right" style={{ right: inset, top: inset }}>
+        <div
+          data-owner="hud"
+          className="absolute space-y-1 text-right"
+          style={{ right: inset, top: inset }}
+        >
           <div className="ml-auto bracket-tr h-4 w-6" />
           <div className="whitespace-nowrap">
             {H.phase}{" "}
@@ -278,6 +298,8 @@ export function Instrument() {
           </div>
         </div>
         <div
+          data-owner="hud"
+          data-primary="hud"
           className="absolute whitespace-nowrap text-right"
           style={{ right: inset, bottom: inset }}
         >
@@ -299,7 +321,7 @@ export function Instrument() {
             textShadow: "0 2px 0 #000, 0 0 12px rgba(0,0,0,.95), 0 0 24px rgba(214,47,61,.28)",
           }}
         >
-          {STRINGS.choice.scrollHint}
+          <span data-owner="hud">{STRINGS.choice.scrollHint}</span>
         </div>
       )}
 
@@ -307,6 +329,7 @@ export function Instrument() {
         <>
           <div
             ref={founderLabel}
+            data-owner="hud"
             className="absolute -translate-x-1/2 -translate-y-1/2 text-center opacity-0"
           >
             <div className="tracking-[0.3em] text-instrument-bright">
@@ -318,6 +341,7 @@ export function Instrument() {
           </div>
           <div
             ref={engineerLabel}
+            data-owner="hud"
             className="absolute -translate-x-1/2 -translate-y-1/2 text-center opacity-0"
           >
             <div className="tracking-[0.3em] text-instrument-bright">
@@ -332,9 +356,14 @@ export function Instrument() {
 
       {phase === "afterimage" && (
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
-          <div className="ichor-line">{STRINGS.afterimage.taken}</div>
-          <div className="mt-3 text-instrument/85">{STRINGS.afterimage.signature}</div>
+          <div data-owner="hud" className="ichor-line">
+            {STRINGS.afterimage.taken}
+          </div>
+          <div data-owner="hud" className="mt-3 text-instrument/85">
+            {STRINGS.afterimage.signature}
+          </div>
           <div
+            data-owner="hud"
             className="mx-auto mt-6 max-w-[560px] leading-relaxed text-instrument/90"
             style={{ fontSize: TYPE.readPx, letterSpacing: `${TYPE.readTrackingEm}em` }}
           >
@@ -349,7 +378,7 @@ export function Instrument() {
           className="absolute inset-x-0 text-center text-instrument"
           style={{ bottom: HUD.promptBottom, opacity: 0 }}
         >
-          {STRINGS.voidPrompt}
+          <span data-owner="hud">{STRINGS.voidPrompt}</span>
         </div>
       )}
     </div>

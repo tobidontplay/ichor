@@ -34,6 +34,7 @@ import { frameWheel, framing } from "./gl/framing";
 import { pointer } from "./pointer";
 import { overRadarView } from "./engines/radarView";
 import { useShaftStep, wireFrameLoop } from "./useShaftStep";
+import { installOverlapDebug } from "./debug/overlap";
 
 // The whole organism: one canvas, one clock, one bloodstream.
 export default function GoldenRite() {
@@ -77,6 +78,8 @@ export default function GoldenRite() {
       boot,
       forge: { blend: forgeBlend, acts: forgeActs },
     };
+    if (new URLSearchParams(window.location.search).get("debug") === "overlap")
+      installOverlapDebug();
 
     const onPointer = (e: PointerEvent) => {
       rite.px = (e.clientX / window.innerWidth) * 2 - 1;

@@ -19,6 +19,7 @@ import { useApotheosis } from "./engines/radar/lib/store";
 import { TERRAIN_ORDER } from "./engines/radar/lib/lenses";
 import { EngineChassis } from "./ui/EngineChassis";
 import { EngineOrientation } from "./ui/EngineOrientation";
+import { bandVisibility } from "./sequence/bands";
 
 const Radar = lazy(() =>
   import("@/experience/engines/radar/terminal").then((m) => ({ default: m.Terminal })),
@@ -101,14 +102,15 @@ export function EngineInterior() {
   useFrame(() => {
     const i = shaft.lock >= 0 ? shaft.lock : shaft.inside;
     const p = shaft.plunge;
+    const interiorBand = bandVisibility(rite.altitude, "engine-interior");
     const el = layer.current;
     if (el) {
       // the organism gate: the layer tracks the plunge, so the dark backing
       // veils the shaft as the membrane stretches, never as a cut
-      const shown = p > 0.001;
-      el.style.opacity = `${Math.min(1, p * 1.35)}`;
+      const shown = p > 0.001 && interiorBand > 0.02;
+      el.style.opacity = `${Math.min(1, p * 1.35) * interiorBand}`;
       el.style.visibility = shown ? "visible" : "hidden";
-      el.style.pointerEvents = p > 0.86 ? "auto" : "none";
+      el.style.pointerEvents = p > 0.86 && interiorBand > 0.5 ? "auto" : "none";
       // scale plus a cheap saturation ramp; no animated blur() here
       el.style.transform = `scale(${1.16 - 0.16 * p})`;
     }
@@ -201,7 +203,6 @@ export function EngineInterior() {
   return (
     <div
       ref={layer}
-      data-primary="engine-interior"
       data-engine-interior=""
       className="fixed inset-0 z-[160] origin-center"
       style={{ opacity: 0, visibility: "hidden", contain: "layout paint" }}
@@ -231,6 +232,8 @@ export function EngineInterior() {
       {engine && armed.has(active) && live && resolved && MOUNTS[engine.id] && (
         <div
           key={engine.id}
+          data-primary="engine-interior"
+          data-owner="engine-interior"
           className="absolute inset-0 overflow-hidden"
           style={{ animation: "eng-reveal 0.5s ease-out both" }}
         >
