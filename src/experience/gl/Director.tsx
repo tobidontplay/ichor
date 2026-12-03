@@ -99,6 +99,12 @@ export function Director() {
         stepBoot(tl);
         coalesceAt(birth.clock, rite.reduced);
         rite.density = 0;
+        if (birth.clock <= 0.0001 && birth.vel <= 0) {
+          birth.clock = 0;
+          birth.vel = 0;
+          setPhase("void");
+          break;
+        }
         if (birth.clock >= scaleT(TIMING.intro.end, rite.reduced)) {
           rite.timeScale = 1;
           setPhase("choice");
@@ -109,7 +115,15 @@ export function Director() {
         // The sealed lens: two discs beside the vein. A returning visitor's
         // saved lens auto-flares here and the ascent begins without a click;
         // a first visitor seals by clicking a disc.
-        coalesceAt(Infinity, rite.reduced);
+        if (birth.vel < 0) stepBoot(tl);
+        coalesceAt(birth.clock, rite.reduced);
+        if (birth.clock < scaleT(TIMING.intro.end, rite.reduced) - 0.01) {
+          rite.path = null;
+          rite.sealLock = 0;
+          rite.choiceFlare = 0;
+          setPhase("coalesce");
+          break;
+        }
         // the scroll that finished the gathering carries straight into the
         // reach: what is left of its glide speeds the lenses outward
         birth.vel *= Math.exp(-TIMING.boot.friction * tl);

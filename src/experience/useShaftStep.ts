@@ -8,8 +8,8 @@
 // reset the one-shot shaft boot).
 import { useEffect, useRef } from "react";
 import { ENGINES } from "./engines";
-import { clamp, expo, rite, smooth } from "./rite";
-import { stepShaft } from "./engine";
+import { clamp, expo, rite, setPhase, smooth } from "./rite";
+import { shaft, stepShaft } from "./engine";
 import { useFrame } from "./useFrame";
 
 const ASCENDING = new Set(["ascent", "summit", "offering", "afterimage"]);
@@ -47,6 +47,16 @@ export function useShaftStep() {
 
     if (!ASCENDING.has(rite.phase)) return;
     stepShaft(dt);
+    if (
+      (rite.phase === "ascent" || rite.phase === "summit") &&
+      shaft.target <= 0.0001 &&
+      shaft.altitude <= 0.01
+    ) {
+      rite.path = null;
+      rite.sealLock = 0;
+      rite.choiceFlare = 0;
+      setPhase("choice");
+    }
 
     // engine proximity, then the pool stretched into a membrane. Moved out of
     // the director so the film keeps easing while the canvas is paused.

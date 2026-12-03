@@ -7,7 +7,7 @@
 // plunging the viewer inside the engine volume. Backward input or Escape
 // releases the lock and hands vertical velocity back gently.
 
-import { clamp, rite } from "./rite";
+import { clamp, rite, setPhase } from "./rite";
 import { ENGINES, SUMMIT_START } from "./engines";
 import { MID_DWELLS } from "./surface/middle";
 import { track as sendAnalytics } from "../lib/analytics";
@@ -82,6 +82,14 @@ function release(dir: number) {
 /** Feed one normalised input impulse. Positive means "scroll down" / ascend. */
 export function input(d: number) {
   const phase = rite.phase;
+  if (phase === "offering" || phase === "afterimage") {
+    if (d < 0) {
+      rite.offering = 0;
+      rite.afterimage = 0;
+      rite.flash = 0;
+      setPhase("summit");
+    } else return;
+  }
   // Acts 0 and 1: the same scroll gathers the thread into the body
   if (phase === "void" || phase === "coalesce" || phase === "choice") {
     bootInput(d);

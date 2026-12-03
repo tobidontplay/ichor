@@ -345,7 +345,7 @@ export function Middle() {
       <div ref={screen} className="absolute" style={{ opacity: 0 }}>
         <div
           ref={scaler}
-          className="absolute left-0 top-0 overflow-hidden rounded-[14px] bg-[#0d1117]/95 text-white"
+          className="hidden absolute left-0 top-0 overflow-hidden rounded-[14px] bg-[#0d1117]/95 text-white"
           style={{
             width: W,
             height: H,
@@ -500,6 +500,59 @@ export function Middle() {
             style={{ opacity: 0 }}
           >
             {M.wall.overflow}
+          </div>
+        </div>
+        <div
+          className="absolute inset-0 overflow-hidden rounded-[14px] border border-white/15 bg-[#07080b]/95 text-white shadow-[0_20px_80px_rgba(0,0,0,.45)]"
+          style={sans}
+        >
+          <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+            <div className="flex items-center gap-3 text-[11px] tracking-[0.22em] text-white/80">
+              <span className="size-2 rounded-full bg-[#e0a94a] shadow-[0_0_14px_rgba(224,169,74,.8)]" />
+              APOTHEOSIS / SYSTEM
+            </div>
+            <span className="text-[9px] tracking-[0.28em] text-white/40">LIVE / 01</span>
+          </div>
+          <div className="grid h-[calc(100%-57px)] gap-8 p-6 md:grid-cols-[1.2fr_.8fr]">
+            <div className="flex flex-col justify-between">
+              <div>
+                <div className="text-[10px] tracking-[0.28em] text-[#e0a94a]">
+                  THE WORK IS CLEAR
+                </div>
+                <div className="mt-4 max-w-[320px] text-[clamp(24px,4vw,42px)] font-light leading-[1.02] tracking-[-0.04em] text-white">
+                  A system that makes the next move visible.
+                </div>
+              </div>
+              <svg viewBox="0 0 460 150" className="mt-8 h-auto w-full max-w-[480px]">
+                {[35, 75, 115].map((y) => (
+                  <line key={y} x1="0" x2="460" y1={y} y2={y} stroke="rgba(255,255,255,.08)" />
+                ))}
+                <polyline
+                  points="0,118 58,110 112,116 168,72 224,86 274,40 334,55 390,24 460,34"
+                  fill="none"
+                  stroke="#e0a94a"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="390" cy="24" r="5" fill="#e0a94a" />
+              </svg>
+            </div>
+            <div className="flex flex-col justify-end border-l border-white/10 pl-6">
+              {[
+                ["INPUT", "SIGNAL"],
+                ["MATERIAL", "ICHOR"],
+                ["NEXT MOVE", "VISIBLE"],
+              ].map(([label, value]) => (
+                <div key={label} className="border-t border-white/10 py-4">
+                  <div className="text-[9px] tracking-[0.24em] text-white/40">{label}</div>
+                  <div className="mt-2 text-sm tracking-[0.12em] text-white/90">{value}</div>
+                </div>
+              ))}
+              <div className="mt-3 border-t border-[#e0a94a]/45 pt-4 text-[9px] tracking-[0.22em] text-[#e0a94a]">
+                INTERFACE / RESOLVED
+              </div>
+            </div>
           </div>
         </div>
       </div>

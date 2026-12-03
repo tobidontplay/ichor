@@ -26,7 +26,7 @@ const PATHS: Array<{
     index: "02",
     title: "COMMISSION",
     sub: "A NEW WORLD",
-    price: "BY SCOPE",
+    price: "STARTING AT $15,000",
     description: "A complete environment shaped around your domain.",
   },
   {
@@ -181,6 +181,9 @@ export function SummitCommerce() {
               <h3 className="mt-3 text-3xl font-light tracking-[0.02em] text-white md:text-5xl">
                 {current.title}
               </h3>
+              <div className="mt-3 text-[10px] tracking-[0.28em] text-white/45">
+                STARTING AT $15,000
+              </div>
             </div>
             <button
               type="button"

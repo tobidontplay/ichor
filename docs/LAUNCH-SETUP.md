@@ -45,6 +45,8 @@ VITE_CHECKOUT_COMMISSION_URL=<commission deposit link>
 VITE_CHECKOUT_RETAINER_URL=<optional retainer link>
 ```
 
+For the commission path, create a Stripe product whose approved starting price or deposit is `$15,000`, configure the hosted payment page with the legal business details, receipt email, tax behavior, refund policy, and a success/cancel destination, then place the resulting hosted URL in `VITE_CHECKOUT_COMMISSION_URL`. Stripe should remain the source of truth for payment completion; do not mark an engagement paid solely because the browser returned to the site.
+
 If commission scope must be reviewed before payment, leave its URL unset. The summit will remain qualification-first instead of pretending a transaction occurred.
 
 ## 3. Domain and deployment

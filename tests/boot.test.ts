@@ -7,18 +7,18 @@ import { resetExperience } from "./reset";
 describe("boot clock and heartbeat", () => {
   beforeEach(() => resetExperience());
 
-  test("positive scroll in void and coalesce adds velocity; backward scroll only damps it", () => {
+  test("positive and negative scroll both feed the reversible boot clock", () => {
     rite.phase = "void";
     bootInput(0.2);
     expect(boot.vel).toBeGreaterThan(0);
     const forward = boot.vel;
     bootInput(-0.2);
     expect(boot.vel).toBeLessThan(forward);
-    expect(boot.vel).toBeGreaterThan(0);
+    expect(boot.vel).toBeLessThanOrEqual(0);
     expect(boot.clock).toBe(0);
   });
 
-  test("the boot clock only moves forward and holds when the visitor pauses", () => {
+  test("the boot clock can unwind while the visitor scrolls back", () => {
     rite.phase = "coalesce";
     bootInput(0.3);
     stepBoot(1 / 60);
@@ -27,9 +27,9 @@ describe("boot clock and heartbeat", () => {
     const vel = boot.vel;
     bootInput(-1);
     expect(boot.vel).toBeLessThan(vel);
-    // even a hard backward impulse does not unwind the clock
     const held = boot.clock;
-    expect(held).toBe(after);
+    stepBoot(1 / 60);
+    expect(boot.clock).toBeLessThan(held);
   });
 
   test("choice scroll never picks and only feeds lean velocity when no path is sealed", () => {
@@ -40,7 +40,9 @@ describe("boot clock and heartbeat", () => {
     boot.vel = 0;
     rite.path = "founder";
     bootInput(0.5);
-    expect(boot.vel).toBe(0);
+    expect(boot.vel).toBeGreaterThan(0);
+    bootInput(-1);
+    expect(boot.vel).toBeLessThan(0);
   });
 
   test("stepBoot caps speed and, once settled, runs on to the choice by itself", () => {
