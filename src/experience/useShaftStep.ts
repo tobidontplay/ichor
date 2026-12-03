@@ -54,6 +54,7 @@ export function useShaftStep() {
     let bestStrength = 0;
     let open = 0;
     ENGINES.forEach((t, i) => {
+      if (!t.onPath) return;
       const strength = smooth(0.09, 0.006, Math.abs(rite.altitude - t.altitude));
       if (strength > bestStrength) {
         bestStrength = strength;

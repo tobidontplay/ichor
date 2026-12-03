@@ -1265,3 +1265,14 @@ html.rite * {
     opacity: 1;
   }
 }
+
+/* the middle's self-filling form: a caret while a field is being typed */
+.ichor-field[data-caret="1"]::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -2px;
+  background: currentColor;
+}

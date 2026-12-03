@@ -90,13 +90,17 @@ export const SUMMIT_METERS = 9840;
 /** Meters shown by the HUD for a normalized altitude: the real climb, scaled. */
 export const altitudeMeters = (a: number) => Math.round(Math.max(0, a) * SUMMIT_METERS);
 
-export type RungId = "product" | "ichorGate" | "interface" | "radar" | "approach";
+export type RungId = "product" | "screen" | "wall" | "working" | "approach";
 
-/** The ladder rungs: one Ichor collar on the column at each act altitude. */
+/**
+ * The ladder rungs: one Ichor collar on the column at each beat of the
+ * middle (see surface/middle.ts), in the order the visitor meets them. The
+ * old ICHOR and TOMOGRAPHY RADAR gates are off the path, so none is a gate.
+ */
 export const RUNGS: readonly { id: RungId; at: number; gate: boolean }[] = [
-  { id: "product", at: ALT.product, gate: false },
-  { id: "ichorGate", at: ALT.ichorGate, gate: true },
-  { id: "interface", at: ALT.interface, gate: false },
-  { id: "radar", at: ALT.radar, gate: true },
+  { id: "product", at: 0.255, gate: false },
+  { id: "screen", at: 0.49, gate: false },
+  { id: "wall", at: 0.585, gate: false },
+  { id: "working", at: 0.71, gate: false },
   { id: "approach", at: ALT.approach, gate: false },
 ];

@@ -15,6 +15,7 @@ export function Instrument() {
   const [phase, setPhaseState] = useState<Phase>(rite.phase);
 
   const lines = useRef<HTMLDivElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
   const flow = useRef<HTMLSpanElement>(null);
   const temp = useRef<HTMLSpanElement>(null);
   const dens = useRef<HTMLSpanElement>(null);
@@ -57,6 +58,23 @@ export function Instrument() {
         lines.current.style.opacity = String(
           (rite.phase === "ascent" || rite.phase === "summit" ? 0.35 : 1) * (1 - rite.afterimage),
         );
+      }
+
+      // what this is: the intro lines etch in turn out of the settled body on
+      // the boot clock, hold through the start of the choice, and give way
+      // as the two lenses reach out
+      if (intro.current) {
+        const I = TIMING.intro;
+        const k = rite.reduced ? TIMING.reducedScale : 1;
+        const c = rite.phase === "coalesce" ? boot.clock : rite.phase === "choice" ? 1e9 : -1;
+        const leave =
+          rite.phase === "choice" ? 1 - smooth(0.25, 0.75, rite.choiceReveal) : rite.phase === "coalesce" ? 1 : 0;
+        const kids = Array.from(intro.current.children) as HTMLElement[];
+        kids.forEach((el, i) => {
+          const local = clamp((c - (I.start + i * I.lineStagger) * k) / (I.lineDur * k));
+          el.style.clipPath = `inset(0 ${(1 - local) * 100}% 0 0)`;
+          el.style.opacity = String(local * leave);
+        });
       }
 
       // the instrument stays off through the whole birth: the void shows only
@@ -187,6 +205,19 @@ export function Instrument() {
       <div ref={lines} className="absolute space-y-1" style={{ left: inset, bottom: inset }}>
         {SYSTEM_LINES.map((l) => (
           <div key={l} className="ichor-line whitespace-nowrap" style={{ opacity: 0 }}>
+            {l}
+          </div>
+        ))}
+      </div>
+
+      {/* what this is: the quiet beat between the shape and the choice */}
+      <div
+        ref={intro}
+        className="absolute space-y-2 text-right"
+        style={{ right: "calc(50% + 120px)", top: "50%", transform: "translateY(-50%)", maxWidth: "30vw" }}
+      >
+        {STRINGS.intro.map((l) => (
+          <div key={l} className="text-instrument" style={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}>
             {l}
           </div>
         ))}

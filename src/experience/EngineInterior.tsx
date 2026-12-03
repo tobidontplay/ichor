@@ -152,7 +152,7 @@ export function EngineInterior() {
     else if (shaft.lock < 0) {
       for (let k = 0; k < ENGINES.length; k++) {
         const def = ENGINES[k]!;
-        if (def.hasInterior && Math.abs(shaft.altitude - def.altitude) < 0.09)
+        if (def.onPath && def.hasInterior && Math.abs(shaft.altitude - def.altitude) < 0.09)
           preloadEngine(k, def);
       }
     }

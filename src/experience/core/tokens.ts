@@ -176,8 +176,23 @@ export const TIMING = {
     /** the corner HUD fades in after the last line */
     hudStart: 8.6,
     hudDur: 0.8,
-    /** hand-off to Act 2 */
+    /** the HUD is up; the old hand-off point to Act 2 */
     end: 9.7,
+  },
+
+  /**
+   * What this is: the intro lines etch out of the settled body, one after
+   * the other, then the choice begins. Same boot clock, so scroll moves it
+   * and it runs on by itself at a reading pace when the visitor rests.
+   */
+  intro: {
+    start: 9.4,
+    lineStagger: 1.5,
+    lineDur: 0.9,
+    /** the act clock may run no faster than this while the lines read */
+    vmax: 1.5,
+    /** the choice begins */
+    end: 13.2,
   },
 
   /**

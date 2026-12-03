@@ -103,6 +103,12 @@ export type SurfaceState = {
   beat: number;
   /** 0..1 where this beat's pulse has travelled up the thread */
   beatPhase: number;
+  /** the carved form's own color: rgb and how far it leaves gold (shoe, screen) */
+  formTint: [number, number, number, number];
+  /** 1: the panel is the plain screen slab of the middle, 0: the carved Forge plate */
+  screenMode: number;
+  /** the screen slab's swell and glow at the wall, 0..1 */
+  wall: number;
 };
 
 const lobe = (): Lobe => ({ x: 0, y: 0, z: 0, radius: 0, heat: 0, glow: 0 });
@@ -136,6 +142,9 @@ export const surface: SurfaceState = {
   thread: 0,
   beat: 0,
   beatPhase: 0,
+  formTint: [1, 1, 1, 0],
+  screenMode: 0,
+  wall: 0,
 };
 
 /** Clear the swells; callers then set the ones they own this frame. */

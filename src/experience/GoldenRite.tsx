@@ -25,6 +25,7 @@ import { IchorSurface } from "./surface/IchorSurface";
 import { IchorDust } from "./surface/IchorDust";
 import { surface } from "./surface/surface";
 import { coalesceAt } from "./surface/act1";
+import { Middle } from "./ui/Middle";
 import { RevealStack } from "./ui/RevealStack";
 import { CTAStrip } from "./ui/CTAStrip";
 import { ForgePanel } from "./ui/ForgePanel";
@@ -229,6 +230,7 @@ export default function GoldenRite() {
       <RungTags />
       <WarrantTrace />
       <RevealStack />
+      <Middle />
       <CTAStrip />
       <ForgePanel />
       <EngineInterior />

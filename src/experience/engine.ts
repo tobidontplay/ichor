@@ -9,7 +9,7 @@
 
 import { clamp, rite } from "./rite";
 import { ENGINES, SUMMIT_START } from "./engines";
-import { REVEAL_DWELLS } from "./surface/reveals";
+import { MID_DWELLS } from "./surface/middle";
 import { track as sendAnalytics } from "../lib/analytics";
 import { bootInput } from "./surface/boot";
 
@@ -59,7 +59,7 @@ const CAPTURE = 0.062;
  *  form and its copy register as the camera passes, without locking the axis.
  *  One wheel notch travels about a third as far through a hold as in open
  *  shaft, so each product takes several notches to pass. */
-const REVEAL_HOLDS = REVEAL_DWELLS;
+const REVEAL_HOLDS = MID_DWELLS;
 const REVEAL_BAND = 0.03;
 const REVEAL_DWELL = 4.2;
 
@@ -172,7 +172,7 @@ function substep() {
 
   // magnetic capture: bleed speed off inside the approach band of an interior
   for (let i = 0; i < ENGINES.length; i++) {
-    if (i === shaft.skip || !ENGINES[i]!.hasInterior) continue;
+    if (i === shaft.skip || !ENGINES[i]!.hasInterior || !ENGINES[i]!.onPath) continue;
     const dist = Math.abs(shaft.target - ENGINES[i]!.altitude);
     if (dist < CAPTURE) {
       const k = 1 - dist / CAPTURE;
@@ -201,7 +201,7 @@ function substep() {
   if (next === 0 || next === 1) shaft.velocity = 0;
 
   for (let i = 0; i < ENGINES.length; i++) {
-    if (i === shaft.skip || !ENGINES[i]!.hasInterior) continue;
+    if (i === shaft.skip || !ENGINES[i]!.hasInterior || !ENGINES[i]!.onPath) continue;
     const a = ENGINES[i]!.altitude;
     const crossed = (from - a) * (next - a) <= 0 && Math.abs(from - a) > 0.0000001;
     if (crossed) {

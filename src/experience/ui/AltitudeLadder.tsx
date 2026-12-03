@@ -4,11 +4,15 @@ import { enter, seek, shaft } from "../engine";
 import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 import { STRINGS } from "../core/strings";
+import { RUNGS as MID_RUNGS } from "../core/altitude";
 import { revealPresence } from "./RevealStack";
 
+// the climb's own beats (the old engine gates are off the path)
 const RUNGS = [
   { altitude: 1, ...STRINGS.ladder.summit },
-  ...ENGINES.map((e) => ({ altitude: e.altitude, label: e.name, note: e.matter })).reverse(),
+  ...MID_RUNGS.map((r) => ({ altitude: r.at, label: STRINGS.rungs[r.id], note: STRINGS.ladderNotes[r.id] }))
+    .filter((r) => r.altitude < 0.9)
+    .reverse(),
   { altitude: 0, ...STRINGS.ladder.bedrock },
 ];
 

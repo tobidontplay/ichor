@@ -11,6 +11,11 @@ import { easeForge, forgeActs, forgeBlend } from "./forge";
 import { BODY, GOLD_F0, GOLD_RAMP, GOLD_LOOK, MOLTEN_CORE, SKIN, SLAB, VEIN } from "../core/tokens";
 import { getWordmarkMask } from "./wordmarkMask";
 import { MAX_GATES, MAX_RUNGS, surface } from "./surface";
+import { mid } from "./middle";
+
+/** the middle's screen slab, in its own scale: half width and half height */
+export const SCREEN = { halfW: 0.84, halfH: 0.53, x: 1.08, z: 0.55 } as const;
+const _c = new THREE.Vector3();
 
 const ease = (k: number) => k * k * (3 - 2 * k);
 const smoothstep = (a: number, b: number, x: number) => {
@@ -78,6 +83,29 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
   u.uFormSpin.value.set(-0.3 + 0.5 * Math.sin(rite.t * 0.42) + rite.px * 0.35, 0.16);
   let S = 0.78 * (0.3 + 0.7 * gi);
   u.uPanelC.value.set(0.42 * gi, y, 0.9 * gi, S);
+  if (s.screenMode > 0.5) {
+    // the screen grows sideways out of the column's flank, its left edge
+    // staying inside the body, so the screen is always joined to the material
+    S = 0.25 + 0.75 * gi;
+    u.uPanelC.value.set(0.2 + (SCREEN.x - 0.2) * gi, y, SCREEN.z * gi, S);
+    u.uScreen.value.set(1, SCREEN.halfW, SCREEN.halfH, s.wall);
+    // project the full grown face to CSS pixels for the DOM screen that
+    // rides on it (and for the mess that waits where it will grow)
+    const P = { x: SCREEN.x, y, z: SCREEN.z };
+    const hw = SCREEN.halfW;
+    const hh = SCREEN.halfH;
+    const fz = P.z + 0.05;
+    _c.set(P.x - hw, P.y + hh, fz).project(camera);
+    const x0 = (_c.x + 1) * 0.5 * window.innerWidth;
+    const y0 = (1 - _c.y) * 0.5 * window.innerHeight;
+    _c.set(P.x + hw, P.y - hh, fz).project(camera);
+    const x1 = (_c.x + 1) * 0.5 * window.innerWidth;
+    const y1 = (1 - _c.y) * 0.5 * window.innerHeight;
+    mid.rect.x = x0;
+    mid.rect.y = y0;
+    mid.rect.w = x1 - x0;
+    mid.rect.h = y1 - y0;
+  } else u.uScreen.value.x = 0;
 
   // the Forge: at the summit the presets carve the seed instead
   easeForge(dt);
@@ -98,6 +126,8 @@ function driveForms(u: any, camera: THREE.Camera, dt: number) {
     u.uFormC.value.set(0, fy, 0.95 * act, 1.3 * (0.15 + 0.85 * act));
     u.uFormSpin.value.set(rite.t * 0.25, 0.12);
     const pi = b.pI * collapse;
+    // the Forge keeps its carved interface plate
+    u.uScreen.value.x = 0;
     S = 0.85 * (0.12 + 0.88 * pi);
     u.uPanelC.value.set(0, fy + 0.18, 0.55 + 0.4 * pi, S);
   }
@@ -255,6 +285,8 @@ const FRAG = /* glsl */ `
   uniform vec2 uRung[${MAX_RUNGS}];  // Act 3 collars: y, amount
   uniform vec2 uGate[${MAX_GATES}];  // Act 3 gate pools: y, amount
   uniform vec4 uApproach;     // Act 7 and the Forge: column twist, seed y, seed radius, neck
+  uniform vec4 uFormTint;     // the carved form's own color: rgb, how far it leaves gold
+  uniform vec4 uScreen;       // middle screen slab: mode, half width, half height, wall swell
   uniform vec3 uThread;       // Acts 0 and 1: thread presence, heartbeat 0..1, pulse phase 0..1
   uniform vec4 uTerrain;      // Forge terrain relief: amount, yaw, pitch, roll
   uniform vec4 uSlabDim;      // half width, half height, half depth, rounding
@@ -600,33 +632,42 @@ const FRAG = /* glsl */ `
 
   // a running shoe, toe toward +x: a thick sole with a lifted toe, a padded
   // upper that rises to the heel, a collar opening, laces and a stitch line
+  // A cap-toe oxford on a long, low last: a thin sole with a welt and a
+  // stacked heel block, an almond toe box, closed lacing over the instep and
+  // a heel counter with a cut collar. (The slot the old sneaker used.)
   float fSneaker(vec3 q){
-    vec3 s = q - vec3(0.0, -0.25, 0.0);
-    s.y -= 0.16 * smoothstep(0.3, 0.75, s.x) * (s.x - 0.3);
-    float w = 0.235 - 0.05 * smoothstep(-0.2, 0.7, s.x) + 0.02 * smoothstep(-0.3, -0.7, s.x);
-    float sole = sdRoundBox(s, vec3(0.74, 0.07, w), 0.065);
-    // midsole groove running round the sole
-    sole += 0.012 * exp(-pow((s.y - 0.0) / 0.012, 2.0));
-    vec3 u = q - vec3(-0.05, -0.06, 0.0);
-    float upper = sdEllipsoid(u, vec3(0.68, 0.3, 0.21));
-    float topLine = u.y - (0.22 - 0.2 * smoothstep(-0.35, 0.7, u.x));
-    upper = smax(upper, topLine, 0.07);
-    float heel = sdEllipsoid(q - vec3(-0.5, -0.02, 0.0), vec3(0.22, 0.26, 0.2));
-    // a rounded toe cap so the front reads as a shoe, not a slipper
-    float toe = sdEllipsoid(q - vec3(0.5, -0.12, 0.0), vec3(0.26, 0.14, 0.2));
-    upper = smin(upper, toe, 0.08);
-    upper = smin(upper, heel, 0.09);
-    float tongue = sdEllipsoid(q - vec3(-0.12, 0.15, 0.0), vec3(0.18, 0.09, 0.09));
-    upper = smin(upper, tongue, 0.05);
-    float collar = sdEllipsoid(q - vec3(-0.36, 0.24, 0.0), vec3(0.2, 0.12, 0.125));
-    upper = smax(upper, -collar, 0.035);
-    float d = smin(sole, upper, 0.035);
-    // laces: ridges across the instep
-    float lb = smoothstep(0.12, 0.06, abs(q.z)) * smoothstep(-0.26, -0.18, q.x) * smoothstep(0.34, 0.24, q.x) * step(0.0, q.y);
-    d -= 0.014 * lb * smoothstep(0.35, 1.0, 0.5 + 0.5 * sin(q.x * 52.0));
-    // a stitched panel line sweeping from the heel to the toe box
-    float sl = abs(q.y + 0.07 - 0.18 * smoothstep(0.3, -0.5, q.x));
-    d += 0.006 * smoothstep(0.012, 0.0, sl) * smoothstep(0.2, 0.8, 0.5 + 0.5 * sin(q.x * 110.0)) * step(-0.62, q.x);
+    float x = q.x;
+    // the last narrows from the ball to an almond toe and to the heel
+    float w = mix(0.155, 0.2, smoothstep(-0.7, 0.05, x)) * (1.0 - 0.5 * smoothstep(0.3, 0.82, x));
+    // toe spring: the tip lifts a little off the ground
+    float lift = 0.09 * pow(max(x - 0.42, 0.0), 2.0) * 3.0;
+    vec3 s = q - vec3(0.0, -0.31 + lift, 0.0);
+    float sole = sdRoundBox(s, vec3(0.78, 0.022, w + 0.014), 0.02);
+    // the stacked heel block under the back of the sole
+    float heelBlock = sdRoundBox(q - vec3(-0.6, -0.365, 0.0), vec3(0.135, 0.045, 0.14), 0.012);
+    // the upper: a long low toe box, the instep and the quarters
+    float toeBox = sdEllipsoid(q - vec3(0.36, -0.215 + lift * 0.6, 0.0), vec3(0.46, 0.105, w * 0.98));
+    float instep = sdEllipsoid(q - vec3(-0.05, -0.15, 0.0), vec3(0.44, 0.19, 0.185));
+    float quarter = sdEllipsoid(q - vec3(-0.42, -0.135, 0.0), vec3(0.33, 0.2, 0.165));
+    float upper = smin(smin(toeBox, instep, 0.12), quarter, 0.1);
+    // flat underneath, so the upper sits on the welt
+    upper = smax(upper, -0.29 - q.y + lift, 0.02);
+    // the topline falls from the heel to the throat
+    upper = smax(upper, q.y - (0.07 - 0.12 * smoothstep(-0.25, 0.25, x)), 0.035);
+    // the collar opening, cut into the top of the quarters
+    float opening = sdEllipsoid(q - vec3(-0.33, 0.06, 0.0), vec3(0.25, 0.14, 0.12));
+    upper = smax(upper, -opening, 0.025);
+    float d = smin(sole, upper, 0.018);
+    d = min(d, heelBlock);
+    // closed lacing: two facings meeting on the instep, with lace bars
+    float onTop = step(0.0, q.y + 0.08) * smoothstep(0.1, 0.03, abs(q.z));
+    float lacing = smoothstep(-0.3, -0.24, x) * smoothstep(0.08, 0.02, x) * onTop;
+    d -= 0.008 * lacing * smoothstep(0.3, 1.0, 0.5 + 0.5 * sin(x * 70.0));
+    d += 0.004 * lacing * smoothstep(0.012, 0.0, abs(q.z));
+    // the cap toe seam across the toe box, and the welt seam round the sole
+    float cap = abs(x - 0.47 - 0.6 * q.z * q.z);
+    d += 0.005 * smoothstep(0.01, 0.0, cap) * step(-0.27, q.y);
+    d += 0.003 * smoothstep(0.008, 0.0, abs(s.y - 0.02));
     return d;
   }
 
@@ -702,6 +743,14 @@ const FRAG = /* glsl */ `
     vec3 q = (p - uPanelC.xyz) / S;
     float bound = length(q) - 1.42;
     if (bound * S > 0.22) return bound * S;
+    // the middle's screen: a plain slab the DOM screen sits on, its edges
+    // still liquid, swelling a little at the wall
+    if (uScreen.x > 0.5){
+      vec3 hb = vec3(uScreen.y, uScreen.z, 0.045) * (1.0 + 0.05 * uScreen.w);
+      float ds = sdRoundBox(q, hb, 0.06);
+      ds += 0.006 * vnoise(q * 6.0 + vec3(0.0, uTime * 0.5, 0.0)) * smoothstep(0.02, -0.02, abs(abs(q.x) - hb.x) - 0.04);
+      return ds * S;
+    }
     float d = sdRoundBox(q, vec3(1.1, 0.72, 0.05), 0.05);
     vec3 fq = q - vec3(0.0, 0.0, 0.05);
     // card: a recessed well holding a raised image tile and two text bars
@@ -1063,6 +1112,16 @@ const FRAG = /* glsl */ `
           metal += vec3(1.1, 1.0, 0.9) * pow(max(dot(rb, normalize(vec3(0.3, 0.6, 0.75))), 0.0), 24.0) * st * uForm.z * 1.4;
         }
       }
+      // the carved form's own color (the shoe's leather, the screen's
+      // brand): the same metal law, its gold given way to the new hue
+      if (isF > 0.0 && uFormTint.w > 0.001){
+        float lum = dot(metal, vec3(0.2126, 0.7152, 0.0722));
+        vec3 hue = uFormTint.rgb;
+        // a leather or lacquer read: the hue carries the body, the highlights
+        // stay bright and nearly white, the shadows go deep
+        vec3 recol = hue * (0.18 + 1.9 * lum) + vec3(1.0, 0.95, 0.9) * pow(lum, 2.2) * 0.9;
+        metal = mix(metal, recol, uFormTint.w * isF);
+      }
       if (uSlab > 0.6 && isB > 0.0){
         float a = letterMask(p);
         float m = a * smoothstep(0.6, 1.0, uSlab) * (1.0 - smoothstep(0.0, 0.4, uShatter));
@@ -1077,7 +1136,7 @@ const FRAG = /* glsl */ `
       }
       vein = mix(vein, metal, isM);
     }
-    // ---- one gold for the whole site --------------------------------------
+    // ---- the starting gold (the middle tints it) ---------------------------------
     // The column shares the birth metal's language: a polished skin that
     // throws the same studio streaks and rig glints over its liquid body, so
     // the gold reads as metal everywhere instead of a flat painted fill.
@@ -1184,6 +1243,8 @@ export function IchorSurface() {
           uGate: { value: Array.from({ length: MAX_GATES }, () => new THREE.Vector2()) },
           uApproach: { value: new THREE.Vector4() },
           uThread: { value: new THREE.Vector3() },
+          uFormTint: { value: new THREE.Vector4(1, 1, 1, 0) },
+          uScreen: { value: new THREE.Vector4(0, SCREEN.halfW, SCREEN.halfH, 0) },
           uTerrain: { value: new THREE.Vector4() },
           uSlabY: { value: SLAB.y },
           uSphereR: { value: SLAB.sphereRadius },
@@ -1276,6 +1337,7 @@ export function IchorSurface() {
     }
     // the beating thread, and the birth body that gathers onto it
     u.uThread.value.set(s.thread, s.beat, s.beatPhase);
+    u.uFormTint.value.set(s.formTint[0], s.formTint[1], s.formTint[2], s.formTint[3]);
     u.uGather.value = rite.gather;
     u.uChurn.value = rite.churn;
     u.uSlab.value = rite.slab;

@@ -20,6 +20,9 @@ export interface EngineDef {
   read: string;
   lenses: string[];
   hasInterior: boolean;
+  /** false: kept in the build (and the radar keeps its own canvas), but no
+   *  longer met on the visitor's climb, so it cannot interrupt the story */
+  onPath: boolean;
 }
 
 export const ENGINES: EngineDef[] = [
@@ -27,15 +30,16 @@ export const ENGINES: EngineDef[] = [
     id: "ichor",
     index: "01 / 2",
     name: "ICHOR",
-    matter: "SOLID LIQUID GOLD",
+    matter: "LIQUID GOLD, TO START",
     altitude: ALT.ichorGate,
     brief:
-      "A living framework of solid liquid gold. It becomes your product, your interface, your terrain. The shaft you are ascending is its interior.",
+      "A living material that starts as liquid gold. It changes color and form to become your product, your interface, your terrain.",
     interior: "THIS IS THE BODY / CONTINUE ASCENDING",
     domain: "FORM / FLOW / ADOPT",
-    read: "The whole site is made of Ichor. Watch it take the shape of products, interfaces and terrain as you ascend.",
+    read: "Ichor starts as liquid gold. Watch it change color and take the shape of products, interfaces and terrain as you climb.",
     lenses: ["PRODUCT", "INTERFACE", "TERRAIN"],
     hasInterior: false,
+    onPath: false,
   },
   {
     id: "radar",
@@ -50,6 +54,7 @@ export const ENGINES: EngineDef[] = [
     read: "A dense volume you can open at any depth. Drive the scan plane to slice through the subject and read what is buried.",
     lenses: ["PRODUCT", "DEFENSE SWARM", "UNDERGROUND GRID", "SEISMIC RISK"],
     hasInterior: true,
+    onPath: false,
   },
 ];
 
@@ -64,6 +69,7 @@ export const SHAFT_DEPTH = 3.1;
 
 export function engineAt(altitude: number): number {
   for (let i = 0; i < ENGINES.length; i++) {
+    if (!ENGINES[i]!.onPath) continue;
     if (Math.abs(altitude - ENGINES[i]!.altitude) < 0.055) return i;
   }
   return -1;

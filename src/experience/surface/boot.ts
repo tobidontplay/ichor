@@ -36,7 +36,11 @@ export function bootInput(d: number) {
 function cap(clock: number) {
   const h = B.nameHold;
   const inHold = smooth(h[0] - 0.3, h[0], clock) * (1 - smooth(h[1], h[1] + 0.3, clock));
-  return B.vmax + (B.nameVmax - B.vmax) * inHold;
+  // the intro lines get a reading pace however fast the scroll
+  const I = TIMING.intro;
+  const inIntro = smooth(I.start - 0.4, I.start, clock);
+  const c = B.vmax + (B.nameVmax - B.vmax) * inHold;
+  return c + (I.vmax - c) * inIntro;
 }
 
 /** Advance the scroll-fed clock by dt seconds of wall time. */

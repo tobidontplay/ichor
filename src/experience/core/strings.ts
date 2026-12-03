@@ -65,30 +65,54 @@ export const STRINGS = {
     sealedHint: (lens: string) => `SCROLL TO ASCEND : ${lens} LENS SEALED`,
   },
 
-  /** Acts 4 to 6: the in-shaft revelation cards */
-  reveals: {
+  /**
+   * After the name and the shape, before the choice: what this is, in one
+   * breath. Two short lines, etched out of the gathered material in turn.
+   */
+  intro: [
+    "Apotheosis Labs is a creative digital agency.",
+    "Ichor is the liquid gold it uses to shape products and interfaces.",
+  ],
+
+  /** The middle of the climb (surface/middle.ts), in visit order */
+  middle: {
     product: {
-      tag: "CAPABILITY 01 / ICHOR / PRODUCT",
-      head: "YOUR PRODUCT, MADE OF ICHOR.",
-      sub: "Ichor adapts to any form, any brand, any object.",
-      case: "CASE / FOOTWEAR. A brand showed an unreleased sole construction before a single prototype was cut. The silhouette is Ichor; the layers inside are the radar's read.",
-      /** the live label naming the form the body holds right now */
-      forms: ["FORM 01 / SNEAKER", "FORM 02 / BOTTLE", "FORM 03 / RING"],
+      // neutral placeholders until Tobi approves real product copy: no
+      // invented name, price or materials
+      tag: "PRODUCT PAGE",
+      name: "Dress shoe",
+      line: "Placeholder product. Copy to come.",
+      price: "",
+      colorLabel: "Color",
+      colors: ["Gold", "Brown", "Black"],
     },
-    interface: {
-      tag: "CAPABILITY 01 / ICHOR / INTERFACE",
-      head: "ICHOR BECOMES THE INTERFACE.",
-      sub: "Buttons, forms, dashboards. The interface itself becomes a physical material.",
-      case: "CASE / FLIGHT DECK. Throttle and trim controls rendered in solid gold, readable at arm's length in low light, answering to the cursor.",
-      forms: ["CARD : BUTTON : FIELD : TOGGLE"],
+    mess: {
+      tag: "WHAT MOST TEAMS START WITH",
+      file: "Example spreadsheet (placeholder)",
     },
-    radar: {
-      tag: "CAPABILITY 02 / TOMOGRAPHY RADAR",
-      head: "SEE WHAT'S INSIDE.",
-      sub: "Pair Ichor with Tomography Radar for layered product inspection.",
-      case: "CASE / LUXURY OBJECTS. A house mapped the internals of a sealed case without opening it. Outer material, stitching, hardware, all on the scan plane.",
-      forms: [] as string[],
+    screen: {
+      title: "Orders",
+      live: "Live",
+      kpis: ["Revenue today", "Orders", "Avg. order"],
+      chart: "Revenue, last 14 days",
+      table: "Recent orders",
+      more: (n: number) => `+ ${n} more in the full table`,
+      form: "New order",
+      fields: ["Customer", "Product", "Quantity"],
+      submit: "Create order",
+      added: "Order added",
     },
+    wall: {
+      tag: "THE WALL",
+      rule: "Brand rule: the primary color is not gold.",
+      data: "And 14 rows of orders, with room for 6.",
+      adapted: "Adapted. The brand color holds, and every order still fits.",
+      nudge: "Try another brand color",
+      overflow: "14 rows. Room for 6.",
+      brands: ["Cobalt", "Emerald", "Crimson"],
+    },
+    /** the quiet right after the wall */
+    after: "It adapted. Now what can it do?",
   },
 
   /** the Warrant trace: shown only when a real run log is configured */
@@ -99,7 +123,7 @@ export const STRINGS = {
   },
 
   /** the Forge's product cycle, in the order the body carves them */
-  forgeProducts: ["SNEAKER", "BOTTLE", "RING"],
+  forgeProducts: ["SHOE", "BOTTLE", "RING"],
 
   /** the altitude ladder's fixed rungs (engine rungs come from engines.ts) */
   ladder: {
@@ -107,12 +131,21 @@ export const STRINGS = {
     bedrock: { label: "BEDROCK", note: "INITIALISATION" },
   },
 
+  /** the small second line under each climb rung on the ladder */
+  ladderNotes: {
+    product: "A SHOE THAT CHANGES COLOR",
+    screen: "A MESS MADE CLEAN",
+    wall: "IT ADAPTS",
+    working: "A SCREEN THAT WORKS",
+    approach: "SUMMIT",
+  },
+
   /** Act 3: tags beside the Ichor collars on the column */
   rungs: {
     product: "PRODUCT",
-    ichorGate: "ICHOR GATE",
-    interface: "INTERFACE",
-    radar: "TOMOGRAPHY RADAR",
+    screen: "THE SCREEN",
+    wall: "THE WALL",
+    working: "IT WORKS",
     approach: "THE FORGE",
     meters: (m: number) => `${String(m).padStart(4, "0")} M`,
   },

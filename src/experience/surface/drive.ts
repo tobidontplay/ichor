@@ -1,17 +1,15 @@
 // Maps the rite's vital signs onto the Ichor body each frame. This is the
 // single place that decides what form, color and swell the body has in each
 // act. Later acts add their form weights here, keyed off the altitude map.
-import { ACTS, ALT, RUNGS, actById, actPresence, altitudeToY } from "../core/altitude";
+import { ACTS, ALT, RUNGS, altitudeToY } from "../core/altitude";
 import { PATH_MARK } from "../core/tokens";
 import { lensState, LENS } from "./choice";
 import { ascentPresence, rungNear } from "./rungs";
 import { clamp, FORGE_Y, rite, smooth, THRESHOLDS } from "../rite";
 import { resetSwells, surface } from "./surface";
 import { beatPhase, heartbeat } from "./boot";
-import { interfacePresence, productPresence, productWeights } from "./reveals";
+import { leatherTint, mid, midAt } from "./middle";
 
-const PRODUCT = actById("product");
-const INTERFACE = actById("interface");
 
 /** world y of the choice discs, where the seal flare swells the column */
 const CHOICE_Y = 0.9;
@@ -67,27 +65,37 @@ export function driveBody() {
   // swells: the reveals bulge the body at the camera's level, the engine gate
   // swells it as the membrane rises, the choice flare rings it at the discs
   resetSwells();
-  const pP = actPresence(PRODUCT, rite.altitude);
-  const pI = actPresence(INTERFACE, rite.altitude);
-  if (pP > 0 || pI > 0) {
-    // a gentler swell than before: the forms themselves now carry the reveal,
-    // the column only gathers itself where they grow out of it
-    const act = pI > pP ? INTERFACE : PRODUCT;
+  // the middle (see middle.ts): the column gathers itself where the shoe and
+  // the screen grow out of it, at the crane's own level
+  const ascent = !boot && rite.phase !== "choice";
+  const m = midAt(rite.altitude);
+  const formOn = Math.max(m.shoe, m.screen);
+  if (ascent && formOn > 0) {
     const sw = s.swells[0];
-    sw.y = altitudeToY(act.at);
-    sw.amount = Math.max(pP, pI) * 0.35;
+    sw.y = altitudeToY(rite.altitude) + 0.3;
+    sw.amount = formOn * 0.3 + m.wallLoud * 0.25;
     sw.width = 1.4;
   }
 
-  // Acts 4 and 5: the products and the interface are carved from the body
-  const ascent = !boot && rite.phase !== "choice";
-  const pw = productWeights(rite.altitude);
-  s.forms[0] = pw[0];
-  s.forms[1] = pw[1];
-  s.forms[2] = pw[2];
-  s.productGrow = ascent ? productPresence(rite.altitude) : 0;
-  s.panelGrow = ascent ? interfacePresence(rite.altitude) : 0;
+  // The new path: one dress shoe, then the screen slab. The old charms
+  // (bottle, ring) and the carved interface plate stay for the Forge
+  // playground only
+  s.forms[0] = 1;
+  s.forms[1] = 0;
+  s.forms[2] = 0;
+  s.productGrow = ascent ? m.shoe : 0;
+  s.panelGrow = ascent ? m.screen : 0;
   s.forms[3] = s.panelGrow > 0.002 ? 1 : 0;
+  s.screenMode = 1;
+  s.wall = ascent ? m.wallLoud + mid.nudge * 0.5 * m.wallFlow : 0;
+  // color: the shoe leaves gold for leather; the screen leaves gold for the
+  // brand at the wall, on the same law
+  if (ascent && m.shoe > 0.001) {
+    s.formTint = leatherTint(mid.leather);
+  } else if (ascent && m.screen > 0.001) {
+    const b = mid.brandLin;
+    s.formTint = [b[0], b[1], b[2], m.wallFlow * 0.85];
+  } else s.formTint = [1, 1, 1, 0];
   if (rite.nearIndex >= 0 && rite.nearSeal > 0.01) {
     const gate = THRESHOLDS[rite.nearIndex];
     if (gate) {

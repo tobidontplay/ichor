@@ -3,7 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { clamp, expo, rite, setPhase, SHAFT_HEIGHT, smooth, spring } from "../rite";
 import { resetShaft, shaft } from "../engine";
-import { INTERFACE_REVEAL, PRODUCT_REVEAL, SUMMIT_START } from "../engines";
+import { SUMMIT_START } from "../engines";
+import { midAt, stepMiddle } from "../surface/middle";
 import { BOOT_CAMERA, TIMING } from "../core/tokens";
 import { driveBody } from "../surface/drive";
 import { coalesceAt, scaleT } from "../surface/act1";
@@ -98,7 +99,7 @@ export function Director() {
         stepBoot(tl);
         coalesceAt(birth.clock, rite.reduced);
         rite.density = 0;
-        if (birth.clock >= scaleT(TIMING.coalesce.end, rite.reduced)) {
+        if (birth.clock >= scaleT(TIMING.intro.end, rite.reduced)) {
           rite.timeScale = 1;
           setPhase("choice");
         }
@@ -206,6 +207,7 @@ export function Director() {
       rite.afterimage = expo(rite.afterimage, 1, 0.7, tl);
     }
 
+    stepMiddle(phys);
     driveBody();
 
     // ---- the crane ----------------------------------------------------------
@@ -227,10 +229,11 @@ export function Director() {
     // the camera closes in at each in-shaft reveal so the product and
     // interface morphs fill the frame; the reveal bodies ride the crane, so
     // the camera holds close and stays level across each whole reveal window
-    const prodGate = 1 - smooth(0.05, 0.1, Math.abs(rite.altitude - (PRODUCT_REVEAL + 0.03)));
-    const ifaceGate = 1 - smooth(0.05, 0.1, Math.abs(rite.altitude - INTERFACE_REVEAL));
-    const reveal = Math.max(prodGate, ifaceGate);
-    const revealPush = reveal * 1.4;
+    // the middle: the camera holds close while the shoe and the screen are
+    // out of the body, and leans in a little more at the wall
+    const ms = midAt(rite.altitude);
+    const reveal = boot ? 0 : Math.max(ms.shoe, ms.mess, ms.screen);
+    const revealPush = reveal * 1.4 + (boot ? 0 : ms.wallLoud * 0.35);
     const revealLook = reveal;
     const ascentZ = Math.max(
       2.4,

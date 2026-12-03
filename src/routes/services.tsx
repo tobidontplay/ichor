@@ -4,7 +4,7 @@ import { ENGINES } from "../experience/engines";
 
 const TITLE = "Services | Apotheosis Labs";
 const DESCRIPTION =
-  "Two capabilities: Ichor, liquid gold that adopts any form, and Tomography Radar, a scan engine that slices any subject at any depth. Commissioned environments for high stakes systems.";
+  "Two capabilities: Ichor, a material that starts as liquid gold and adopts any form, and Tomography Radar, a scan engine that slices any subject at any depth. Commissioned environments for high stakes systems.";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -32,7 +32,7 @@ function Services() {
   return (
     <CommercialShell
       title="THE TWO CAPABILITIES"
-      lede="One material, one instrument. Ichor is solid liquid gold that adopts any form. Tomography Radar slices any subject at any depth. The environments are not dashboards; they are physics."
+      lede="One material, one instrument. Ichor starts as liquid gold and changes color and form to fit the job. Tomography Radar slices any subject at any depth. The environments are not dashboards; they are physics."
     >
       <div className="grid gap-5 md:grid-cols-2">
         {ENGINES.map((e) => (
