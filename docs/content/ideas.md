@@ -11,6 +11,7 @@ a senior-signal moment. One row per idea. Keep it raw. You will mine this later.
 | 2026-12-03 | [0003](../ai-log/entries/0003-2026-12-03-apotheosis-integration.md)    | teaching | a product can grow out of the vein instead of appearing beside it     | The scroll scalar can drive form separation, connector neck, and color together so the shoe, bottle, and ring feel like one material becoming many products. |
 | 2026-12-03 | [0004](../ai-log/entries/0004-2026-12-03-cinematic-summit-commerce.md) | decision | a checkout can be part of the story without becoming a fake dashboard | The summit earns attention like a film, then hands the visitor to an honest payment provider instead of pretending a form submission was a sale.             |
 | 2026-12-03 | [0005](../ai-log/entries/0005-2026-12-03-build-cinematic-commerce.md)  | win      | the summit now distinguishes a brief from a payment                   | A conversion surface can stay cinematic while still exposing a real provider-backed handoff.                                                                 |
+| 2026-12-03 | [0006](../ai-log/entries/0006-2026-12-03-launch-setup-handoff.md)      | teaching | deployment is a chain of verified handoffs                            | A beautiful site is not launch-ready until mail, money, domain, legal, and production proof each have an owner.                                              |
 
 ## How the AI should fill this
 

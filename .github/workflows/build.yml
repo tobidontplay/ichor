@@ -35,6 +35,10 @@ jobs:
           # public build-time values; unset values fall back to the
           # documented not-configured states in the app
           VITE_LEAD_ENDPOINT: ${{ vars.VITE_LEAD_ENDPOINT }}
+          VITE_WEB3FORMS_KEY: ${{ vars.VITE_WEB3FORMS_KEY }}
+          VITE_CHECKOUT_LICENSE_URL: ${{ vars.VITE_CHECKOUT_LICENSE_URL }}
+          VITE_CHECKOUT_COMMISSION_URL: ${{ vars.VITE_CHECKOUT_COMMISSION_URL }}
+          VITE_CHECKOUT_RETAINER_URL: ${{ vars.VITE_CHECKOUT_RETAINER_URL }}
           VITE_ANALYTICS_ENDPOINT: ${{ vars.VITE_ANALYTICS_ENDPOINT }}
           VITE_WARRANT_LOG_URL: ${{ vars.VITE_WARRANT_LOG_URL }}
 
