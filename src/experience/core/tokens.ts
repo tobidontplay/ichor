@@ -77,12 +77,14 @@ export const GOLD_LOOK = {
  */
 export const SLAB = {
   y: 1.0,
-  sphereRadius: 1.0,
-  halfWidth: 2.45,
-  halfHeight: 0.575,
-  halfDepth: 0.3,
+  // about 0.8 of the s13 size, measured against the previous build's stills
+  // (the sphere about 0.35 and the slab about 0.82 of the frame height wide)
+  sphereRadius: 0.8,
+  halfWidth: 1.98,
+  halfHeight: 0.465,
+  halfDepth: 0.24,
   round: 0,
-  carveDepth: 0.05,
+  carveDepth: 0.045,
 } as const;
 
 /**
