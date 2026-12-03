@@ -15,6 +15,10 @@ const INTERFACE = actById("interface");
 /** world y of the choice discs, where the seal flare swells the column */
 const CHOICE_Y = 0.9;
 
+/** where sealLock and choiceFlare stood at the hand-off into the ascent */
+const SWELL_REST_LOCK = 0.903;
+const SWELL_REST_FLARE = 0.96;
+
 export function driveBody() {
   const s = surface;
   const boot = rite.phase === "void" || rite.phase === "coalesce";
@@ -82,9 +86,15 @@ export function driveBody() {
     }
   }
   if (rite.choiceFlare > 0.01) {
+    // the bead the seal leaves on the column rests where the hand-off finds
+    // it (seal about 0.903, flare about 0.96), as it always has; the Director
+    // now carries both on to 1 for the melt, so the swell reads them capped
     const sw = s.swells[2];
     sw.y = CHOICE_Y;
-    sw.amount = rite.choiceFlare * 0.45 * (1 - smooth(0.6, 1, rite.sealLock) * 0.5);
+    sw.amount =
+      Math.min(rite.choiceFlare, SWELL_REST_FLARE) *
+      0.45 *
+      (1 - smooth(0.6, 1, Math.min(rite.sealLock, SWELL_REST_LOCK)) * 0.5);
     sw.width = 0.35;
   }
 
