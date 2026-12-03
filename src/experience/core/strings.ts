@@ -125,6 +125,56 @@ export const STRINGS = {
     contactAria: "Contact Apotheosis Labs at the summit",
   },
 
+  /** Act 9: the golden brief terminal, and what the visitor is told about delivery */
+  brief: {
+    dialogLabel: "Golden brief terminal",
+    fields: {
+      name: {
+        label: "01 / NAME",
+        question: "WHO IS MAKING THE OFFERING?",
+        placeholder: "FULL NAME",
+        hint: "The identity the reply returns to.",
+      },
+      domain: {
+        label: "02 / DOMAIN",
+        question: "WHAT DOMAIN DOES THE BUILD SERVE?",
+        placeholder: "PRODUCT, INTERFACE, TERRAIN, OTHER",
+        hint: "Where Ichor will work for you.",
+      },
+      desire: {
+        label: "03 / DESIRE",
+        question: "WHAT MUST THE ENVIRONMENT MAKE UNDENIABLE?",
+        placeholder: "DESCRIBE THE RESULT YOU WANT",
+        hint: "The result, not the features.",
+      },
+      channel: {
+        label: "04 / RETURN CHANNEL",
+        question: "WHERE SHOULD THE ANSWER BE SENT?",
+        placeholder: "EMAIL ADDRESS",
+        hint: "The address the brief reply goes to.",
+      },
+    },
+    errors: {
+      blank: "This field cannot be left blank.",
+      email: "A reachable address is required so the brief can be answered.",
+      rejected: "The brief was not received. Try again.",
+      network: "The brief could not reach Apotheosis Labs. Check your connection and try again.",
+    },
+    back: "BACK",
+    next: "NEXT FIELD",
+    submit: "FORGE MY BRIEF",
+    sending: "SENDING...",
+    sent: (email: string) => `BRIEF RECEIVED. THE REPLY WILL COME TO ${email.toUpperCase()}.`,
+    notConfigured:
+      "BRIEF DELIVERY IS NOT CONNECTED ON THIS BUILD. NOTHING WILL BE SENT UNTIL IT IS.",
+    notConfiguredAfter:
+      "NOT SENT. BRIEF DELIVERY IS NOT CONNECTED YET, SO THIS BRIEF WENT NOWHERE.",
+    /** the email subject Web3Forms delivers */
+    subject: (name: string, domain: string) =>
+      `Apotheosis Labs brief from ${name || "a visitor"}${domain ? ` (${domain})` : ""}`,
+    fromName: "Apotheosis Labs Golden Brief",
+  },
+
   /** Act 10 */
   afterimage: {
     taken: "THE OFFERING WAS TAKEN",

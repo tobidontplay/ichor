@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { ArrowRight, Radio, X } from "lucide-react";
 import { setPhase, rite } from "../rite";
 import { seek } from "../engine";
-import { submitLead, type LeadPayload } from "../../lib/leads";
+import { leadConfigured, submitLead, type LeadPayload } from "../../lib/leads";
+import { STRINGS } from "../core/strings";
 
 type FieldKey = "name" | "domain" | "desire" | "channel";
 
@@ -18,40 +19,15 @@ interface Field {
 }
 
 /** The single engagement capture. One field at a time, one golden brief. */
+const F = STRINGS.brief.fields;
 const FIELDS: Field[] = [
-  {
-    key: "name",
-    label: "01 / NAME",
-    question: "WHO IS MAKING THE OFFERING?",
-    placeholder: "FULL NAME",
-    required: true,
-    hint: "The identity the reply returns to.",
-  },
-  {
-    key: "domain",
-    label: "02 / DOMAIN",
-    question: "WHAT DOMAIN DOES THE BUILD SERVE?",
-    placeholder: "PRODUCT, INTERFACE, TERRAIN, OTHER",
-    hint: "Where Ichor will work for you.",
-  },
-  {
-    key: "desire",
-    label: "03 / DESIRE",
-    question: "WHAT MUST THE ENVIRONMENT MAKE UNDENIABLE?",
-    placeholder: "DESCRIBE THE RESULT YOU WANT",
-    required: true,
-    long: true,
-    hint: "The result, not the features.",
-  },
-  {
-    key: "channel",
-    label: "04 / RETURN CHANNEL",
-    question: "WHERE SHOULD THE ANSWER BE SENT?",
-    placeholder: "EMAIL ADDRESS",
-    required: true,
-    hint: "The address the brief reply goes to.",
-  },
+  { key: "name", ...F.name, required: true },
+  { key: "domain", ...F.domain },
+  { key: "desire", ...F.desire, required: true, long: true },
+  { key: "channel", ...F.channel, required: true },
 ];
+
+const payloadEmail = (v: string | undefined) => (v ?? "").trim();
 
 const GOLD = "#B8520E";
 const GOLD_HOT = "#FFC533";
@@ -77,6 +53,8 @@ export function BriefTerminal() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [taking, setTaking] = useState(false);
+  /** visible delivery feedback: sent, or not sent because no key is set */
+  const [notice, setNotice] = useState<"" | "sent" | "not-configured">("");
   const [sparks, setSparks] = useState<Spark[]>([]);
   const shell = useRef<HTMLDivElement>(null);
   const firstField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -168,11 +146,11 @@ export function BriefTerminal() {
 
   const advance = () => {
     if (field.required && !(values[field.key] ?? "").trim()) {
-      setError("This field cannot be left blank.");
+      setError(STRINGS.brief.errors.blank);
       return;
     }
     if (field.key === "channel" && !EMAIL_RE.test((values[field.key] ?? "").trim())) {
-      setError("A reachable address is required so the brief can be answered.");
+      setError(STRINGS.brief.errors.email);
       return;
     }
     if (!last) {
@@ -183,7 +161,7 @@ export function BriefTerminal() {
     const idx = FIELDS.findIndex((f) => f.required && !(values[f.key] ?? "").trim());
     if (idx >= 0) {
       setStep(idx);
-      setError("This field cannot be left blank.");
+      setError(STRINGS.brief.errors.blank);
       return;
     }
     setSubmitting(true);
@@ -196,18 +174,30 @@ export function BriefTerminal() {
       altitude: rite.altitude,
       lens: "APEX",
     };
-    void submitLead(payload)
-      .then(() => {
+    void submitLead(payload).then((result) => {
+      if (result.ok) {
         const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
         dl?.push({ event: "brief_submitted", domain: payload.domain, lens: payload.lens });
-        // the taking: the terminal dissolves, then the offering begins
-        setTaking(true);
-        timers.current.push(window.setTimeout(() => setPhase("offering"), 650));
-      })
-      .catch(() => {
-        setSubmitting(false);
-        setError("The brief was not received. Try again.");
-      });
+        // the delivery is confirmed on screen first, then the taking begins
+        setNotice("sent");
+        timers.current.push(
+          window.setTimeout(() => {
+            setTaking(true);
+            timers.current.push(window.setTimeout(() => setPhase("offering"), 650));
+          }, 1600),
+        );
+        return;
+      }
+      setSubmitting(false);
+      if (result.reason === "not-configured") {
+        // never the taking: nothing left the building, and the screen says so
+        setNotice("not-configured");
+        return;
+      }
+      setError(
+        result.reason === "network" ? STRINGS.brief.errors.network : STRINGS.brief.errors.rejected,
+      );
+    });
   };
 
   const desireChars = (values.desire ?? "").split("").slice(0, 24);
@@ -223,7 +213,7 @@ export function BriefTerminal() {
       ref={shell}
       role="dialog"
       aria-modal="true"
-      aria-label="Golden brief terminal"
+      aria-label={STRINGS.brief.dialogLabel}
       className="fixed inset-0 z-[260] bg-eng-void/65 backdrop-blur-md"
       style={{
         opacity: taking ? 0 : 1,
@@ -380,7 +370,35 @@ export function BriefTerminal() {
             {field.hint}
           </p>
           {error && (
-            <p className="mt-3 font-mono text-[11px] tracking-[0.14em] text-eng-ember">{error}</p>
+            <p role="alert" className="mt-3 font-mono text-[11px] tracking-[0.14em] text-eng-ember">
+              {error}
+            </p>
+          )}
+          {!leadConfigured && notice !== "not-configured" && last && (
+            <p
+              data-brief-status="unconfigured"
+              className="mt-3 border border-eng-ember/50 px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-eng-ember"
+            >
+              {STRINGS.brief.notConfigured}
+            </p>
+          )}
+          {notice === "not-configured" && (
+            <p
+              role="alert"
+              data-brief-status="not-sent"
+              className="mt-3 border border-eng-ember px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-eng-ember"
+            >
+              {STRINGS.brief.notConfiguredAfter}
+            </p>
+          )}
+          {notice === "sent" && (
+            <p
+              role="status"
+              data-brief-status="sent"
+              className="mt-3 border border-[#B8520E] px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-[#FFC533]"
+            >
+              {STRINGS.brief.sent(payloadEmail(values.channel))}
+            </p>
           )}
 
           <div className="mt-6 flex gap-3">
@@ -389,7 +407,7 @@ export function BriefTerminal() {
                 onClick={() => setStep(step - 1)}
                 className="border border-eng-hairline px-5 py-4 font-mono text-[10px] tracking-[0.28em] text-eng-ink-dim transition-colors hover:border-eng-amber hover:text-eng-gold"
               >
-                BACK
+                {STRINGS.brief.back}
               </button>
             )}
             <button
@@ -399,15 +417,15 @@ export function BriefTerminal() {
               className="flex flex-1 items-center justify-center gap-3 border border-[#B8520E] bg-[#B8520E]/10 px-6 py-4 font-mono text-[11px] tracking-[0.28em] text-[#FFC533] transition-colors hover:bg-[#B8520E]/20 disabled:opacity-50"
             >
               {submitting ? (
-                "FORGING..."
+                STRINGS.brief.sending
               ) : last ? (
                 <>
                   <Radio className="size-4" />
-                  FORGE MY BRIEF
+                  {STRINGS.brief.submit}
                 </>
               ) : (
                 <>
-                  NEXT FIELD <ArrowRight className="size-3.5" />
+                  {STRINGS.brief.next} <ArrowRight className="size-3.5" />
                 </>
               )}
             </button>
