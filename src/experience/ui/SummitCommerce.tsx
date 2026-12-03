@@ -218,6 +218,16 @@ export function SummitCommerce() {
             aria-hidden="true"
           >
             <defs>
+              <linearGradient id="summitPlate" x1="0" x2="1" y1="0" y2="1">
+                <stop stopColor="#fff1cf" stopOpacity=".98" />
+                <stop offset=".42" stopColor="#d89a4b" stopOpacity=".94" />
+                <stop offset="1" stopColor="#6d261c" stopOpacity=".98" />
+              </linearGradient>
+              <linearGradient id="summitEdge" x1="0" x2="1">
+                <stop stopColor="#bd392b" />
+                <stop offset=".5" stopColor="#f5eee2" />
+                <stop offset="1" stopColor="#bd392b" />
+              </linearGradient>
               <linearGradient id="veinLine" x1="0" x2="1" y1="1" y2="0">
                 <stop stopColor="#bd392b" stopOpacity="0" />
                 <stop offset=".35" stopColor="#bd392b" stopOpacity=".8" />
@@ -228,6 +238,51 @@ export function SummitCommerce() {
                 <feGaussianBlur stdDeviation="5" />
               </filter>
             </defs>
+            <rect
+              x="130"
+              y="166"
+              width="940"
+              height="368"
+              rx="4"
+              fill="url(#summitPlate)"
+              opacity=".14"
+            />
+            <rect
+              x="148"
+              y="184"
+              width="904"
+              height="332"
+              rx="2"
+              fill="#0c0907"
+              stroke="url(#summitEdge)"
+              strokeOpacity=".66"
+              strokeWidth="2"
+            />
+            <path d="M178 228 H1022 M178 472 H1022" stroke="#f5eee2" strokeOpacity=".14" />
+            <path d="M202 250 H998 M202 450 H998" stroke="#e0a758" strokeOpacity=".18" />
+            <text
+              x="178"
+              y="220"
+              fill="#f5eee2"
+              fillOpacity=".55"
+              fontFamily="Arial, Helvetica, sans-serif"
+              fontSize="11"
+              letterSpacing="4"
+            >
+              APOTHEOSIS LABS / COMMISSIONING INSTRUMENT
+            </text>
+            <text
+              x="1022"
+              y="220"
+              textAnchor="end"
+              fill="#f5eee2"
+              fillOpacity=".55"
+              fontFamily="Arial, Helvetica, sans-serif"
+              fontSize="11"
+              letterSpacing="4"
+            >
+              01 / 01
+            </text>
             <path
               d="M600 700 C600 615 552 558 584 486 C613 420 598 371 600 320 C602 278 527 249 424 260 C300 273 180 257 42 196"
               fill="none"
@@ -255,8 +310,8 @@ export function SummitCommerce() {
                 stroke="#bd392b"
                 strokeWidth="2.2"
               />
-              <path d="M600 320 C600 248 574 190 526 126" stroke="#f0bd75" strokeWidth="2" />
-              <path d="M600 320 C600 244 626 188 678 120" stroke="#f0bd75" strokeWidth="2" />
+              <path d="M600 320 C520 300 430 292 310 294" stroke="#f0bd75" strokeWidth="2" />
+              <path d="M600 320 C680 300 770 292 890 294" stroke="#f0bd75" strokeWidth="2" />
             </g>
             <path
               d="M600 320 C600 302 600 286 600 268"
@@ -273,8 +328,8 @@ export function SummitCommerce() {
                 textAnchor="middle"
                 fill="none"
                 stroke="#f0bd75"
-                strokeOpacity=".26"
-                strokeWidth="10"
+                strokeOpacity=".32"
+                strokeWidth="12"
                 filter="url(#veinGlow)"
                 fontFamily="Arial, Helvetica, sans-serif"
                 fontSize="138"
@@ -314,6 +369,29 @@ export function SummitCommerce() {
                 LABS
               </text>
             </g>
+            <text
+              x="178"
+              y="492"
+              fill="#f5eee2"
+              fillOpacity=".6"
+              fontFamily="Arial, Helvetica, sans-serif"
+              fontSize="10"
+              letterSpacing="3"
+            >
+              DIGITAL EXPERIENCES / INTERFACES / SYSTEMS
+            </text>
+            <text
+              x="1022"
+              y="492"
+              textAnchor="end"
+              fill="#f0bd75"
+              fillOpacity=".8"
+              fontFamily="Arial, Helvetica, sans-serif"
+              fontSize="10"
+              letterSpacing="3"
+            >
+              STARTING AT $15,000
+            </text>
           </svg>
           <div
             ref={flash}
