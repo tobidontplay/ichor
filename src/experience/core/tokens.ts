@@ -187,7 +187,7 @@ export const TIMING = {
    */
   boot: {
     /** act seconds per second of velocity added per unit of scroll input */
-    gain: 26,
+    gain: 34,
     /** exponential bleed of that velocity, per second */
     friction: 2.5,
     /** the fastest the act clock may run, act seconds per second */
