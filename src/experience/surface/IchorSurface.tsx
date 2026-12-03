@@ -274,7 +274,9 @@ const FRAG = /* glsl */ `
     // far from the axis the skin's detail cannot matter: the distance to the
     // column's widest possible radius is a safe step, and skips the noise
     float far = length(p.xz) - uColR;
-    if (far > 0.12) return max(far, max(uBottom - y, y - uTop));
+    // only past every smooth union's blend radius (largest k is 0.3): nearer
+    // than that the shortcut would change the blend and draw a seam
+    if (far > 0.36) return max(far, max(uBottom - y, y - uTop));
     float u = y - uTime * uFlowSpeed * uFlow;
     float r = 0.45 * uRadius;
     for (int i = 0; i < 3; i++){
@@ -645,7 +647,10 @@ const FRAG = /* glsl */ `
     float S = uFormC.w;
     vec3 q = (p - uFormC.xyz) / S;
     float bound = length(q) - 0.95;
-    if (bound > 0.12) return bound * S;
+    // the cheap bound is only safe beyond the union's blend radius (0.22);
+    // nearer, the smooth union with the column would draw a seam along the
+    // bounding sphere, the thin dark arc across the column and the product
+    if (bound * S > 0.28) return bound * S;
     float cy = cos(uFormSpin.x), sy = sin(uFormSpin.x);
     q.xz = mat2(cy, -sy, sy, cy) * q.xz;
     float cp = cos(uFormSpin.y), sp = sin(uFormSpin.y);
@@ -667,7 +672,7 @@ const FRAG = /* glsl */ `
     float S = uPanelC.w;
     vec3 q = (p - uPanelC.xyz) / S;
     float bound = length(q) - 1.42;
-    if (bound > 0.12) return bound * S;
+    if (bound * S > 0.22) return bound * S;
     float d = sdRoundBox(q, vec3(1.1, 0.72, 0.05), 0.05);
     vec3 fq = q - vec3(0.0, 0.0, 0.05);
     // card: a recessed well holding a raised image tile and two text bars
