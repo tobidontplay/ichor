@@ -5,6 +5,7 @@ import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
 import { STRINGS } from "../core/strings";
 import { RUNGS as MID_RUNGS } from "../core/altitude";
+import { midAt } from "../surface/middle";
 import { revealPresence } from "./RevealStack";
 
 // the climb's own beats (the old engine gates are off the path)
@@ -42,9 +43,12 @@ export function AltitudeLadder() {
     }
     // a reveal card, and at the summit the Forge preset deck, occupy the same
     // left column: the rung labels give way while they read (the tether line,
-    // marker and readout stay at the summit, where the deck ends above it)
+    // marker and readout stay at the summit, where the deck ends above it).
+    // the wall's words use that same column, so wallCopy clears the labels
+    // before the card arrives and holds them clear through the quiet after
     const forge = rite.phase === "summit";
-    const give = forge ? 1 : smooth(0.05, 0.6, revealPresence.v);
+    const wallCopy = midAt(rite.altitude).wallCopy;
+    const give = forge ? 1 : Math.max(smooth(0.05, 0.6, revealPresence.v), wallCopy);
     if (labels.current) {
       labels.current.style.opacity = `${1 - give}`;
       labels.current.style.pointerEvents = give > 0.5 ? "none" : "auto";

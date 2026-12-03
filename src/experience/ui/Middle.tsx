@@ -195,7 +195,7 @@ export function Middle() {
         m.wallHit * (1 - m.out),
       );
       if (root.current) root.current.style.display = any > 0.002 ? "block" : "none";
-      revealPresence.v = Math.max(m.card, m.wallHit * (1 - m.work), m.after);
+      revealPresence.v = Math.max(m.card, m.wallCopy, m.after);
       if (any <= 0.002) return;
 
       // ---- the product page -------------------------------------------

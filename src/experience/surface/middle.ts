@@ -117,6 +117,9 @@ export function midAt(a: number) {
     wallLoud,
     /** the quiet after the wall: "now what can it do?" */
     after: smooth(0.615, 0.635, a) * (1 - work) * k * (1 - out),
+    /** the left column clears before the wall's words arrive, and stays
+     *  clear through the quiet after, so the ladder does not run through them */
+    wallCopy: smooth(0.5, 0.535, a) * (1 - work) * k * (1 - out),
     work,
     out,
   };
