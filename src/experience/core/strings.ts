@@ -8,7 +8,7 @@ export const STRINGS = {
   meta: {
     title: "Apotheosis Ichor: The Final Story",
     description:
-      "A cinematic WebGL demonstration. Watch Ichor take the shape of products, interfaces and terrain, scan a subject layer by layer, and forge your brief at the summit.",
+      "A cinematic WebGL demonstration. Watch one liquid gold material, Ichor, take the shape of products, interfaces and terrain, scan a subject layer by layer, and keep changing form at the summit.",
   },
 
   /** Act 1: the word carved into the slab, one letter at a time */
@@ -42,14 +42,14 @@ export const STRINGS = {
       choice: "CHOICE",
       ascent: "ASCENT",
       summit: "SUMMIT",
-      offering: "OFFERING",
+      offering: "RELEASE",
       afterimage: "AFTERIMAGE",
     },
   },
 
   channel: {
     clear: "CHANNEL CLEAR",
-    forgeInRange: "THE FORGE IN RANGE",
+    summitInRange: "THE SUMMIT IN RANGE",
     gate: (label: string, pct: number) => `${label} GATE ${pct.toFixed(0)}%`,
     resident: (label: string) => `INTERIOR RESIDENT / ${label}`,
     piercing: (pct: number) => `PIERCING HORIZON / ${Math.round(pct)}%`,
@@ -124,7 +124,7 @@ export const STRINGS = {
 
   /** the altitude ladder's fixed rungs (engine rungs come from engines.ts) */
   ladder: {
-    summit: { label: "THE FORGE", note: "SUMMIT PLAYGROUND" },
+    summit: { label: "THE SUMMIT", note: "PRODUCT, INTERFACE, PLACE" },
     bedrock: { label: "BEDROCK", note: "INITIALISATION" },
   },
 
@@ -143,62 +143,20 @@ export const STRINGS = {
     screen: "THE SCREEN",
     wall: "THE WALL",
     working: "IT WORKS",
-    approach: "THE FORGE",
+    approach: "APPROACH",
     meters: (m: number) => `${String(m).padStart(4, "0")} M`,
   },
 
-  /** the commercial strip during the ascent */
-  cta: {
-    build: "BOOK A BUILD",
-    license: "LICENSE ICHOR",
-    contact: "CONTACT",
-    contactAria: "Contact Apotheosis Labs at the summit",
+  /** the summit: the material on its own, becoming each of its forms */
+  summit: {
+    lines: [
+      "You can try the material here.",
+      "The same Ichor can be a product, an interface, or a place.",
+    ],
   },
 
-  /** Act 9: the golden brief terminal, and what the visitor is told about delivery */
+  /** what the lead seam (src/lib/leads.ts) puts on a delivered email; never on screen */
   brief: {
-    dialogLabel: "Golden brief terminal",
-    fields: {
-      name: {
-        label: "01 / NAME",
-        question: "WHO IS MAKING THE OFFERING?",
-        placeholder: "FULL NAME",
-        hint: "The identity the reply returns to.",
-      },
-      domain: {
-        label: "02 / DOMAIN",
-        question: "WHAT DOMAIN DOES THE BUILD SERVE?",
-        placeholder: "PRODUCT, INTERFACE, TERRAIN, OTHER",
-        hint: "Where Ichor will work for you.",
-      },
-      desire: {
-        label: "03 / DESIRE",
-        question: "WHAT MUST THE ENVIRONMENT MAKE UNDENIABLE?",
-        placeholder: "DESCRIBE THE RESULT YOU WANT",
-        hint: "The result, not the features.",
-      },
-      channel: {
-        label: "04 / RETURN CHANNEL",
-        question: "WHERE SHOULD THE ANSWER BE SENT?",
-        placeholder: "EMAIL ADDRESS",
-        hint: "The address the brief reply goes to.",
-      },
-    },
-    errors: {
-      blank: "This field cannot be left blank.",
-      email: "A reachable address is required so the brief can be answered.",
-      rejected: "The brief was not received. Try again.",
-      network: "The brief could not reach Apotheosis Labs. Check your connection and try again.",
-    },
-    back: "BACK",
-    next: "NEXT FIELD",
-    submit: "FORGE MY BRIEF",
-    sending: "SENDING...",
-    sent: (email: string) => `BRIEF RECEIVED. THE REPLY WILL COME TO ${email.toUpperCase()}.`,
-    notConfigured:
-      "BRIEF DELIVERY IS NOT CONNECTED ON THIS BUILD. NOTHING WILL BE SENT UNTIL IT IS.",
-    notConfiguredAfter:
-      "NOT SENT. BRIEF DELIVERY IS NOT CONNECTED YET, SO THIS BRIEF WENT NOWHERE.",
     /** the email subject Web3Forms delivers */
     subject: (name: string, domain: string) =>
       `Apotheosis Labs brief from ${name || "a visitor"}${domain ? ` (${domain})` : ""}`,
@@ -207,8 +165,8 @@ export const STRINGS = {
 
   /** Act 10 */
   afterimage: {
-    taken: "THE OFFERING WAS TAKEN",
+    taken: "THE MATERIAL SETTLES",
     signature: "APOTHEOSIS ICHOR : THE GOLDEN RITE",
-    coda: "You have not filled out a form. You have fed a singularity.",
+    coda: "One material. A product, an interface, a place.",
   },
 } as const;

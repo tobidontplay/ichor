@@ -116,7 +116,7 @@ export function Instrument() {
             rite.nearSeal > 0.05 && t
               ? STRINGS.channel.gate(t.label, rite.membrane * 100)
               : rite.altitude > 0.9
-                ? STRINGS.channel.forgeInRange
+                ? STRINGS.channel.summitInRange
                 : STRINGS.channel.clear;
         }
       }

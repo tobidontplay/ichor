@@ -27,8 +27,7 @@ import { surface } from "./surface/surface";
 import { coalesceAt } from "./surface/act1";
 import { Middle } from "./ui/Middle";
 import { RevealStack } from "./ui/RevealStack";
-import { CTAStrip } from "./ui/CTAStrip";
-import { ForgePanel } from "./ui/ForgePanel";
+import { SummitMaterial } from "./ui/SummitMaterial";
 import { rite, selectPath, setPhase } from "./rite";
 import { boot } from "./surface/boot";
 import { enter, exitEngine, input, leaveEngine, seek } from "./engine";
@@ -231,8 +230,7 @@ export default function GoldenRite() {
       <WarrantTrace />
       <RevealStack />
       <Middle />
-      <CTAStrip />
-      <ForgePanel />
+      <SummitMaterial />
       <EngineInterior />
       <CursorProbe />
     </div>
