@@ -140,7 +140,7 @@ export function EngineInterior() {
     }
 
     // the engine content only resolves once the membrane is fully stretched
-    const inInterior = rite.insideEngine >= 0 || rite.plunge > 0.6;
+    const inInterior = rite.insideEngine === 1 || rite.plunge > 0.6;
     const shouldResolve = resolvedRef.current ? p > 0.02 : inInterior || p > 0.6;
     resolvedRef.current = shouldResolve;
     if (shouldResolve !== resolved) setResolved(shouldResolve);

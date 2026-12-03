@@ -29,7 +29,6 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
     const near = 1 - Math.min(1, dist / 0.09);
     const locked = shaft.lock === i;
     const p = locked ? shaft.plunge : 0;
-    const membrane = rite.membrane;
 
     if (root.current) {
       // fade in on approach, fold away as the plunge begins
@@ -43,9 +42,7 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
     }
     if (ring.current) {
       const wobble = Math.sin(t * 2.2) * 0.012 * near;
-      ring.current.style.transform = `scale(${1 + near * 0.09 + p * 0.9 + wobble}) scaleY(${
-        1 + membrane * 1.6
-      }) rotate(${near * 22 + p * 90}deg)`;
+      ring.current.style.transform = `scale(${1 + near * 0.09 + p * 0.9 + wobble}) rotate(${near * 22 + p * 90}deg)`;
       ring.current.style.opacity = `${0.15 + near * 0.7}`;
     }
     if (grille.current) grille.current.style.opacity = `${near * 0.35}`;
@@ -78,12 +75,7 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
         <div
           ref={grille}
           aria-hidden
-          className="pointer-events-none absolute size-[62vmin] opacity-0"
-          style={{
-            borderRadius: i % 2 ? "50%" : "4px",
-            background:
-              "repeating-linear-gradient(90deg, transparent 0 3px, rgba(2,2,4,0.28) 3px 4px)",
-          }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-[36vw] opacity-0 bg-gradient-to-r from-[#020204]/50 to-transparent"
         />
         <div
           aria-hidden
@@ -94,32 +86,18 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
           }}
         />
 
-        <div className="relative z-10 w-full max-w-3xl px-8 py-10">
-          <div className="flex items-baseline justify-between font-mono text-[10px] tracking-[0.34em] text-eng-cyan">
-            <span>{engine.index}</span>
-            <span>{engine.matter}</span>
+        <div className="absolute left-6 top-1/2 z-10 w-[min(310px,34vw)] -translate-y-1/2 font-mono lg:left-[8vw]">
+          <div className="text-[12px] leading-relaxed tracking-[0.04em] text-eng-ink-dim">
+            {engine.read}
           </div>
-
-          <h2 className="mt-4 font-mono text-[9vw] leading-[0.88] text-eng-gold md:text-[5.6vw]">
-            {engine.name}
-          </h2>
-
-          <p className="mt-4 max-w-xl font-mono text-lg leading-snug text-eng-ink-dim md:text-2xl">
-            {track === "engineer"
-              ? engine.engineer
-              : track === "founder"
-                ? engine.founder
-                : engine.brief}
-          </p>
-
-          <p className="mt-3 max-w-2xl font-mono text-[15px] leading-relaxed tracking-[0.02em] text-eng-ink-dim">
-            {engine.read} This can become {engine.uses.slice(0, 2).join(" or ")} for a team that
-            needs a clearer next move.
-          </p>
-
-          <div className="mt-8 grid gap-3 border-t border-eng-hairline pt-5 font-mono text-[10px] tracking-[0.2em] text-eng-ink-faint md:grid-cols-2">
-            <span>USE / {engine.uses.join(" · ")}</span>
-            <span className="md:text-right">SCROLL FOR THE ENGINE / SCROLL BACK TO RETURN</span>
+          <div className="mt-2 text-[11px] leading-relaxed tracking-[0.03em] text-eng-ink-faint">
+            Useful for {engine.uses.slice(0, 2).join(" and ")}.
+          </div>
+          <div className="mt-2 text-[22px] leading-none text-white/95">
+            {engine.name.toLowerCase()}
+          </div>
+          <div className="mt-4 text-[10px] tracking-[0.2em] text-eng-ink-faint">
+            SCROLL TO SEE IT / SCROLL BACK TO RETURN
           </div>
 
           <button

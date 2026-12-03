@@ -121,13 +121,10 @@ describe("shaft integrator and engine integration", () => {
     expect(shaft.plungeTarget).toBe(0);
   });
 
-  test("enter on an engine with no interior hands the visitor through the gate", () => {
+  test("every active engine owns a real interior", () => {
     rite.phase = "ascent";
-    const ichor = ENGINES[0]!;
-    expect(ichor.hasInterior).toBe(false);
-    enter(0);
-    expect(shaft.lock).toBe(-1);
-    expect(shaft.target).toBeCloseTo(Math.min(1, ichor.altitude + 0.04), 10);
+    expect(ENGINES).toHaveLength(3);
+    expect(ENGINES.every((engine) => engine.hasInterior && engine.onPath)).toBe(true);
   });
 
   test("enter on an interior locks the shaft and aims the plunge at 1", () => {
@@ -197,14 +194,13 @@ describe("shaft integrator and engine integration", () => {
     expect(shaft.target).toBeGreaterThan(lockedAlt);
   });
 
-  test("engines currently off the path are never auto-captured by a crossing", () => {
+  test("the active engines are captured by a crossing", () => {
     rite.phase = "ascent";
-    expect(ENGINES.every((e) => e.onPath === false)).toBe(true);
     seek(0);
     input(2);
     frames(400);
-    expect(shaft.lock).toBe(-1);
     expect(shaft.target).toBeGreaterThan(0.2);
+    expect(ENGINES.some((engine) => Math.abs(shaft.target - engine.altitude) < 0.08)).toBe(true);
   });
 
   test("a reveal hold bleeds speed so the same impulse travels less than in open shaft", () => {

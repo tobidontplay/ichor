@@ -100,7 +100,9 @@ export type MidState = ReturnType<typeof midAt>;
 /** All the beats at one altitude. Everything is 0..1. */
 export function midAt(a: number) {
   const climbing = rite.phase === "ascent" || rite.phase === "summit";
-  const k = climbing ? 1 : 0;
+  // Once an engine captures the shaft, the engine owns the frame. This keeps
+  // the interface/project act from showing beneath Mercury, Radar, or Vault.
+  const k = climbing && rite.lock < 0 ? 1 : 0;
   const shoe = on(MID.shoe, a) * (1 - on(MID.shoeOut, a)) * k;
   const bottle = on(MID.bottle, a) * (1 - on(MID.bottleOut, a)) * k;
   const ring = on(MID.ring, a) * (1 - on(MID.ringOut, a)) * k;
