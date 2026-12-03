@@ -34,7 +34,7 @@ export function CursorProbe() {
     // Inside the Tomography Radar the gold dot is lost over the gold terrain
     // and gold UI, so there (and only there) the probe becomes a cyan ring
     // and crosshair on a dark halo (see .probe[data-radar] in styles.css)
-    const radar = rite.insideEngine === 1 && shaft.lock === 1 ? "1" : "0";
+    const radar = rite.insideEngine === 2 && shaft.lock === 2 ? "1" : "0";
     if (probe.current && probe.current.dataset["radar"] !== radar) {
       probe.current.dataset["radar"] = radar;
       trail.current?.setAttribute("data-radar", radar);

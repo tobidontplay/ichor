@@ -1,8 +1,8 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CornerDownRight, Crosshair } from "lucide-react";
 import { ENGINES, SUMMIT_START, type EngineDef } from "../engines";
 import { enter, shaft } from "../engine";
-import { rite, smooth } from "../rite";
+import { onPhase, rite, smooth, type PathChoice } from "../rite";
 import { useFrame } from "../useFrame";
 
 /**
@@ -11,11 +11,19 @@ import { useFrame } from "../useFrame";
  * APPROACH VECTOR / AXIS FREE, PIERCING HORIZON / NNN%, INTERIOR RESIDENT.
  */
 function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
+  const [track, setTrack] = useState<PathChoice | null>(rite.path);
   const root = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const grille = useRef<HTMLDivElement>(null);
   const meter = useRef<HTMLDivElement>(null);
   const state = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const off = onPhase(() => setTrack(rite.path));
+    return () => {
+      off();
+    };
+  }, []);
 
   useFrame(({ t }) => {
     const dist = Math.abs(shaft.altitude - engine.altitude);
@@ -98,11 +106,15 @@ function EngineThreshold({ engine, i }: { engine: EngineDef; i: number }) {
           </h2>
 
           <p className="mt-4 max-w-xl font-mono text-lg leading-snug text-eng-ink-dim md:text-2xl">
-            {engine.brief}
+            {track === "engineer"
+              ? engine.engineer
+              : track === "founder"
+                ? engine.founder
+                : engine.brief}
           </p>
 
           <div className="mt-8 grid gap-3 border-t border-eng-hairline pt-5 font-mono text-[10px] tracking-[0.26em] text-eng-ink-faint md:grid-cols-2">
-            <span>DOMAIN / {engine.domain}</span>
+            <span>USE / {engine.uses.join(" · ")}</span>
             <span className="md:text-right">
               CAPABILITY {i + 1} OF {ENGINES.length}
             </span>

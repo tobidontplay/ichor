@@ -100,7 +100,7 @@ export default function GoldenRite() {
       // (chassis, HUD panels, margins) leaves the interior with no RETRACT
       // click and carries on through the rite: up retracts and rises toward
       // Act 0, down pushes on through.
-      if (rite.insideEngine === 1) {
+      if (rite.insideEngine === 2) {
         // Firefox line mode reports ~3 per notch; normalise to pixels
         const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
         if (!overRadarView(e)) {

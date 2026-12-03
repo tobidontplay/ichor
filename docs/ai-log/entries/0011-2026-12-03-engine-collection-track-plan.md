@@ -13,10 +13,12 @@ The source repository contains four engines: Prism, Mercury, Radar, and Vault. T
 
 The complete plan is recorded in `specs/features/010-engine-collection-and-track-plan.md`. It establishes one canonical order, plain-language founder copy, mechanism-oriented engineer copy, a left Engine Collection rail, and reversible entry and exit for every engine.
 
-## Open implementation work
+## Implementation status
 
-- Adapt Prism and Vault into the Ichor runtime.
-- Normalize engine metadata and track copy.
+The first implementation pass is now in progress: Prism and Vault have been added as real interactive R3F surfaces, Mercury and Radar are mounted through the same registry, the four entries are on the scroll path, the left rail is an Engine Collection index, and threshold copy follows the selected track.
+
+Remaining:
+
 - Remove the generic interface reveal from the story.
-- Add reachability and reverse-transition tests.
+- Add deeper reachability and reverse-transition tests.
 - Verify the complete rite in a browser.

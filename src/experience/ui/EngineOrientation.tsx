@@ -32,7 +32,7 @@ export function EngineOrientation({
       >
         <div className="flex items-baseline justify-between font-mono text-[10px] tracking-[0.3em] text-eng-cyan">
           <span>
-            {engine.index} / CAPABILITY {i + 1} OF 2
+            {engine.index} / CAPABILITY {i + 1} OF 4
           </span>
           <span>{engine.matter}</span>
         </div>
@@ -46,12 +46,12 @@ export function EngineOrientation({
         </p>
 
         <p className="mt-3 font-mono text-[11px] leading-relaxed tracking-[0.06em] text-eng-ink-dim">
-          READ / {engine.read}
+          WHAT THIS DOES / {engine.read}
         </p>
 
         <p className="mt-4 border-t border-eng-hairline pt-4 font-mono text-[10px] leading-relaxed tracking-[0.16em] text-eng-ink-faint">
-          PRODUCT MORPH re-skins this instrument as a framed interface for your domain. RETRACT or
-          ESC leaves the volume and returns to the shaft.
+          EXAMPLES / {engine.uses.join(" · ")}. Scroll back or press ESC to return to the
+          collection.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">

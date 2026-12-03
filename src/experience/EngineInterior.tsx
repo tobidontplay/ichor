@@ -23,9 +23,19 @@ import { EngineOrientation } from "./ui/EngineOrientation";
 const Radar = lazy(() =>
   import("@/experience/engines/radar/terminal").then((m) => ({ default: m.Terminal })),
 );
+const Prism = lazy(() =>
+  import("@/experience/engines/prism/PrismStage").then((m) => ({ default: m.PrismStage })),
+);
+const Mercury = lazy(() => import("@/experience/engines/mercury/MercuryMount"));
+const Vault = lazy(() =>
+  import("@/experience/engines/vault/VaultStage").then((m) => ({ default: m.VaultStage })),
+);
 
 const MOUNTS: Record<string, React.LazyExoticComponent<() => ReactNode>> = {
+  prism: Prism,
+  mercury: Mercury,
   radar: Radar,
+  vault: Vault,
 };
 
 /**
@@ -87,7 +97,6 @@ export function EngineInterior() {
   const [active, setActive] = useState(-1);
   const [live, setLive] = useState(false);
   const [resolved, setResolved] = useState(false);
-  const [morph, setMorph] = useState(false);
   const [orienting, setOrienting] = useState(false);
   const seenRef = useRef<Set<number>>(new Set());
   const resolvedRef = useRef(false);
@@ -112,7 +121,7 @@ export function EngineInterior() {
     // subject, and crossing SPATIAL_PLUNGE hands the lens to the terrain acts.
     // When the visitor is parked (no plunge motion) the instrument's own
     // depth slider stays in control.
-    if (i === 1) {
+    if (i === 2) {
       const s = useApotheosis.getState();
       // every fresh entry opens with the scan plane at a lit depth, so the
       // lattice reads gold instead of a dormant black, until the plunge moves it
@@ -183,7 +192,6 @@ export function EngineInterior() {
   });
 
   const retract = useCallback(() => {
-    setMorph(false);
     exitEngine();
   }, []);
 
@@ -235,8 +243,6 @@ export function EngineInterior() {
           <EngineChassis
             engine={engine}
             i={active}
-            morph={morph}
-            onToggleMorph={() => setMorph((m) => !m)}
             onRetract={retract}
             onHelp={() => setOrienting(true)}
           />

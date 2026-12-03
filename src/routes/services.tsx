@@ -22,12 +22,13 @@ export const Route = createFileRoute("/services")({
 
 /** the grounded case, the same context the reveals carry */
 const CASES: Record<string, string> = {
-  ichor:
-    "CASE / FOOTWEAR. A brand showed an unreleased sole construction before a single prototype was cut. The silhouette is Ichor.",
+  prism: "USE / product intelligence, research, and proof made easier to understand.",
+  mercury: "USE / operations and decisions that need to adapt under pressure.",
+  radar: "USE / spatial planning, infrastructure, and hidden risk.",
+  vault: "USE / portfolio strategy, allocation, and prioritization.",
 };
 
-/** the climb carries Ichor only; the radar is off the path, so it is not offered here */
-const OFFERED = ENGINES.filter((e) => e.id === "ichor");
+const OFFERED = ENGINES;
 
 function Services() {
   return (

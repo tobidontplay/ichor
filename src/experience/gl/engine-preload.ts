@@ -6,8 +6,10 @@
 import type { EngineDef } from "../engines";
 
 const LOADERS: Record<EngineDef["id"], () => Promise<unknown>> = {
-  ichor: () => Promise.resolve(),
+  prism: () => import("@/experience/engines/prism/PrismStage"),
+  mercury: () => import("@/experience/engines/mercury/MercuryMount"),
   radar: () => import("@/experience/engines/radar/terminal"),
+  vault: () => import("@/experience/engines/vault/VaultStage"),
 };
 
 const started = new Set<string>();

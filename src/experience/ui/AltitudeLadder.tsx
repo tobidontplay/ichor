@@ -3,22 +3,17 @@ import { ENGINES } from "../engines";
 import { enter, seek, shaft } from "../engine";
 import { clamp, rite, smooth } from "../rite";
 import { useFrame } from "../useFrame";
-import { STRINGS } from "../core/strings";
-import { RUNGS as MID_RUNGS } from "../core/altitude";
 import { midAt } from "../surface/middle";
 import { revealPresence } from "./RevealStack";
 
-// the climb's own beats (the old engine gates are off the path)
 const RUNGS = [
-  { altitude: 1, ...STRINGS.ladder.summit },
-  ...MID_RUNGS.map((r) => ({
-    altitude: r.at,
-    label: STRINGS.rungs[r.id],
-    note: STRINGS.ladderNotes[r.id],
-  }))
-    .filter((r) => r.altitude < 0.9)
-    .reverse(),
-  { altitude: 0, ...STRINGS.ladder.bedrock },
+  { altitude: 1, label: "APOTHEOSIS LABS", note: "THE SUMMIT" },
+  ...ENGINES.map((engine) => ({
+    altitude: engine.altitude,
+    label: engine.name,
+    note: engine.matter,
+  })),
+  { altitude: 0, label: "THE VEIN", note: "BEGIN HERE" },
 ];
 
 /**
@@ -45,11 +40,6 @@ export function AltitudeLadder() {
       root.current.style.opacity = hide ? "0" : "1";
       root.current.style.transform = `translate3d(${hide ? -24 : 0}px, -50%, 0)`;
     }
-    // a reveal card, and at the summit the Forge preset deck, occupy the same
-    // left column: the rung labels give way while they read (the tether line,
-    // marker and readout stay at the summit, where the deck ends above it).
-    // the wall's words use that same column, so wallCopy clears the labels
-    // before the card arrives and holds them clear through the quiet after
     const forge = rite.phase === "summit";
     const wallCopy = midAt(rite.altitude).wallCopy;
     const give = forge ? 1 : Math.max(smooth(0.05, 0.6, revealPresence.v), wallCopy);
@@ -90,6 +80,9 @@ export function AltitudeLadder() {
       className="rite-legible pointer-events-none fixed left-6 top-1/2 z-[140] hidden lg:block"
       style={{ transform: "translate3d(0,-50%,0)", transition: "opacity 320ms linear" }}
     >
+      <div className="absolute -top-8 left-5 whitespace-nowrap font-mono text-[9px] tracking-[0.28em] text-eng-ink-faint">
+        ENGINE COLLECTION
+      </div>
       <div className="relative flex gap-4">
         <div className="relative w-px bg-eng-hairline">
           <div
