@@ -1037,8 +1037,10 @@ const FRAG = /* glsl */ `
     if (liveW > 0.001){
       vec2 qc = p.xz / max(length(p.xz), 1e-4);
       vec2 wq = qc + 0.3 * vec2(vnoise(vec3(qc * 2.6, u * 0.35)), vnoise(vec3(qc * 2.6 + 9.0, u * 0.35)));
-      float b1 = vnoise(vec3(wq * 2.2, u * 0.3 + 3.0));
-      float b2 = vnoise(vec3(wq * 5.5, (u + uTime * 0.13) * 0.55));
+      // the blotches are kept nearly as long around the body as along the
+      // flow: stretched far along it they read as wood grain, even softened
+      float b1 = vnoise(vec3(wq * 2.2, u * 0.85 + 3.0));
+      float b2 = vnoise(vec3(wq * 4.0, (u + uTime * 0.13) * 1.7));
       // the fine layer is kept short along the flow, so it reads as molten
       // flecks rather than long dark grain lines
       float b3 = vnoise(vec3(wq * 11.0, (u - uTime * 0.06) * 2.6 + 5.0));
