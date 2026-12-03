@@ -17,3 +17,21 @@ const read = (): number => {
 };
 
 export const RES_SCALE = read();
+
+/**
+ * The frame-time driven pixel ratio drop. OFF by default: it softened the
+ * birth (down to 1200x675 on a 1600x900 window) exactly when the sphere skin
+ * and the letters carry the most detail. Opt in with ?dpr=adaptive or
+ * localStorage "ichor:dpr" = "adaptive".
+ */
+const readAdaptive = (): boolean => {
+  if (typeof window === "undefined") return false;
+  try {
+    const q = new URLSearchParams(window.location.search).get("dpr");
+    return (q ?? window.localStorage.getItem("ichor:dpr")) === "adaptive";
+  } catch {
+    return false;
+  }
+};
+
+export const ADAPTIVE_DPR = readAdaptive();

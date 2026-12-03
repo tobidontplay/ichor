@@ -8,7 +8,7 @@ import { BOOT_CAMERA, TIMING } from "../core/tokens";
 import { driveBody } from "../surface/drive";
 import { coalesceAt, scaleT } from "../surface/act1";
 import { boot as birth, stepBoot } from "../surface/boot";
-import { RES_SCALE } from "./resolution";
+import { ADAPTIVE_DPR, RES_SCALE } from "./resolution";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -269,7 +269,11 @@ export function Director() {
       cam.updateProjectionMatrix();
     }
 
-    // adaptive resolution: lower ceiling while inside an engine
+    // resolution: the rite renders at the device pixel ratio (capped at 2)
+    // times the opt-in ?res= scale, and never drops it on its own. The old
+    // frame-time driven drop is opt-in only (?dpr=adaptive), because it
+    // softened the birth exactly when it is most detailed. Inside an engine
+    // interior the ceiling is lower, as before.
     const maxDpr = (rite.insideEngine ? 1.25 : Math.min(2, window.devicePixelRatio)) * RES_SCALE;
     const minDpr = 0.75 * RES_SCALE;
     frames.current.push(rawDt);
@@ -278,6 +282,10 @@ export function Director() {
     if (pin) {
       if (gl.getPixelRatio() !== pin * RES_SCALE) setDpr(pin * RES_SCALE);
       frames.current.length = 0;
+    } else if (!ADAPTIVE_DPR) {
+      frames.current.length = 0;
+      if (Math.abs(gl.getPixelRatio() - maxDpr) > 1e-3) setDpr(maxDpr);
+      rite.quality = gl.getPixelRatio();
     } else if (frames.current.length > 45) {
       const avg = frames.current.reduce((a, b) => a + b, 0) / frames.current.length;
       frames.current.length = 0;
